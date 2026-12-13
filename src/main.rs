@@ -2,6 +2,7 @@
 //! TrueCtrl for Linux phones: monitor and manage your TrueNAS server, on GTK4/libadwaita.
 
 mod api;
+mod cron;
 mod data;
 mod fmt;
 mod i18n;
