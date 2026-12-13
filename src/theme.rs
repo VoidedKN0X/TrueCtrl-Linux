@@ -47,9 +47,12 @@ pub fn init(resource_prefix: &str, choice: &str) {
     let sm = adw::StyleManager::default();
     sm.connect_dark_notify(|sm| load_palette(sm.is_dark()));
     if let Some(display) = gtk::gdk::Display::default() {
-        let rules = gtk::CssProvider::new();
-        rules.load_from_resource(&format!("{resource_prefix}/style.css"));
-        gtk::style_context_add_provider_for_display(&display, &rules, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        // The shared rules, then each area's own (style-<area>.css).
+        for name in ["style", "style-overview", "style-storage", "style-protection", "style-sharing", "style-apps", "style-system", "style-settings"] {
+            let rules = gtk::CssProvider::new();
+            rules.load_from_resource(&format!("{resource_prefix}/{name}.css"));
+            gtk::style_context_add_provider_for_display(&display, &rules, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        }
     }
     apply(choice);
 }

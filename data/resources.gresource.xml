@@ -2,6 +2,13 @@
 <gresources>
   <gresource prefix="/com/vknxworks/TrueCtrl">
     <file alias="style.css">style.css</file>
+    <file alias="style-overview.css">style-overview.css</file>
+    <file alias="style-storage.css">style-storage.css</file>
+    <file alias="style-protection.css">style-protection.css</file>
+    <file alias="style-sharing.css">style-sharing.css</file>
+    <file alias="style-apps.css">style-apps.css</file>
+    <file alias="style-system.css">style-system.css</file>
+    <file alias="style-settings.css">style-settings.css</file>
     <file alias="theme-light.css">theme-light.css</file>
     <file alias="theme-dark.css">theme-dark.css</file>
   </gresource>
