@@ -40,20 +40,12 @@ pub fn percent(fraction: f64) -> i64 {
     (fraction * 100.0).round().clamp(0.0, 100.0) as i64
 }
 
-/// Cores without a pointless ".0": 4, 0.5.
-pub fn cores(c: f64) -> String {
-    if c.fract() == 0.0 { format!("{}", c as i64) } else { decimal(&format!("{c:.1}")) }
-}
 
 /// One decimal: 1.5.
 pub fn one(v: f64) -> String {
     decimal(&format!("{v:.1}"))
 }
 
-/// Two decimals: 0.42 (load averages).
-pub fn two(v: f64) -> String {
-    decimal(&format!("{v:.2}"))
-}
 
 /// Compact uptime with short units: 45s, 12m, 5h 3m, 14d 2h.
 pub fn uptime(seconds: i64) -> String {

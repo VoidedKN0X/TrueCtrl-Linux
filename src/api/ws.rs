@@ -56,9 +56,6 @@ impl Sender {
     pub fn close(&self) {
         let _ = self.0.send(Out::Close);
     }
-    pub fn is_closed(&self) -> bool {
-        self.0.is_closed()
-    }
 }
 
 /// Opens a WebSocket to `url` (ws:// or wss://), pinned to `pin` (SHA-256 hex, "" for none).

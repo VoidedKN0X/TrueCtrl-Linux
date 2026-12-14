@@ -259,9 +259,9 @@ pub trait J {
     fn b(&self) -> Option<bool>;
     /// The items of an array (empty when not an array).
     fn arr(&self) -> &[Value];
-    fn is_some(&self) -> bool;
     /// A TrueNAS dataset or pool property: `{"parsed": …, "rawvalue": …, "value": …}` → its parsed value
     /// (or the value itself when it's not such an object).
+    #[allow(dead_code)]
     fn parsed(&self) -> &Value;
     /// A time as Unix milliseconds: `{"$date": ms}`, seconds or milliseconds, or an ISO-8601 text.
     fn epoch_ms(&self) -> Option<i64>;
@@ -302,9 +302,6 @@ impl J for Value {
     }
     fn arr(&self) -> &[Value] {
         self.as_array().map(|a| a.as_slice()).unwrap_or(&[])
-    }
-    fn is_some(&self) -> bool {
-        !self.is_null()
     }
     fn parsed(&self) -> &Value {
         match self.as_object() {
@@ -364,10 +361,6 @@ pub fn iso_ms(s: &str) -> Option<i64> {
     Some(((days * 86400 + h * 3600 + mi * 60 + se) - offset_min * 60) * 1000 + ms)
 }
 
-/// A TrueNAS query filter `[["field", "op", value]]`.
-pub fn filter(field: &str, op: &str, value: Value) -> Value {
-    serde_json::json!([[field, op, value]])
-}
 
 #[cfg(test)]
 mod tests {

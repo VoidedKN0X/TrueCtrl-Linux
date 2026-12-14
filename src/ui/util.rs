@@ -77,7 +77,3 @@ impl std::fmt::Display for Message {
 }
 impl std::error::Error for Message {}
 
-/// `Err(Message(text))` for an error that's already in plain words.
-pub fn msg<T>(text: impl Into<String>) -> anyhow::Result<T> {
-    Err(anyhow::Error::new(Message(text.into())))
-}

@@ -92,15 +92,6 @@ impl Group {
     pub fn add(&self, w: &impl IsA<gtk::Widget>) {
         self.list.append(w);
     }
-    pub fn clear(&self) {
-        while let Some(c) = self.list.first_child() {
-            self.list.remove(&c);
-        }
-    }
-    /// Hides the whole group (label, list and footer).
-    pub fn set_visible(&self, v: bool) {
-        self.root.set_visible(v);
-    }
 }
 
 fn prefix_icon(row: &adw::ActionRow, icon: Option<&str>) {
@@ -139,14 +130,6 @@ pub fn button_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, on: i
     r
 }
 
-/// A row with a value on the right (details tables).
-pub fn value_row(title: &str, value: &str) -> adw::ActionRow {
-    let r = adw::ActionRow::builder().title(glib::markup_escape_text(title)).build();
-    let v = gtk::Label::builder().label(value).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(1.0).selectable(true).css_classes(["dim-label"]).build();
-    v.set_max_width_chars(28);
-    r.add_suffix(&v);
-    r
-}
 
 /// A switch row; `on` gets the new value when you flip it.
 pub fn switch_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, active: bool, on: impl Fn(bool) + 'static) -> adw::SwitchRow {
@@ -246,12 +229,6 @@ pub fn confirm(win: &Window, title: &str, body: Option<&str>, confirm_label: &st
     d.present(Some(win.widget()));
 }
 
-/// A message with an OK button.
-pub fn message(win: &Window, title: &str, body: &str) {
-    let d = adw::AlertDialog::new(Some(title), Some(body));
-    d.add_response("ok", t("OK"));
-    d.present(Some(win.widget()));
-}
 
 // ---------------------------------------------------------------- states
 
@@ -273,90 +250,12 @@ pub fn empty_with_button(icon: &str, title: &str, body: Option<&str>, button: &s
     s
 }
 
-pub fn loading() -> gtk::Widget {
-    let s = adw::Spinner::new();
-    s.set_size_request(40, 40);
-    s.set_halign(gtk::Align::Center);
-    s.set_valign(gtk::Align::Center);
-    s.set_vexpand(true);
-    s.set_margin_top(40);
-    s.set_margin_bottom(40);
-    s.upcast()
-}
 
-/// "Couldn't load this" with the reason and a Retry button.
-pub fn error_view(err: &anyhow::Error, retry: impl Fn() + 'static) -> adw::StatusPage {
-    empty_with_button("dialog-warning-symbolic", t("Couldn't load this"), Some(&crate::ui::util::humanize(err)), t("Retry"), retry)
-}
 
-/// A screen area that is loading, failed, or shows content. `load` runs on Tokio; `show` builds the
-/// content on the main loop. Call [Loader::reload] again to refresh.
-pub struct Loader<T: Send + 'static> {
-    pub stack: gtk::Stack,
-    load: Rc<dyn Fn() -> std::pin::Pin<Box<dyn Future<Output = anyhow::Result<T>> + Send>>>,
-    show: Rc<dyn Fn(T) -> gtk::Widget>,
-    quiet: std::cell::Cell<bool>,
-}
 
-impl<T: Send + 'static> Loader<T> {
-    pub fn new<F, Fut, S>(load: F, show: S) -> Rc<Self>
-    where
-        F: Fn() -> Fut + 'static,
-        Fut: Future<Output = anyhow::Result<T>> + Send + 'static,
-        S: Fn(T) -> gtk::Widget + 'static,
-    {
-        let stack = gtk::Stack::builder().vexpand(true).transition_type(gtk::StackTransitionType::Crossfade).build();
-        stack.add_named(&loading(), Some("loading"));
-        let me = Rc::new(Self { stack, load: Rc::new(move || Box::pin(load())), show: Rc::new(show), quiet: std::cell::Cell::new(false) });
-        me.reload();
-        me
-    }
-
-    /// Loads again; keeps the current content on screen while it loads (no spinner) once shown.
-    pub fn reload(self: &Rc<Self>) {
-        let fut = (self.load)();
-        let me = self.clone();
-        if self.stack.child_by_name("content").is_none() || !self.quiet.get() {
-            if self.stack.child_by_name("content").is_none() {
-                self.stack.set_visible_child_name("loading");
-            }
-        }
-        rt::spawn_local(async move {
-            let r = rt::run(fut).await;
-            me.quiet.set(true);
-            match r {
-                Ok(v) => {
-                    let w = (me.show)(v);
-                    if let Some(old) = me.stack.child_by_name("content") {
-                        me.stack.remove(&old);
-                    }
-                    me.stack.add_named(&w, Some("content"));
-                    me.stack.set_visible_child_name("content");
-                }
-                Err(e) => {
-                    if let Some(old) = me.stack.child_by_name("error") {
-                        me.stack.remove(&old);
-                    }
-                    let m2 = me.clone();
-                    let v = error_view(&e, move || m2.reload());
-                    me.stack.add_named(&v, Some("error"));
-                    me.stack.set_visible_child_name("error");
-                }
-            }
-        });
-    }
-}
 
 // ---------------------------------------------------------------- small pieces
 
-/// A small rounded chip ("Downloaded", "4K"). `kind`: "", "accent", "strong", "error", "warning", "ok".
-pub fn chip(text: &str, kind: &str) -> gtk::Label {
-    let l = gtk::Label::builder().label(text).css_classes(["chip"]).valign(gtk::Align::Center).build();
-    if !kind.is_empty() {
-        l.add_css_class(&format!("chip-{kind}"));
-    }
-    l
-}
 
 /// A 6px progress bar; `kind` "" (light), "accent", "error" or "warning".
 pub fn progress(fraction: f64, kind: &str) -> gtk::ProgressBar {

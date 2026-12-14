@@ -86,16 +86,6 @@ pub fn usage_bar(fraction: Option<f64>, warn_at: u32) -> gtk::ProgressBar {
     p
 }
 
-/// A guest's or node's status as a small square (accent when running, grey when stopped).
-pub fn status_dot(status: &str) -> gtk::Box {
-    let kind = match status {
-        "running" | "online" => "on",
-        "paused" | "suspended" | "prelaunch" => "warning",
-        "stopped" | "offline" | "" => "",
-        _ => "error",
-    };
-    crate::ui::widgets::dot(kind)
-}
 
 // ---------------------------------------------------------------- banners
 

@@ -23,6 +23,7 @@ pub struct JobInfo {
     pub abortable: bool,
     pub started_ms: Option<i64>,
     pub finished_ms: Option<i64>,
+    #[allow(dead_code)]
     pub arguments: Value,
 }
 

@@ -58,9 +58,6 @@ impl TnVersion {
         None
     }
 
-    pub fn major(&self) -> u32 {
-        self.parts.first().copied().unwrap_or(0)
-    }
 
     pub fn at_least(&self, p: &[u32]) -> bool {
         cmp(&self.parts, p) != std::cmp::Ordering::Less

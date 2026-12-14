@@ -116,10 +116,6 @@ pub fn can_write(roles: &[&str]) -> bool {
     !s.read_only && caps().is_some_and(|c| c.has_all_roles(roles))
 }
 
-/// True when the active server isn't in read-only mode, the user may call `method` and has `roles`.
-pub fn can_call(method: &str, roles: &[&str]) -> bool {
-    can_write(roles) && has(method)
-}
 
 pub fn read_only() -> bool {
     active().is_none_or(|s| s.read_only)

@@ -24,6 +24,7 @@ pub struct Event {
     pub collection: String,
     /// "added", "changed", "removed" or "unsubscribed".
     pub msg: String,
+    #[allow(dead_code)]
     pub id: Value,
     pub fields: Value,
 }
