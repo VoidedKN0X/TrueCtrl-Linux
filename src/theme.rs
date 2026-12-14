@@ -73,7 +73,7 @@ pub fn set_options(system_accent: bool, reduce_transparency: bool) {
     load_palette(adw::StyleManager::default().is_dark());
 }
 
-/// The accent as text or line colour on the background (charts): TrueCtrl's yellow in dark mode, its
+/// The accent as text or line colour on the background (charts): TrueCtrl's pink in dark mode, its
 /// darker ink in light mode, or the phone's accent with "Colour from the system".
 pub fn accent_text() -> gtk::gdk::RGBA {
     let sm = adw::StyleManager::default();
@@ -81,7 +81,7 @@ pub fn accent_text() -> gtk::gdk::RGBA {
     if system_accent {
         return sm.accent_color_rgba();
     }
-    if sm.is_dark() { gtk::gdk::RGBA::new(0.980, 0.800, 0.082, 1.0) } else { gtk::gdk::RGBA::new(0.631, 0.384, 0.027, 1.0) }
+    if sm.is_dark() { gtk::gdk::RGBA::new(0.957, 0.447, 0.714, 1.0) } else { gtk::gdk::RGBA::new(0.745, 0.094, 0.365, 1.0) }
 }
 
 /// The text colour.

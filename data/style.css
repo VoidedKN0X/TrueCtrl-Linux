@@ -115,9 +115,9 @@ textview.task-log, textview.task-log text { background: transparent; font-size: 
 .ov-guests-button { margin: 14px 12px 0 12px; padding: 10px; border-radius: 14px; }
 .hero .muted { color: color-mix(in srgb, var(--accent-fg-color) 70%, transparent); }
 .status-dot.big-dot { min-width: 12px; min-height: 12px; border-radius: 3px; }
-row.critical-title .title { color: var(--error-color); }
-row.warning-title .title { color: var(--ctrl-warning); }
-row.accent-title .title { color: var(--ctrl-accent-text); }
+row.critical-title label.title { color: var(--error-color); }
+row.warning-title label.title { color: var(--ctrl-warning); }
+row.accent-title label.title { color: var(--ctrl-accent-text); }
 row.failed-row .subtitle { color: var(--error-color); }
 row.mono-subtitle .subtitle { font-family: monospace; }
 row.warning-icon image:first-child { color: var(--ctrl-warning); }
