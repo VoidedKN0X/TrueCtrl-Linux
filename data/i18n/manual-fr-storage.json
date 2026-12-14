@@ -1,0 +1,4 @@
+{
+ "Refresh": "Actualiser",
+ "{a0} in pool {a2} is replaced by {a1}. Everything on {a1} is erased, and the pool resilvers onto it, which can take hours.": "{a0} dans le pool {a2} est remplacé par {a1}. Tout le contenu de {a1} est effacé, et le pool y fait un resilver, ce qui peut prendre des heures."
+}

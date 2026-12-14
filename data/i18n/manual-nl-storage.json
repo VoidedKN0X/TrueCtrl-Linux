@@ -1,0 +1,11 @@
+{
+ "NFS": "NFS",
+ "Refresh": "Vernieuwen",
+ "S.M.A.R.T.": "S.M.A.R.T.",
+ "SMB": "SMB",
+ "zvol {a0}": "zvol {a0}",
+ "{a0} in pool {a2} is replaced by {a1}. Everything on {a1} is erased, and the pool resilvers onto it, which can take hours.": "{a0} in pool {a2} wordt vervangen door {a1}. Alles op {a1} wordt gewist, en de pool doet er een resilver naar, wat uren kan duren.",
+ "{a0}%": "{a0}%",
+ "{a0}/s": "{a0}/s",
+ "—": "—"
+}
