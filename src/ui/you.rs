@@ -32,7 +32,7 @@ pub fn open(win: &Window) {
     let f3 = fill.clone();
     servers::watch(&holder, move || f3());
     let header = adw::HeaderBar::new();
-    header.set_title_widget(Some(&widgets::label(t("You"))));
+    header.set_title_widget(Some(&gtk::Label::builder().label(t("You").to_uppercase()).css_classes(["ctrl-label"]).build()));
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(&widgets::scroll(&holder)));

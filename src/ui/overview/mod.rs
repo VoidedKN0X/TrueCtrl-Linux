@@ -492,7 +492,7 @@ fn attention_card(win: &Window, items: &[AttentionItem], server: &str, expanded:
     root.append(&list);
     if items.is_empty() {
         let r = adw::ActionRow::builder().title(t("All good")).subtitle(glib::markup_escape_text(&f("Nothing needs your attention on {a0} right now.", &[("a0", &server)]))).build();
-        let i = gtk::Image::from_icon_name("emblem-ok-symbolic");
+        let i = gtk::Image::from_icon_name("object-select-symbolic");
         i.add_css_class("accent-text");
         r.add_prefix(&i);
         list.append(&r);

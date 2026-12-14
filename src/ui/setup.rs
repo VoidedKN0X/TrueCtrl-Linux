@@ -106,7 +106,7 @@ fn capability_list() -> Vec<(&'static str, Vec<&'static str>, String)> {
 
 fn access_row(title: &str, needs: &str, ok: bool) -> adw::ActionRow {
     let r = widgets::row(title, Some(&format!("{}  ·  {}", if ok { t("Allowed") } else { t("Not allowed") }, needs)), None);
-    let icon = gtk::Image::from_icon_name(if ok { "emblem-ok-symbolic" } else { "action-unavailable-symbolic" });
+    let icon = gtk::Image::from_icon_name(if ok { "object-select-symbolic" } else { "action-unavailable-symbolic" });
     icon.add_css_class(if ok { "accent-text" } else { "dim-label" });
     r.add_suffix(&icon);
     if !ok {
@@ -361,14 +361,28 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
         connect: RefCell::new(None),
     });
     {
-        let (c2, addr) = (ctx.clone(), addr.clone());
+        let (c2, addr2) = (ctx.clone(), addr.clone());
         let f: Rc<dyn Fn()> = Rc::new(move || {
-            if let Some(base) = address::normalize(&addr.text()) {
+            if let Some(base) = address::normalize(&addr2.text()) {
                 connect_now(&c2, base);
             }
         });
         ctx.connect.replace(Some(f.clone()));
         connect.connect_clicked(move |_| f());
+        // For testing on a device: TRUECTRL_TEST_SETUP="<address>|apikey|<user>|<key>" (or "|password|…")
+        // fills the form and connects.
+        if let Ok(v) = std::env::var("TRUECTRL_TEST_SETUP") {
+            let p: Vec<&str> = v.split('|').collect();
+            if p.len() == 4 {
+                addr.set_text(p[0]);
+                let key = p[1].eq_ignore_ascii_case("apikey");
+                if key { key_b.set_active(true) } else { pw_b.set_active(true) }
+                username.set_text(p[2]);
+                if key { api_key.set_text(p[3]) } else { password.set_text(p[3]) }
+                let c = connect.clone();
+                gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(800), move || c.emit_clicked());
+            }
+        }
         for e in [&ctx.api_key, &ctx.password] {
             let c3 = connect.clone();
             e.connect_entry_activated(move |_| {
@@ -411,6 +425,12 @@ fn connect_now(ctx: &Rc<Ctx>, base: String) {
             }
         });
         d.present(Some(ctx.win.widget()));
+        if std::env::var("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
+                d.emit_by_name::<()>("response", &[&"ok"]);
+                d.close();
+            });
+        }
         return;
     }
     let pin = pin_for(&ctx.st.borrow(), &base);
@@ -683,6 +703,10 @@ fn show_connected(win: &Window, result_box: &gtk::Box, stack: &gtk::Stack, exist
     });
     result_box.append(&save);
     stack.set_visible_child_name("result");
+    // Testing hook: TRUECTRL_TEST_CONTINUE=1 taps Continue after a moment.
+    if std::env::var("TRUECTRL_TEST_CONTINUE").as_deref() == Ok("1") {
+        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || save.emit_clicked());
+    }
 }
 
 /// Asks the user to confirm a self-signed certificate by its SHA-256 fingerprint (trust on first use).
@@ -714,4 +738,8 @@ pub fn trust_dialog(win: &Window, cert: &tls::CertInfo, changed: bool, on_trust:
         }
     });
     d.present(Some(win.widget()));
+    // Testing hook (with TRUECTRL_TEST_SETUP): TRUECTRL_TEST_TRUST=1 answers Trust after a moment.
+    if std::env::var("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
+        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || { d.emit_by_name::<()>("response", &[&"ok"]); d.close(); });
+    }
 }

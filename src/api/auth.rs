@@ -285,6 +285,11 @@ mod mock {
             assert!(matches!(login_api_key(&s, "x", "1-mockkey").await, Err(TnError::ApiKeyOverHttp)));
             assert!(matches!(login_password(&s, "truectrl", "nope").await, Err(TnError::BadPassword)));
             assert_eq!(login_password(&s, "truectrl", "secret").await.unwrap(), LoginResult::Success);
+            let (tx3, _) = tokio::sync::broadcast::channel(16);
+            let s3 = Socket::open(&socket_url("http://127.0.0.1:18080", true).unwrap(), "", tx3).await.expect("socket");
+            assert_eq!(login_password(&s3, "otp", "secret").await.unwrap(), LoginResult::OtpRequired);
+            assert!(matches!(continue_otp(&s3, "111111").await, Err(TnError::BadOtp)));
+            assert_eq!(continue_otp(&s3, "123 456").await.unwrap(), LoginResult::Success);
             let caps = capabilities(&s, Some(newest), Some("t")).await;
             assert!(caps.is_full_admin());
             assert!(caps.has("system.info"));

@@ -208,7 +208,7 @@ fn servers_content(win: &Window) -> gtk::Box {
         let g = Group::new(Some(&s.name));
         let r = widgets::row(s.url.trim_start_matches("https://"), Some(&server_summary(&s)), Some("drive-multidisk-symbolic"));
         if is_active {
-            let i = gtk::Image::from_icon_name("emblem-ok-symbolic");
+            let i = gtk::Image::from_icon_name("object-select-symbolic");
             i.add_css_class("accent-text");
             i.set_tooltip_text(Some(t("In use")));
             r.add_suffix(&i);
