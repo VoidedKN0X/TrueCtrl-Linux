@@ -46,9 +46,12 @@ checkbutton check:checked, checkbutton radio:checked { background: var(--accent-
 .ctrl-tab-label { font-weight: 600; font-size: 14px; }
 
 /* Main tabs' top bar (CtrlTopBar) and pushed screens' (ScreenTopBar). */
-headerbar.ctrl-topbar { padding: 12px 20px 0 20px; min-height: 48px; background: var(--window-bg-color); box-shadow: none; }
-headerbar.ctrl-backbar { padding: 12px 12px 10px 20px; min-height: 44px; background: var(--window-bg-color); box-shadow: none; }
-headerbar.ctrl-backbar .square-button { margin-right: 14px; }
+/* With the header bar's own 6 a side: the wordmark 20 in, the last button 20 from the right (Gutter). */
+headerbar.ctrl-topbar { padding: 12px 14px 0 14px; min-height: 48px; background: var(--window-bg-color); box-shadow: none; }
+/* With the header bar's own 6 a side: the back square 20 from the left, the last action 12 from the right
+   (ScreenTopBar: start Gutter, end 12). */
+headerbar.ctrl-backbar { padding: 12px 6px 10px 14px; min-height: 44px; background: var(--window-bg-color); box-shadow: none; }
+headerbar.ctrl-backbar .start > .square-button { margin-right: 14px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
 .back-title { font-size: 18px; font-weight: 600; }
 
