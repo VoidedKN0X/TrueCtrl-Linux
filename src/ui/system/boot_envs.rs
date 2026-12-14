@@ -47,7 +47,7 @@ pub fn open(win: &Window) {
 
 /// Medium date with a short time, in the phone's format.
 fn when(ms: i64) -> String {
-    gtk::glib::DateTime::from_unix_local(ms / 1000).ok().and_then(|d| d.format("%e %b %Y %H:%M").ok()).map(|s| s.trim().to_string()).unwrap_or_default()
+    crate::fmt::date_time(ms / 1000)
 }
 
 fn show(l: &Rc<Load<Vec<BootEnv>>>, body: &gtk::Box, envs: Vec<BootEnv>) {

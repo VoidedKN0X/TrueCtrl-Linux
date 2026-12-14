@@ -96,12 +96,12 @@ fn local(epoch_s: i64) -> Option<glib::DateTime> {
 
 /// "12 Mar 2026".
 pub fn date(epoch_s: i64) -> String {
-    local(epoch_s).and_then(|d| d.format("%e %b %Y").ok()).map(|s| s.trim().to_string()).unwrap_or_default()
+    local(epoch_s).map(|d| format!("{} {} {}", d.day_of_month(), month(&d), d.year())).unwrap_or_default()
 }
 
 /// "12 Mar 2026, 14:02".
 pub fn date_time(epoch_s: i64) -> String {
-    local(epoch_s).and_then(|d| d.format("%e %b %Y, %H:%M").ok()).map(|s| s.trim().to_string()).unwrap_or_default()
+    local(epoch_s).map(|d| format!("{} {} {}, {:02}:{:02}", d.day_of_month(), month(&d), d.year(), d.hour(), d.minute())).unwrap_or_default()
 }
 
 /// "14:02" today, otherwise "12 Mar, 14:02".
@@ -109,8 +109,7 @@ pub fn short_time(epoch_s: i64) -> String {
     let Some(d) = local(epoch_s) else { return String::new() };
     let today = glib::DateTime::now_local().ok();
     let same_day = today.as_ref().is_some_and(|n| n.year() == d.year() && n.day_of_year() == d.day_of_year());
-    let f = if same_day { "%H:%M" } else { "%e %b, %H:%M" };
-    d.format(f).map(|s| s.trim().to_string()).unwrap_or_default()
+    if same_day { format!("{:02}:{:02}", d.hour(), d.minute()) } else { format!("{} {}, {:02}:{:02}", d.day_of_month(), month(&d), d.hour(), d.minute()) }
 }
 
 /// "14:02:33".
@@ -121,4 +120,10 @@ pub fn clock(epoch_s: i64) -> String {
 /// Like [relative], for Unix milliseconds.
 pub fn relative_ms(epoch_ms: i64) -> String {
     relative(epoch_ms / 1000)
+}
+
+/// The short month name in the app's language (the phone's C library may have no month names for it).
+pub fn month(d: &glib::DateTime) -> &'static str {
+    const M: [&str; 12] = ["month|Jan", "month|Feb", "month|Mar", "month|Apr", "month|May", "month|Jun", "month|Jul", "month|Aug", "month|Sep", "month|Oct", "month|Nov", "month|Dec"];
+    t(M[(d.month() as usize).clamp(1, 12) - 1])
 }
