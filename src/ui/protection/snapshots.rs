@@ -396,7 +396,7 @@ impl Screen {
         b.set_margin_start(12);
         b.set_margin_end(12);
         b.set_margin_bottom(18);
-        let name = gtk::Label::builder().label(&snap.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["title-4", "mono"]).build();
+        let name = gtk::Label::builder().label(&snap.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["title-4", "code"]).build();
         name.set_margin_start(12);
         b.append(&name);
         let mut sub: Vec<String> = vec![];

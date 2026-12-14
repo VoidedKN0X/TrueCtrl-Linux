@@ -4,15 +4,15 @@
 .storage-segments > button:first-child { border-radius: 14px 0 0 14px; }
 .storage-segments > button:last-child { border-radius: 0 14px 14px 0; }
 .storage-segments > button:not(:first-child):not(:last-child) { border-radius: 0; }
-.storage-segments > button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.storage-segments > button:checked { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
 /* Pool cards are tappable cards. */
-button.storage-pool-card.ctrl-card.card-margin:not(.flat) { padding: 16px; border-radius: 22px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); box-shadow: none; color: var(--window-fg-color); font-weight: normal; }
+button.storage-pool-card.ctrl-card.card-margin:not(.flat) { padding: 16px; border-radius: 28px; background: var(--card-bg-color); border: none; box-shadow: none; color: var(--window-fg-color); font-weight: normal; }
 button.storage-pool-card.ctrl-card.card-margin:not(.flat):hover { background: color-mix(in srgb, var(--card-bg-color) 94%, var(--window-fg-color)); }
 button.storage-pool-card.ctrl-card.card-margin:not(.flat):active { background: color-mix(in srgb, var(--card-bg-color) 88%, var(--window-fg-color)); }
 /* One card of rows (the dataset tree per pool, the disk list). */
-list.storage-list { margin: 6px 12px; }
+list.storage-list { margin: 6px 20px; }
 /* Outlined buttons (scrub, SMART tests). */
-button.pill.storage-outlined { background: transparent; border: 1px solid var(--ctrl-border); padding: 6px 14px; min-height: 0; font-weight: 600; }
+button.pill.storage-outlined { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 6px 14px; min-height: 0; font-weight: 600; }
 /* Actions in a bottom sheet: a title and a line under it. */
 button.flat.sheet-action { padding: 12px 24px; border-radius: 0; font-weight: normal; }
 /* A row's title in a health colour; the subtitle keeps its own. */

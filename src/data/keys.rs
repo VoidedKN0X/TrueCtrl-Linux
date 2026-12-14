@@ -27,7 +27,7 @@ pub const LOCK_PEPPER: &str = "lock-pepper";
 pub const LOCK_BIOMETRIC: &str = "lock-biometric";
 
 fn attrs(kind: &str) -> HashMap<&str, &str> {
-    HashMap::from([("application", crate::APP_ID), ("kind", kind)])
+    HashMap::from([("application", crate::app_id()), ("kind", kind)])
 }
 
 fn label(kind: &str) -> String {
@@ -93,6 +93,16 @@ pub fn get(kind: &'static str, create: bool) -> Option<[u8; 32]> {
     if let Some(k) = cached(kind) {
         return Some(k);
     }
+    if crate::test_mode() {
+        // A test instance never touches the keyring: its keys are fixed test keys, so its synthetic test
+        // data (in temporary folders) can be read again by the next test run.
+        use sha2::Digest;
+        let k: [u8; 32] = sha2::Sha256::digest(format!("truectrl-test-key/{kind}").as_bytes()).into();
+        if let Ok(mut c) = CACHE.lock() {
+            c.get_or_insert_with(HashMap::new).insert(kind, k);
+        }
+        return Some(k);
+    }
     let _one_at_a_time = GETTING.lock().unwrap_or_else(|e| e.into_inner());
     // Someone else may have fetched (or made) it while this one waited.
     if let Some(k) = cached(kind) {
@@ -122,6 +132,9 @@ pub fn delete(kind: &'static str) {
         if let Some(m) = c.as_mut() {
             m.remove(kind);
         }
+    }
+    if crate::test_mode() {
+        return;
     }
     block(async move {
         if let Some(kr) = keyring().await {

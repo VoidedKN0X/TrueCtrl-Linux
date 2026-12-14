@@ -9,7 +9,5 @@
     <file alias="style-apps.css">style-apps.css</file>
     <file alias="style-system.css">style-system.css</file>
     <file alias="style-settings.css">style-settings.css</file>
-    <file alias="theme-light.css">theme-light.css</file>
-    <file alias="theme-dark.css">theme-dark.css</file>
   </gresource>
 </gresources>

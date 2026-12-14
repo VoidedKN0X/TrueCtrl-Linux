@@ -285,11 +285,12 @@ pub fn line_chart(times: Vec<i64>, series: Vec<Series>, format: impl Fn(f64) -> 
         let (series, touch) = (series.clone(), touch.clone());
         area.set_draw_func(move |_, cr, w, h| {
             let (w, h) = (w as f64, h as f64);
-            let grid = crate::theme::muted();
+            // Grid lines in outlineVariant (the raised tone), as on Android.
+            let grid = crate::theme::grid();
             cr.set_line_width(1.0);
             for (i, fr) in [0.0, 0.5, 1.0].iter().enumerate() {
                 let y = (h - fr * h).clamp(0.5, h - 0.5);
-                set(cr, &grid, 0.35);
+                set(cr, &grid, 1.0);
                 if i == 0 {
                     cr.set_dash(&[], 0.0);
                 } else {
@@ -405,12 +406,7 @@ pub fn line_chart(times: Vec<i64>, series: Vec<Series>, format: impl Fn(f64) -> 
     }
     area.add_controller(drag);
     // Repaint with the new colours when the theme changes.
-    let a2 = area.downgrade();
-    adw::StyleManager::default().connect_dark_notify(move |_| {
-        if let Some(a) = a2.upgrade() {
-            a.queue_draw();
-        }
-    });
+    crate::theme::redraw_on_change(&area);
     root
 }
 
@@ -419,14 +415,14 @@ pub fn line_chart(times: Vec<i64>, series: Vec<Series>, format: impl Fn(f64) -> 
 pub fn sparkline(title: &str, series: Vec<Series>, format: impl Fn(f64) -> String, top: Option<f64>) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-    head.append(&gtk::Label::builder().label(title).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "muted"]).build());
+    head.append(&gtk::Label::builder().label(title.to_uppercase()).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ctrl-label"]).build());
     for (i, s) in series.iter().enumerate() {
         if series.len() > 1 {
             head.append(&key_swatch(i));
             head.append(&gtk::Label::builder().label(&s.label).css_classes(["caption", "muted"]).margin_end(4).build());
         }
         let v = s.values.iter().rev().flatten().next().map(|v| format(*v)).unwrap_or_else(|| "—".into());
-        head.append(&gtk::Label::builder().label(&v).css_classes(["caption-heading", "numeric"]).margin_end(6).build());
+        head.append(&gtk::Label::builder().label(&v).css_classes(["mono", "numeric"]).margin_end(6).build());
     }
     root.append(&head);
     let max = top.unwrap_or_else(|| series.iter().flat_map(|s| s.values.iter().flatten()).cloned().fold(0.0, f64::max));
@@ -434,7 +430,7 @@ pub fn sparkline(title: &str, series: Vec<Series>, format: impl Fn(f64) -> Strin
     let area = gtk::DrawingArea::builder().content_height(36).hexpand(true).build();
     area.set_draw_func(move |_, cr, w, h| {
         let (w, h) = (w as f64, h as f64);
-        set(cr, &crate::theme::muted(), 0.35);
+        set(cr, &crate::theme::grid(), 1.0);
         cr.set_line_width(1.0);
         cr.move_to(0.0, h - 0.5);
         cr.line_to(w, h - 0.5);
@@ -465,6 +461,7 @@ pub fn sparkline(title: &str, series: Vec<Series>, format: impl Fn(f64) -> Strin
             let _ = cr.stroke();
         }
     });
+    crate::theme::redraw_on_change(&area);
     root.append(&area);
     root
 }

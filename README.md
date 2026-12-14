@@ -3,7 +3,7 @@
 A native GTK4/libadwaita version of [TrueCtrl](https://github.com/VoidedKN0X/TrueCtrl), the app that
 monitors and manages your [TrueNAS](https://www.truenas.com/) server (25.04 and newer), for Linux
 phones (postmarketOS/Alpine, Phosh). Written in Rust against TrueNAS's JSON-RPC 2.0 WebSocket API,
-with the Ctrl series look of the Android app. No Android runtime, no emulation, no web view: the
+with the Android app's "Ctrl Tonal" look. No Android runtime, no emulation, no web view: the
 TrueNAS shell is a native terminal too.
 
 Part of the Ctrl series by VKNXWorks.
@@ -91,8 +91,13 @@ Everything TrueCtrl for Android does, on a Linux phone:
   fprintd, a wait after wrong PINs that survives restarts, "lock again" timing, your saved sign-ins
   encrypted with the PIN while locked (unless background checks, push or disk health need them), and
   "Forgot PIN?".
-- System, Light, Dark and Pure black themes, colour from the system accent, reduce transparency, and
-  a tablet layout.
+- The **Ctrl Tonal** look of the Android app: every screen built from deep tones of one colour (soft
+  light ones in light mode), cards as solid rounded blocks, the CPU load as a glowing ring, a floating
+  pill tab bar, and a light haptic tick from switches and tabs. **Colour from wallpaper** (on by
+  default) takes the tones from your phone's accent colour instead of TrueCtrl's pink; **Reduce
+  transparency** makes the tab bar solid. System, Light, Dark and Pure black themes, the system fonts,
+  and a tablet layout.
+- The easter egg: a pool that is exactly 42 % full tells you not to panic.
 
 ## Give TrueCtrl its own user and API key
 
@@ -125,6 +130,12 @@ cargo build --no-default-features                # quick check on a computer wit
 cargo test --no-default-features
 ```
 
+For checking screens on a phone without touching your own setup: `TRUECTRL_TEST=1` runs a separate
+instance (its own app id, fixed test keys, nothing in the keyring). Use it with temporary
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` folders. `TRUECTRL_TEST_SERVER`,
+`TRUECTRL_TAB`, `TRUECTRL_PAGE` and `TRUECTRL_SCROLL` add a test server and open a tab, a screen or a
+scroll position.
+
 Translations come from the Android app's strings: `python3 -I scripts/i18n.py table . <TrueCtrl>/app/src/main/res`
 (with `data/i18n/manual-*.json` for the Linux-only wording).
 
@@ -140,6 +151,9 @@ floating windows over confirmations (Phosh has none), the Android battery-optimi
 has no per-app battery limits; TrueCtrl keeps running in the background and starts at login while
 notifications are on), the notification permission prompt and notification channels, hiding
 notification text on the lock screen (that's Phosh's own setting), confirming "Forgot PIN?" with the
-phone's screen lock (no such prompt for apps; with a fingerprint enrolled it asks for that), and the
+phone's screen lock (no such prompt for apps; with a fingerprint enrolled it asks for that), the
+tab bar's blur of what scrolls under it (GTK can't blur behind a widget; the bar stays see-through, or
+solid with Reduce transparency), Material You's full wallpaper palette (the tones are worked out from
+the phone's accent colour instead), the themed (monochrome) launcher icon, and the
 Android Keystore/StrongBox (secrets and keys live in the keyring instead). On Android the ntfy app
 receives pushes; here TrueCtrl subscribes to your ntfy server itself.

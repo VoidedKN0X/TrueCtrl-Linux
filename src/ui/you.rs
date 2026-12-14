@@ -31,8 +31,13 @@ pub fn open(win: &Window) {
     session::watch_access(&holder, move || f2());
     let f3 = fill.clone();
     servers::watch(&holder, move || f3());
-    let header = adw::HeaderBar::new();
-    header.set_title_widget(Some(&gtk::Label::builder().label(t("You").to_uppercase()).css_classes(["ctrl-label"]).build()));
+    // A square close button and the page label in the middle, like the Ctrl profile render.
+    let header = adw::HeaderBar::builder().show_back_button(false).show_start_title_buttons(false).show_end_title_buttons(false).css_classes(["ctrl-backbar"]).build();
+    let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(t("Close")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
+    close.set_action_name(Some("navigation.pop"));
+    header.pack_start(&close);
+    header.set_title_widget(Some(&gtk::Label::builder().label(t("You")).css_classes(["ctrl-label"]).build()));
+    header.pack_end(&gtk::Box::builder().width_request(44).build());
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(&widgets::scroll(&holder)));

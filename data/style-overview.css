@@ -1,9 +1,23 @@
 /* overview screens */
-.ov-head { margin: 14px 22px 14px 22px; }
-.ov-display { font-size: 2.6em; font-weight: 800; letter-spacing: -0.02em; }
-.ov-system { margin: 0 12px; }
-.ov-readout { font-family: monospace; font-size: 1.35em; font-weight: 700; }
-.hero .hero-label { color: color-mix(in srgb, var(--accent-fg-color) 70%, transparent); }
-.big-number { font-family: monospace; font-size: 3.2em; font-weight: 800; }
-.ov-pool { padding: 12px 16px; }
-.ov-leading { font-family: monospace; font-weight: 800; font-size: 1.1em; }
+/* Headline: the system state, the host name (displayLarge: 56, bold, tight), version and uptime. */
+.ov-head { margin: 14px 20px 14px 20px; }
+.ov-display { font-size: 56px; font-weight: 700; letter-spacing: -2.2px; }
+.ov-system { margin: 0 20px; }
+/* CtrlHeroCard: no box, the ring with the CPU load, the load bars and the CPU model. */
+.ov-hero { padding: 8px 0; }
+.ov-hero .hero-label { color: var(--ctrl-muted); }
+.ov-hero .hero-model { color: alpha(var(--window-fg-color), 0.72); }
+/* CtrlType.BigNumber: 64, bold, tight; the per cent sign 28. */
+.big-number { font-size: 64px; font-weight: 700; letter-spacing: -3.2px; }
+/* CtrlType.Metric: 28, semibold. */
+.ov-readout { font-size: 28px; font-weight: 600; letter-spacing: -0.8px; }
+/* CtrlSectionHeader: titleLarge (18, semibold), the trailing readout in capitals, muted. */
+.section-header { margin: 8px 20px 6px 24px; }
+.section-title { font-size: 18px; font-weight: 600; }
+.section-trailing { font-size: 11px; font-weight: 500; color: var(--ctrl-muted); }
+/* CtrlListRow: 52 minimum, a divider on top, the leading readout, a 16 medium title, the status in capitals with a dot. */
+.ov-pool { padding: 12px 4px; border-top: 1px solid var(--ctrl-divider); }
+.ov-pools { margin: 0 20px; }
+.ov-leading { font-size: 12px; color: var(--ctrl-muted); min-width: 44px; }
+.ov-row-title { font-size: 16px; font-weight: 500; }
+.ov-egg { font-size: 12px; color: var(--ctrl-muted); }

@@ -167,38 +167,87 @@ fn headline(info: Option<&SystemInfo>, server_name: &str, live: bool) -> gtk::Bo
     b
 }
 
-/// The CPU load as one ring, the number inside.
+thread_local! {
+    /// The ring's fill on screen, so a rebuilt ring moves on from it instead of starting from empty.
+    static RING_SHOWN: Cell<f64> = const { Cell::new(0.0) };
+}
+
+/// The CPU load as one glowing ring (CtrlHeroRing), the number inside: 236 by 236 with an 18 wide
+/// stroke, a sweep from the accent to a lighter tint and back over a soft glow, moving to a new value
+/// over 0.9 s.
 fn cpu_ring(value: Option<f64>) -> gtk::Overlay {
-    let fraction = value.unwrap_or(0.0) / 100.0;
-    let area = gtk::DrawingArea::builder().content_width(150).content_height(150).halign(gtk::Align::Center).build();
-    area.set_draw_func(move |a, cr, w, h| {
-        let c = a.color();
+    const SIZE: i32 = 236;
+    const STROKE: f64 = 18.0;
+    let target = (value.unwrap_or(0.0) / 100.0).clamp(0.0, 1.0);
+    let area = gtk::DrawingArea::builder().content_width(SIZE).content_height(SIZE).halign(gtk::Align::Center).build();
+    let from = RING_SHOWN.with(|r| r.get());
+    let shown = Rc::new(Cell::new(from));
+    let sh = shown.clone();
+    area.set_draw_func(move |_, cr, w, h| {
+        let pal = crate::theme::palette();
+        let size = w.min(h) as f64;
         let (cx, cy) = (w as f64 / 2.0, h as f64 / 2.0);
-        let r = cx.min(cy) - 8.0;
-        cr.set_line_width(10.0);
-        cr.set_source_rgba(c.red() as f64, c.green() as f64, c.blue() as f64, 0.18);
+        let r = size / 2.0 - (STROKE / 2.0 + 8.0);
+        let set = |c: crate::theme::Rgb, a: f64| cr.set_source_rgba(c.0 as f64, c.1 as f64, c.2 as f64, a);
+        set(pal.ring_track, 1.0);
+        cr.set_line_width(STROKE);
         cr.arc(cx, cy, r, 0.0, std::f64::consts::TAU);
         let _ = cr.stroke();
-        cr.set_source_rgba(c.red() as f64, c.green() as f64, c.blue() as f64, 1.0);
-        cr.set_line_cap(gtk::cairo::LineCap::Round);
+        let sweep = sh.get() * std::f64::consts::TAU;
+        if sweep <= 0.0 {
+            return;
+        }
         let start = -std::f64::consts::FRAC_PI_2;
-        let fr = fraction.clamp(0.0, 1.0);
-        if fr > 0.0 {
-            cr.arc(cx, cy, r, start, start + fr * std::f64::consts::TAU);
+        let light = pal.glow.lerp(crate::theme::Rgb(1.0, 1.0, 1.0), 0.45);
+        // The glow: wide, faint strokes under the ring, in place of Compose's 14dp blur.
+        let glow = if pal.dark { 0.55 } else { 0.35 };
+        cr.set_line_cap(gtk::cairo::LineCap::Round);
+        for (extra, a) in [(26.0, 0.10), (16.0, 0.16), (8.0, 0.24)] {
+            set(pal.glow, glow * a);
+            cr.set_line_width(STROKE + extra);
+            cr.arc(cx, cy, r, start, start + sweep);
+            let _ = cr.stroke();
+        }
+        // Drawn in short pieces so the colour runs along the ring: accent, lighter halfway round, accent.
+        cr.set_line_width(STROKE);
+        let n = ((sweep / std::f64::consts::TAU) * 120.0).ceil().max(1.0) as usize;
+        for i in 0..n {
+            let a0 = start + sweep * i as f64 / n as f64;
+            let a1 = start + sweep * (i + 1) as f64 / n as f64;
+            let pos = ((a0 + a1) / 2.0 - start) / std::f64::consts::TAU;
+            let f = 1.0 - (pos * 2.0 - 1.0).abs();
+            set(pal.glow.lerp(light, f as f32), 1.0);
+            cr.set_line_cap(if i > 0 && i + 1 < n { gtk::cairo::LineCap::Butt } else { gtk::cairo::LineCap::Round });
+            cr.arc(cx, cy, r, a0, a1 + 0.002);
             let _ = cr.stroke();
         }
     });
+    crate::theme::redraw_on_change(&area);
+    // Moves to the new value like the Android ring (tween 900 ms).
+    if (target - from).abs() > 0.0005 {
+        let a2 = area.clone();
+        let begin = std::time::Instant::now();
+        area.add_tick_callback(move |_, _| {
+            let p = (begin.elapsed().as_secs_f64() / 0.9).min(1.0);
+            let eased = 1.0 - (1.0 - p).powi(3);
+            let v = from + (target - from) * eased;
+            shown.set(v);
+            RING_SHOWN.with(|r| r.set(v));
+            a2.queue_draw();
+            if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+        });
+    }
     let o = gtk::Overlay::new();
     o.set_child(Some(&area));
     let inner = gtk::Box::new(gtk::Orientation::Vertical, 0);
     inner.set_valign(gtk::Align::Center);
     inner.set_halign(gtk::Align::Center);
     let num = gtk::Label::new(None);
-    let shown = value.map(|v| (v.clamp(0.0, 100.0).round() as i64).to_string()).unwrap_or_else(|| "—".into());
-    num.set_markup(&format!("{shown}<span size=\"60%\">%</span>"));
+    let shown_text = value.map(|v| (v.clamp(0.0, 100.0).round() as i64).to_string()).unwrap_or_else(|| "—".into());
+    num.set_markup(&format!("{shown_text}<span size=\"21pt\" letter_spacing=\"0\">%</span>"));
     num.add_css_class("big-number");
     inner.append(&num);
-    inner.append(&gtk::Label::builder().label(t("CPU load").to_uppercase()).css_classes(["ctrl-label", "hero-label"]).build());
+    inner.append(&gtk::Label::builder().label(t("CPU load")).css_classes(["ctrl-label", "hero-label"]).build());
     o.add_overlay(&inner);
     o.set_halign(gtk::Align::Center);
     o
@@ -275,12 +324,13 @@ fn system_inner(win: &Window, info: Option<&SystemInfo>, pools: &[PoolInfo], liv
     let rt = store::realtime();
     let b = gtk::Box::new(gtk::Orientation::Vertical, 10);
     b.add_css_class("ov-system");
-    let hero = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    hero.add_css_class("hero");
+    // CtrlHeroCard: no box; the ring, the thread count, the load bars and the CPU model, 14 apart.
+    let hero = gtk::Box::new(gtk::Orientation::Vertical, 14);
+    hero.add_css_class("ov-hero");
     let cpu_now = rt.cpu.iter().rev().flatten().next().copied();
     hero.append(&cpu_ring(cpu_now));
     if let Some(i) = info.filter(|i| i.cores > 0) {
-        hero.append(&gtk::Label::builder().label(p("{n} thread", "{n} threads", i.cores, &[]).to_uppercase()).css_classes(["ctrl-label", "hero-label"]).build());
+        hero.append(&gtk::Label::builder().label(p("{n} thread", "{n} threads", i.cores, &[])).css_classes(["ctrl-label", "hero-label"]).build());
     }
     if rt.cpu.len() >= 2 {
         hero.append(&cpu_bars(rt.cpu.clone()));
@@ -288,7 +338,7 @@ fn system_inner(win: &Window, info: Option<&SystemInfo>, pools: &[PoolInfo], liv
         hero.append(&gtk::Label::builder().label(t("Waiting for live graphs…")).xalign(0.0).css_classes(["mono"]).build());
     }
     if let Some(i) = info.filter(|i| !i.model.is_empty()) {
-        hero.append(&gtk::Label::builder().label(&i.model).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "muted"]).build());
+        hero.append(&gtk::Label::builder().label(&i.model).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "hero-model"]).build());
     }
     b.append(&hero);
     let mem_total = if rt.mem_total > 0 { rt.mem_total } else { info.map(|i| i.physmem).unwrap_or(0) };
@@ -485,10 +535,11 @@ pub fn severity_icon(s: Severity) -> gtk::Image {
 /// The attention list. Critical first; collapsed to five with "Show all".
 fn attention_card(win: &Window, items: &[AttentionItem], server: &str, expanded: &Rc<Cell<bool>>, banner: &gtk::Box, body: &gtk::Box) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    // No box since Pulse: the label, then the rows straight on the background.
     let title_l = widgets::label(t("Needs attention"));
-    title_l.add_css_class("group-title");
+    title_l.add_css_class("flat-title");
     root.append(&title_l);
-    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list", "group-body"]).build();
+    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["flat-list"]).build();
     root.append(&list);
     if items.is_empty() {
         let r = adw::ActionRow::builder().title(t("All good")).subtitle(glib::markup_escape_text(&f("Nothing needs your attention on {a0} right now.", &[("a0", &server)]))).build();
@@ -526,13 +577,14 @@ fn attention_card(win: &Window, items: &[AttentionItem], server: &str, expanded:
 
 fn pools_card(win: &Window, pools: &[PoolInfo], warn: u32) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    // CtrlSectionHeader: the title on the left, the healthy count on the right in capitals.
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    head.add_css_class("group-title");
+    head.add_css_class("section-header");
     let healthy = pools.iter().filter(|p| p.is_online() && p.healthy).count();
-    head.append(&gtk::Label::builder().label(t("Pools").to_uppercase()).xalign(0.0).hexpand(true).css_classes(["ctrl-label"]).build());
-    head.append(&gtk::Label::builder().label(f("{a0} / {a1} healthy", &[("a0", &healthy), ("a1", &pools.len())]).to_uppercase()).css_classes(["ctrl-label"]).build());
+    head.append(&gtk::Label::builder().label(t("Pools")).xalign(0.0).hexpand(true).css_classes(["section-title"]).build());
+    head.append(&gtk::Label::builder().label(f("{a0} / {a1} healthy", &[("a0", &healthy), ("a1", &pools.len())]).to_uppercase()).css_classes(["section-trailing"]).build());
     root.append(&head);
-    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list", "group-body"]).build();
+    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["flat-list", "ov-pools"]).build();
     for pool in pools {
         list.append(&pool_row(pool, warn));
     }
@@ -542,22 +594,34 @@ fn pools_card(win: &Window, pools: &[PoolInfo], warn: u32) -> gtk::Box {
     root
 }
 
+/// The status at the end of a list row (CtrlListRow): the word in capitals and a round dot, in `css`.
+fn row_status(text: &str, css: &str) -> gtk::Box {
+    let b = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    b.set_valign(gtk::Align::Center);
+    b.append(&gtk::Label::builder().label(text.to_uppercase()).css_classes(["status-text", css]).build());
+    b.append(&widgets::dot(match css {
+        "error-text" => "error",
+        "warning-text" => "warning",
+        "accent-text" => "on",
+        _ => "",
+    }));
+    b
+}
+
 fn pool_row(pool: &PoolInfo, warn: u32) -> gtk::ListBoxRow {
     let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
     b.add_css_class("ov-pool");
-    let top = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let top = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     let pct = pool.used_fraction().map(|fr| f("{a0}%", &[("a0", &fmt::percent(fr))])).unwrap_or_else(|| "—".into());
-    top.append(&gtk::Label::builder().label(&pct).css_classes(["ov-leading", "numeric"]).width_chars(4).xalign(0.0).build());
+    top.append(&gtk::Label::builder().label(&pct).css_classes(["ov-leading", "numeric"]).xalign(0.0).valign(gtk::Align::Start).build());
     let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
     texts.set_hexpand(true);
-    texts.append(&gtk::Label::builder().label(&pool.name).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build());
-    let mut sub = f("{a0} used of {a1}  ·  {a2} free", &[("a0", &fmt::bytes(pool.allocated)), ("a1", &fmt::bytes(pool.size)), ("a2", &fmt::bytes(pool.free))]);
+    texts.append(&gtk::Label::builder().label(&pool.name).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-row-title"]).build());
+    texts.append(&gtk::Label::builder().label(f("{a0} used of {a1}  ·  {a2} free", &[("a0", &fmt::bytes(pool.allocated)), ("a1", &fmt::bytes(pool.size)), ("a2", &fmt::bytes(pool.free))])).xalign(0.0).wrap(true).css_classes(["mono", "muted"]).build());
     // Easter egg: a pool at exactly 42 % knows the answer.
     if pool.used_fraction().map(fmt::percent) == Some(42) {
-        sub.push('\n');
-        sub.push_str(t("42 %. Don't panic. 🌌"));
+        texts.append(&gtk::Label::builder().label(t("42 %. Don't panic. 🌌")).xalign(0.0).wrap(true).css_classes(["mono", "muted", "ov-egg"]).build());
     }
-    texts.append(&gtk::Label::builder().label(&sub).xalign(0.0).wrap(true).css_classes(["caption", "muted"]).build());
     top.append(&texts);
     let status = match &pool.scan {
         Some(s) if s.is_running() => {
@@ -576,7 +640,9 @@ fn pool_row(pool: &PoolInfo, warn: u32) -> gtk::ListBoxRow {
     } else {
         "accent-text"
     };
-    top.append(&gtk::Label::builder().label(&status).css_classes(["status-text", css]).valign(gtk::Align::Start).build());
+    let st = row_status(&status, css);
+    st.set_margin_start(12);
+    top.append(&st);
     b.append(&top);
     let bar = parts::usage_bar(pool.used_fraction(), warn);
     bar.add_css_class("plain");
@@ -584,22 +650,26 @@ fn pool_row(pool: &PoolInfo, warn: u32) -> gtk::ListBoxRow {
     gtk::ListBoxRow::builder().child(&b).activatable(true).build()
 }
 
+/// The alerts line at the end (CtrlListRow): the counts, and the number of active ones as its status.
 fn alerts_line(win: &Window, active: usize, dismissed: usize) -> gtk::Box {
     let mut title = p("{n} active alert", "{n} active alerts", active as i64, &[]);
     if dismissed > 0 {
         title.push_str("  ·  ");
         title.push_str(&p("{n} dismissed", "{n} dismissed", dismissed as i64, &[]));
     }
-    let g = widgets::Group::new(None);
-    let r = widgets::nav_row(&title, None, Some("preferences-system-notifications-symbolic"), {
-        let w = win.clone();
-        move || open_alerts(&w)
-    });
+    let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["flat-list", "ov-pools"]).build();
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    row.add_css_class("ov-pool");
+    row.append(&gtk::Label::builder().label(&title).xalign(0.0).hexpand(true).wrap(true).css_classes(["ov-row-title"]).build());
     if active > 0 {
-        r.add_suffix(&gtk::Label::builder().label(active.to_string()).css_classes(["status-text", "warning-text"]).build());
+        row.append(&row_status(&active.to_string(), "warning-text"));
     }
-    g.add(&r);
-    g.root
+    list.append(&gtk::ListBoxRow::builder().child(&row).activatable(true).build());
+    let w = win.clone();
+    list.connect_row_activated(move |_, _| open_alerts(&w));
+    root.append(&list);
+    root
 }
 
 // ---------------------------------------------------------------- alerts

@@ -19,14 +19,28 @@ pub const BOTTOM_CLEARANCE: i32 = 96;
 
 // ---------------------------------------------------------------- pages
 
-/// A pushed screen: header with back button and title, `content` below (put it in [scroll] yourself
-/// when it should scroll). Returns the page and its header (for actions).
+/// A pushed screen (ScreenTopBar): a 44 square back button with a thin edge, the title next to it on
+/// the left (18, semibold), actions on the right, `content` below (put it in [scroll] yourself when it
+/// should scroll). Returns the page and its header (for actions: pack_end).
 pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPage, adw::HeaderBar) {
-    let header = adw::HeaderBar::new();
+    let header = back_bar(title);
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(content));
     (adw::NavigationPage::builder().title(if title.is_empty() { "TrueCtrl" } else { title }).child(&tv).build(), header)
+}
+
+/// The top bar of a pushed screen (ScreenTopBar): square back button, the title on the left.
+pub fn back_bar(title: &str) -> adw::HeaderBar {
+    let hb = adw::HeaderBar::builder().show_back_button(false).show_start_title_buttons(false).show_end_title_buttons(false).css_classes(["ctrl-backbar"]).build();
+    hb.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+    let back = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
+    back.set_action_name(Some("navigation.pop"));
+    hb.pack_start(&back);
+    if !title.is_empty() {
+        hb.pack_start(&gtk::Label::builder().label(title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["back-title"]).build());
+    }
+    hb
 }
 
 /// A vertical box in a scrolled, width-clamped column (the usual screen body).
@@ -45,14 +59,14 @@ pub fn column() -> gtk::Box {
     b
 }
 
-/// Big tab title ("Movies").
+/// A main tab's title under the wordmark (TabTitle: headlineSmall, semibold).
 pub fn tab_title(text: &str) -> gtk::Label {
     gtk::Label::builder().label(text).xalign(0.0).css_classes(["tab-title"]).build()
 }
 
-/// Mono, upper-case section label in the muted colour.
+/// A section label (CtrlLabel): the system font, 11, medium, in the muted tone.
 pub fn label(text: &str) -> gtk::Label {
-    gtk::Label::builder().label(text.to_uppercase()).xalign(0.0).css_classes(["ctrl-label"]).ellipsize(gtk::pango::EllipsizeMode::End).build()
+    gtk::Label::builder().label(text).xalign(0.0).css_classes(["ctrl-label"]).ellipsize(gtk::pango::EllipsizeMode::End).build()
 }
 
 // ---------------------------------------------------------------- groups and rows
@@ -94,11 +108,17 @@ impl Group {
     }
 }
 
+/// A row's icon in its small rounded tile (GroupRow: 36, corners 12, icon 18, the raised tone).
+pub fn row_tile(name: &str) -> gtk::Image {
+    let i = gtk::Image::from_icon_name(name);
+    i.add_css_class("row-tile");
+    i.set_valign(gtk::Align::Center);
+    i
+}
+
 fn prefix_icon(row: &adw::ActionRow, icon: Option<&str>) {
     if let Some(i) = icon {
-        let img = gtk::Image::from_icon_name(i);
-        img.add_css_class("dim-label");
-        row.add_prefix(&img);
+        row.add_prefix(&row_tile(i));
     }
 }
 
@@ -131,18 +151,23 @@ pub fn button_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, on: i
 }
 
 
-/// A switch row; `on` gets the new value when you flip it.
+/// A switch row (GroupSwitch, CtrlSwitch); `on` gets the new value when you flip it.
 pub fn switch_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, active: bool, on: impl Fn(bool) + 'static) -> adw::SwitchRow {
     let r = adw::SwitchRow::builder().title(glib::markup_escape_text(title)).active(active).build();
     if let Some(s) = subtitle.filter(|s| !s.is_empty()) {
         r.set_subtitle(&glib::markup_escape_text(s));
     }
     if let Some(i) = icon {
+        // GroupSwitch: the icon on its own, in the text colour (no tile).
         let img = gtk::Image::from_icon_name(i);
-        img.add_css_class("dim-label");
+        img.add_css_class("switch-icon");
         r.add_prefix(&img);
     }
-    r.connect_active_notify(move |r| on(r.is_active()));
+    r.connect_active_notify(move |r| {
+        // A light tick when flipped, like the system switches (islandToggle).
+        crate::ui::util::haptic(if r.is_active() { "button-pressed" } else { "button-released" });
+        on(r.is_active())
+    });
     r
 }
 

@@ -723,7 +723,7 @@ pub fn trust_dialog(win: &Window, cert: &tls::CertInfo, changed: bool, on_trust:
         t("Check that this SHA-256 fingerprint matches your TrueNAS certificate (open TrueNAS in a browser and view the certificate, or run in the TrueNAS shell: openssl x509 -noout -fingerprint -sha256 -in /etc/certificates/truenas_default.crt):"),
         &[],
     ));
-    b.append(&gtk::Label::builder().label(tls::pretty(&cert.sha256)).wrap(true).wrap_mode(gtk::pango::WrapMode::Char).selectable(true).xalign(0.0).css_classes(["mono", "ctrl-card", "caption"]).build());
+    b.append(&gtk::Label::builder().label(tls::pretty(&cert.sha256)).wrap(true).wrap_mode(gtk::pango::WrapMode::Char).selectable(true).xalign(0.0).css_classes(["code", "ctrl-card", "caption"]).build());
     if !cert.subject.is_empty() {
         b.append(&widgets::text(&f("Issued to: {a0}", &[("a0", &cert.subject)]), &["dim-label", "caption"]));
     }

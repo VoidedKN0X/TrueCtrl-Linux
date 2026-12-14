@@ -20,9 +20,11 @@ pub const DISK_INTERVALS: [u32; 7] = [15, 30, 60, 120, 360, 720, 1440];
 pub struct Prefs {
     /// "system", "light", "dark" or "black".
     pub theme: String,
-    /// The phone's accent colour instead of TrueCtrl's pink (Android: colour from wallpaper).
-    pub system_accent: bool,
-    /// Solid panels instead of glass.
+    /// "Colour from wallpaper" (on by default since Ctrl Island): the tones come from the phone's accent
+    /// colour instead of TrueCtrl's pink. A new key, so the old switch (off by default before) doesn't
+    /// carry over.
+    pub wallpaper_colour: bool,
+    /// "Reduce transparency": a solid tab bar instead of a see-through one.
     pub reduce_transparency: bool,
     /// Pool usage (percent) from which a pool is flagged in the attention list.
     pub pool_warn_percent: u32,
@@ -66,7 +68,7 @@ impl Default for Prefs {
     fn default() -> Self {
         Self {
             theme: "system".into(),
-            system_accent: false,
+            wallpaper_colour: true,
             reduce_transparency: false,
             pool_warn_percent: 80,
             backup_max_age_days: 7,

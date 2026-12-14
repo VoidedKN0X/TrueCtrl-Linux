@@ -1,52 +1,89 @@
-/* Ctrl series look (VKNXWorks), from the Android app's Theme.kt / Ctrl.kt. Colours come from theme-light.css / theme-dark.css. */
-/* Shapes: cards 22, hero 26-30, controls 14-16, posters 14. */
-.card, list.boxed-list, .boxed-list { border-radius: 22px; }
-button:not(.circular):not(.flat):not(.pill) { border-radius: 14px; }
-entry, .entry, textview.ctrl-text { border-radius: 14px; }
+/* Ctrl Tonal (VKNXWorks), from the Android app's Theme.kt, Tonal.kt, Island.kt, Pulse.kt, Ctrl.kt and Ui.kt.
+   The colours are CSS variables written by src/theme.rs from the tones of one colour (TrueCtrl's pink, or
+   the phone's accent with "Colour from wallpaper"). */
+/* Shapes: cards and grouped lists 28 (Island), hero 30, controls 14, fields 16, dialogs 30. */
+.card, list.boxed-list, .boxed-list { border-radius: 28px; background: var(--card-bg-color); border: none; box-shadow: none; }
+list.boxed-list > row { border-color: var(--ctrl-divider); }
+button:not(.circular):not(.flat):not(.pill):not(.ctrl-tab) { border-radius: 14px; }
+entry, .entry, textview.ctrl-text { border-radius: 16px; }
 .dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
-/* The floating tab bar: flat glass (92%) with a hairline border, no blur or shadow. */
+/* Row icons in small rounded tiles (GroupRow: 36, corners 12, icon 18, the raised tone); grey icons in
+   the text colour. Switch rows keep a plain 20 icon (GroupSwitch). */
+image.row-tile { min-width: 36px; min-height: 36px; border-radius: 12px; background: var(--ctrl-raised); -gtk-icon-size: 18px; color: var(--window-fg-color); margin-right: 2px; }
+image.switch-icon { -gtk-icon-size: 20px; color: var(--window-fg-color); }
+/* Switches (CtrlSwitch): 52 by 32 with 10 corners, one solid accent when on with a white knob, the off
+   tones when off. */
+switch { min-width: 44px; min-height: 24px; padding: 4px; border-radius: 10px; border: none; box-shadow: none; background: var(--ctrl-switch-off); }
+switch:checked { background: var(--accent-bg-color); }
+switch > slider { min-width: 24px; min-height: 24px; margin: 0; border-radius: 999px; border: none; box-shadow: none; background: var(--ctrl-knob-off); }
+switch:checked > slider { background: #FFFFFF; }
+switch:disabled { opacity: 0.4; }
+switch image { color: transparent; }
+/* Dialogs (CtrlDialog: surface, 30) and menus (16, no shadow). */
+dialog.alert > .dialog-contents, dialog.alert floating-sheet, dialog.alert > sheet { border-radius: 30px; }
+popover > contents { border-radius: 16px; box-shadow: none; border: 1px solid var(--ctrl-surface); }
+/* Main buttons (CtrlButton): the strong accent tone, fully round. */
+button.suggested-action { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
+button.pill { border-radius: 999px; }
+progressbar > trough { background: var(--ctrl-track); }
+progressbar > trough > progress { background: var(--accent-bg-color); }
+checkbutton check:checked, checkbutton radio:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+
+/* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, 28 above the bottom,
+   in the bar tone (42% see-through, solid with "Reduce transparency") with a thin edge and a soft shadow.
+   The selected tab is a soft block (16 corners) of the deeper accent tone with its icon and name. */
 .ctrl-tabbar {
-  margin: 0 12px 14px 12px;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--card-bg-color) 92%, transparent);
-  border: 1px solid var(--ctrl-border);
-  box-shadow: none;
+  margin: 0 16px 28px 16px;
+  padding: 0 6px;
+  min-height: 60px;
+  border-radius: 999px;
+  background: var(--ctrl-bar);
+  border: 1px solid var(--ctrl-bar-edge);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
-.ctrl-tabbar viewswitcher button { border-radius: 16px; }
-.ctrl-tabbar viewswitcher button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.ctrl-tab { min-width: 44px; min-height: 48px; padding: 0; margin: 6px 0; border-radius: 16px; background: transparent; color: var(--ctrl-muted); box-shadow: none; transition: background 200ms, color 200ms; }
+.ctrl-tab.selected { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); padding: 0 12px; }
+.ctrl-tab-label { font-weight: 600; font-size: 14px; }
+
+/* Main tabs' top bar (CtrlTopBar) and pushed screens' (ScreenTopBar). */
+headerbar.ctrl-topbar { padding: 12px 20px 0 20px; min-height: 48px; background: var(--window-bg-color); box-shadow: none; }
+headerbar.ctrl-backbar { padding: 12px 12px 10px 20px; min-height: 44px; background: var(--window-bg-color); box-shadow: none; }
+headerbar.ctrl-backbar .square-button { margin-right: 14px; }
+headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
+.back-title { font-size: 18px; font-weight: 600; }
 
 /* TrueCtrl */
-.ctrl-wordmark { font-weight: 600; font-size: 0.9em; color: var(--ctrl-muted); }
-.tab-title { font-size: 2em; font-weight: 800; letter-spacing: -0.02em; margin: 2px 18px 10px 18px; }
-.ctrl-label { font-family: monospace; font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em; color: var(--ctrl-muted); }
-.group-title { margin: 18px 22px 6px 22px; }
-.group-footer { margin: 6px 22px 0 22px; font-size: 0.85em; color: var(--ctrl-muted); }
-.group-body { margin: 0 12px; }
-.mono { font-family: monospace; }
-.numeric { font-family: monospace; font-feature-settings: "tnum"; }
+/* CtrlWordmark: "TRUE/CTRL", 13, semibold, the text tone, the slash in the accent. */
+.ctrl-wordmark, .ctrl-wordmark label { font-weight: 600; font-size: 13px; letter-spacing: 0; color: var(--window-fg-color); }
+.ctrl-wordmark label.wordmark-slash { color: var(--ctrl-accent-text); }
+/* TabTitle: 24, semibold, right under the wordmark. */
+.tab-title { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; margin: 2px 20px 10px 20px; }
+/* CtrlLabel: the system font, 11, medium, muted (no capitals since Pulse). */
+.ctrl-label { font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--ctrl-muted); }
+/* Group: the label 16 in from the card's edge, the card 20 from the screen's, the footer under it. */
+.group-title { margin: 16px 36px 8px 36px; }
+.group-footer { margin: 8px 24px 0 36px; font-size: 12px; color: var(--ctrl-muted); }
+.group-body { margin: 0 20px; }
+/* CtrlType.Mono: readouts and meta lines, 12, in the system font since Pulse; .code keeps the phone's
+   monospace for code-like text (fingerprints, JSON, logs). */
+.mono { font-size: 12px; }
+.code { font-family: monospace; }
+.numeric { font-feature-settings: "tnum"; }
 .poster { border-radius: 14px; background: var(--ctrl-raised); }
 .poster-small { border-radius: 10px; background: var(--ctrl-raised); }
 .backdrop { background: var(--ctrl-raised); }
-.chip { padding: 1px 8px; border-radius: 8px; font-size: 0.78em; font-weight: 700; background: var(--ctrl-raised); color: var(--ctrl-muted); }
-.tab-title { font-size: 2em; font-weight: 800; letter-spacing: -0.02em; margin: 2px 18px 10px 18px; }
-.ctrl-label { font-family: monospace; font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em; color: var(--ctrl-muted); }
-.group-title { margin: 18px 22px 6px 22px; }
-.group-footer { margin: 6px 22px 0 22px; font-size: 0.85em; color: var(--ctrl-muted); }
-.group-body { margin: 0 12px; }
-.mono { font-family: monospace; }
-.numeric { font-family: monospace; font-feature-settings: "tnum"; }
-.chip { padding: 1px 8px; border-radius: 8px; font-size: 0.78em; font-weight: 700; background: var(--ctrl-raised); color: var(--ctrl-muted); }
+.chip { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--ctrl-raised); color: var(--ctrl-muted); }
 .chip-accent { background: var(--accent-bg-color); color: var(--accent-fg-color); }
-.chip-strong { background: var(--window-fg-color); color: var(--window-bg-color); }
+.chip-strong { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
 .chip-error { background: var(--ctrl-error-container); color: var(--ctrl-on-error-container); }
 .chip-warning { background: color-mix(in srgb, var(--ctrl-warning) 22%, transparent); color: var(--ctrl-warning); }
 .chip-ok { background: color-mix(in srgb, var(--ctrl-ok) 22%, transparent); color: var(--ctrl-ok); }
 .tag { padding: 0 6px; border-radius: 6px; font-size: 0.75em; font-weight: 600; }
-.status-dot { min-width: 8px; min-height: 8px; border-radius: 2px; background: var(--ctrl-stopped); }
+.status-dot { min-width: 8px; min-height: 8px; border-radius: 999px; background: var(--ctrl-stopped); }
 .status-dot.on { background: var(--ctrl-accent-text); }
 .status-dot.error { background: var(--error-color); }
 .status-dot.warning { background: var(--ctrl-warning); }
-.status-text { font-family: monospace; font-size: 0.8em; font-weight: 700; }
+.status-text { font-size: 11px; font-weight: 500; }
 .accent-text { color: var(--ctrl-accent-text); }
 .error-text { color: var(--error-color); }
 .warning-text { color: var(--ctrl-warning); }
@@ -59,29 +96,34 @@ progressbar.ctrl-progress.plain progress { background: var(--window-fg-color); }
 progressbar.ctrl-progress.error progress { background: var(--error-color); }
 progressbar.ctrl-progress.warning progress { background: var(--ctrl-warning); }
 progressbar.ctrl-progress.idle progress { background: var(--ctrl-stopped); }
-.hero { padding: 18px; border-radius: 26px; background: var(--accent-bg-color); color: var(--accent-fg-color); }
-.hero .dim-label, .hero .caption-muted, .hero .muted { color: color-mix(in srgb, var(--accent-fg-color) 70%, transparent); }
-.ctrl-card { padding: 14px; border-radius: 22px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+/* Accent tiles (the lock badge, setup icon, profile tile): the accent fill with its ink. */
+.hero { padding: 18px; border-radius: 24px; background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.hero .dim-label, .hero .caption-muted, /* CtrlCard: a solid block of the surface tone, 28 corners, 16 inside. */
+.ctrl-card { padding: 16px; border-radius: 28px; background: var(--card-bg-color); border: none; }
 .ctrl-card.flush { padding: 0; }
-.card-margin { margin: 6px 12px; }
-.banner { padding: 12px 14px; border-radius: 22px; margin: 6px 12px; }
+.card-margin { margin: 6px 20px; }
+.banner { padding: 12px 16px; border-radius: 28px; margin: 6px 20px; }
 .banner.error { background: var(--ctrl-error-container); color: var(--ctrl-on-error-container); }
 .banner.stale { background: color-mix(in srgb, var(--ctrl-warning) 16%, var(--card-bg-color)); }
-.banner.info { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.banner.info { background: var(--card-bg-color); }
 .banner.running { background: var(--ctrl-raised); }
 .banner.ok { background: color-mix(in srgb, var(--accent-bg-color) 18%, var(--card-bg-color)); }
-.stat-value { font-family: monospace; font-size: 1.5em; font-weight: 800; }
-.big-number { font-family: monospace; font-size: 2.2em; font-weight: 800; }
+.stat-value { font-size: 28px; font-weight: 600; letter-spacing: -0.8px; }
+
 .server-chips button, .filter-chips button { border-radius: 12px; padding: 4px 12px; min-height: 0; }
-.server-chips button:checked, .filter-chips button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
-.square-button { min-width: 40px; min-height: 40px; border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 0; font-weight: 800; }
+.server-chips button, .filter-chips button { border-radius: 999px; }
+.server-chips button:checked, .filter-chips button:checked { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
+/* CtrlIconButton and the profile picture: 44 square, 14 corners, the surface tone with a thin edge. */
+.square-button { min-width: 44px; min-height: 44px; border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 0; font-weight: 600; }
 .avatar-badge { min-width: 8px; min-height: 8px; border-radius: 3px; background: var(--accent-bg-color); border: 2px solid var(--window-bg-color); }
-.cta { min-height: 52px; border-radius: 18px; font-weight: 700; background: var(--accent-bg-color); color: var(--accent-fg-color); }
-.selection-bar { padding: 6px 10px; margin: 0 12px 14px 12px; border-radius: 22px; background: color-mix(in srgb, var(--card-bg-color) 96%, transparent); border: 1px solid var(--ctrl-border); }
-.pin-dot { min-width: 14px; min-height: 14px; border-radius: 5px; background: var(--ctrl-raised); }
+/* CtrlButton: the strong accent tone, fully round, 56 tall. */
+.cta { min-height: 56px; border-radius: 999px; font-weight: 600; background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
+.cta:disabled { background: var(--ctrl-raised); color: var(--ctrl-inactive); }
+.selection-bar { padding: 6px 10px; margin: 0 20px 14px 20px; border-radius: 28px; background: var(--card-bg-color); }
+.pin-dot { min-width: 14px; min-height: 14px; border-radius: 999px; background: var(--ctrl-pin-empty); }
 .pin-dot.filled { background: var(--accent-bg-color); }
-.pin-key { min-width: 72px; min-height: 60px; border-radius: 18px; font-size: 1.5em; font-weight: 600; }
-.lock-brand { font-family: monospace; font-size: 0.75em; letter-spacing: 0.15em; color: var(--ctrl-muted); }
+.pin-key { min-width: 72px; min-height: 60px; border-radius: 999px; font-size: 26px; font-weight: 500; }
+.lock-brand { font-size: 11px; font-weight: 500; letter-spacing: 1.5px; color: var(--ctrl-muted); }
 .egg { padding: 10px 18px; border-radius: 18px; background: var(--accent-bg-color); color: var(--accent-fg-color); font-weight: 800; font-size: 1.2em; }
 .log { font-family: monospace; font-size: 0.82em; }
 .log-error { color: var(--error-color); }
@@ -89,37 +131,29 @@ progressbar.ctrl-progress.idle progress { background: var(--ctrl-stopped); }
 .chart { min-height: 120px; }
 .console-bg { background: #000000; }
 .extra-keys { background: #111215; padding: 4px; }
-.extra-keys button { min-width: 44px; min-height: 38px; padding: 0 8px; border-radius: 10px; font-family: monospace; font-weight: 700; color: #F4F5F7; background: #1A1B1F; }
+.extra-keys button { min-width: 44px; min-height: 38px; padding: 0 8px; border-radius: 10px; font-family: monospace; font-weight: 600; color: #F4F5F7; background: #1A1B1F; }
 .extra-keys button:checked { background: var(--accent-bg-color); color: #000000; }
 textview.console-text, textview.console-text text { font-family: monospace; font-size: 0.85em; background: #000000; color: #F4F5F7; }
-.ctrl-tabbar viewswitcher button { padding-left: 4px; padding-right: 4px; min-width: 56px; }
-.ctrl-tabbar viewswitcher button label { font-size: 0.82em; }
 /* console */
 .console-page, .console-page headerbar { background: #000000; color: #F4F5F7; }
 .console-page headerbar button, .console-page headerbar label { color: #F4F5F7; }
-.console-card { background: #1A1B1F; color: #F4F5F7; border-radius: 22px; padding: 20px; margin: 24px; border: 1px solid #1F2025; }
+.console-card { background: #1A1B1F; color: #F4F5F7; border-radius: 28px; padding: 20px; margin: 24px; }
 .console-card button.pill { background: #26272D; color: #F4F5F7; }
 .console-note { background: #1A1B1F; color: #F4F5F7; padding: 4px 4px 4px 12px; }
 .console-textpanel { background: #0D0F12; color: #ECEEF2; }
 .console-textpanel button { color: #ECEEF2; }
 .console-textpanel .dim-label { color: #9AA0AA; }
 /* tasks+notify */
-.task-filter { border-radius: 12px; padding: 4px 12px; min-height: 0; }
-.task-filter.selected { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.task-filter { border-radius: 999px; padding: 4px 12px; min-height: 0; }
+.task-filter.selected { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
 textview.task-log, textview.task-log text { background: transparent; font-size: 0.78em; }
 .push-commands { font-size: 0.78em; padding: 10px; border-radius: 8px; background: var(--ctrl-raised); }
-/* overview+node */
-.ov-node { margin: 8px 12px 10px 12px; }
-.ov-display { font-size: 2.2em; font-weight: 800; letter-spacing: -0.02em; }
-.ov-readout { font-family: monospace; font-size: 1.35em; font-weight: 700; }
-.ov-guests-button { margin: 14px 12px 0 12px; padding: 10px; border-radius: 14px; }
-.hero .muted { color: color-mix(in srgb, var(--accent-fg-color) 70%, transparent); }
-.status-dot.big-dot { min-width: 12px; min-height: 12px; border-radius: 3px; }
+.status-dot.big-dot { min-width: 12px; min-height: 12px; }
 row.critical-title label.title { color: var(--error-color); }
 row.warning-title label.title { color: var(--ctrl-warning); }
 row.accent-title label.title { color: var(--ctrl-accent-text); }
 row.failed-row .subtitle { color: var(--error-color); }
-row.mono-subtitle .subtitle { font-family: monospace; }
+row.mono-subtitle .subtitle { font-size: 12px; }
 row.warning-icon image:first-child { color: var(--ctrl-warning); }
 /* create */
 row.snapshot-now .title, row.snapshot-now label.title { color: var(--ctrl-accent-text); font-weight: 600; }
@@ -131,11 +165,11 @@ row.accent-text .title { color: var(--ctrl-accent-text); }
 .guest-row-compact { padding: 8px 18px; }
 .guest-summary { padding: 4px 18px; }
 .guest-list > row.guest-selected { background: color-mix(in srgb, var(--accent-bg-color) 12%, transparent); }
-.guest-badge { border-radius: 12px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.guest-badge { border-radius: 12px; background: var(--ctrl-raised); }
 .guest-header { margin: 8px 18px; }
 .page-note { margin: 6px 22px; }
-.fab { min-width: 56px; min-height: 56px; border-radius: 18px; background: var(--accent-bg-color); color: var(--accent-fg-color); padding: 0; }
-.bulk-action, .power-button { min-height: 56px; padding: 6px 4px; border-radius: 16px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.fab { min-width: 56px; min-height: 56px; border-radius: 18px; background: var(--ctrl-strong); color: var(--ctrl-on-strong); padding: 0; }
+.bulk-action, .power-button { min-height: 56px; padding: 6px 4px; border-radius: 16px; background: var(--card-bg-color); }
 .console-button { min-height: 44px; border-radius: 16px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
 .usage-line { padding: 10px 16px; }
 .notes-body { padding: 10px 16px; }
@@ -143,3 +177,11 @@ row.accent-text .title { color: var(--ctrl-accent-text); }
 .accent-row { color: var(--ctrl-accent-text); }
 .menu-item { padding: 8px 10px; }
 .tag-button { padding: 2px 4px; min-height: 0; }
+/* Lists without a box since Pulse (the attention list, pools, the alerts line): rows straight on the
+   background, a divider between them. */
+.flat-title { margin: 16px 24px 8px 24px; }
+list.flat-list { background: transparent; margin: 0 20px; }
+list.flat-list > row { background: transparent; border-radius: 16px; }
+list.flat-list > row:not(:first-child) { border-top: 1px solid var(--ctrl-divider); }
+list.flat-list.ov-pools > row:first-child .ov-pool { border-top: 1px solid var(--ctrl-divider); }
+list.flat-list.ov-pools > row:not(:first-child) { border-top: none; }
