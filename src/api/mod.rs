@@ -13,6 +13,7 @@ pub mod auth;
 pub mod caps;
 pub mod conn;
 pub mod jobs;
+pub mod overview;
 pub mod rpc;
 pub mod tls;
 pub mod ws;
