@@ -15,6 +15,7 @@ pub mod conn;
 pub mod jobs;
 pub mod overview;
 pub mod rpc;
+pub mod storage;
 pub mod tls;
 pub mod ws;
 
