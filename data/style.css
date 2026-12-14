@@ -188,3 +188,7 @@ list.flat-list > row { background: transparent; border-radius: 16px; }
 list.flat-list > row:not(:first-child) { border-top: 1px solid var(--ctrl-divider); }
 list.flat-list.ov-pools > row:first-child .ov-pool { border-top: 1px solid var(--ctrl-divider); }
 list.flat-list.ov-pools > row:not(:first-child) { border-top: none; }
+/* No blur (Reduce transparency, cairo, slow frames): the solid bar tone (blurbar.rs). */
+.ctrl-tabbar.solid { background: var(--ctrl-highest); }
+/* What the tab bar blurs has the window's own background, so the page never shows through sharp. */
+.blur-source { background: var(--window-bg-color); }

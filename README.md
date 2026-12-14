@@ -93,7 +93,7 @@ Everything TrueCtrl for Android does, on a Linux phone:
   "Forgot PIN?".
 - The **Ctrl Tonal** look of the Android app: every screen built from deep tones of one colour (soft
   light ones in light mode), cards as solid rounded blocks, the CPU load as a glowing ring, a floating
-  pill tab bar, and a light haptic tick from switches and tabs. **Colour from wallpaper** (on by
+  pill tab bar that blurs what scrolls under it, and a light haptic tick from switches and tabs. **Colour from wallpaper** (on by
   default) takes the tones from your phone's accent colour instead of TrueCtrl's pink; **Reduce
   transparency** makes the tab bar solid. System, Light, Dark and Pure black themes, the system fonts,
   and a tablet layout.
@@ -134,7 +134,7 @@ For checking screens on a phone without touching your own setup: `TRUECTRL_TEST=
 instance (its own app id, fixed test keys, nothing in the keyring). Use it with temporary
 `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` folders. `TRUECTRL_TEST_SERVER`,
 `TRUECTRL_TAB`, `TRUECTRL_PAGE` and `TRUECTRL_SCROLL` add a test server and open a tab, a screen or a
-scroll position.
+scroll position. `TRUECTRL_TEST_FRAMES=<seconds>` scrolls the open tab's list for 4 s after that many seconds and prints the frame times; `CTRL_BLUR=0` turns the blur off and `CTRL_BLUR_RADIUS=<px>` changes its radius (15 by default).
 
 Translations come from the Android app's strings: `python3 -I scripts/i18n.py table . <TrueCtrl>/app/src/main/res`
 (with `data/i18n/manual-*.json` for the Linux-only wording).
@@ -151,9 +151,8 @@ floating windows over confirmations (Phosh has none), the Android battery-optimi
 has no per-app battery limits; TrueCtrl keeps running in the background and starts at login while
 notifications are on), the notification permission prompt and notification channels, hiding
 notification text on the lock screen (that's Phosh's own setting), confirming "Forgot PIN?" with the
-phone's screen lock (no such prompt for apps; with a fingerprint enrolled it asks for that), the
-tab bar's blur of what scrolls under it (GTK can't blur behind a widget; the bar stays see-through, or
-solid with Reduce transparency), Material You's full wallpaper palette (the tones are worked out from
+phone's screen lock (no such prompt for apps; with a fingerprint enrolled it asks for that),
+Material You's full wallpaper palette (the tones are worked out from
 the phone's accent colour instead), the themed (monochrome) launcher icon, and the
 Android Keystore/StrongBox (secrets and keys live in the keyring instead). On Android the ntfy app
 receives pushes; here TrueCtrl subscribes to your ntfy server itself.
