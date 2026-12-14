@@ -1,13 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=TrueCtrl
-GenericName=Proxmox VE manager
-Comment=Manage your Proxmox VE server: guests, storage, tasks and the node
-Exec=truectrl %U
+GenericName=TrueNAS manager
+Comment=Monitor and manage your TrueNAS server: pools, datasets, protection, shares, apps and alerts
+Exec=truectrl
 Icon=com.vknxworks.TrueCtrl
 Terminal=false
 Categories=System;Network;Monitor;GTK;
-Keywords=Proxmox;PVE;VM;container;LXC;QEMU;virtualization;
-MimeType=x-scheme-handler/truectrl;application/x-iso9660-image;application/x-cd-image;application/vnd.efi.iso;application/x-raw-disk-image;
+Keywords=TrueNAS;NAS;ZFS;pool;dataset;snapshot;SMB;NFS;storage;
 StartupNotify=true
 X-Purism-FormFactor=Workstation;Mobile;

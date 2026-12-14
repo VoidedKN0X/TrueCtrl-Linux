@@ -12,7 +12,7 @@ cp data/com.vknxworks.TrueCtrl.desktop data/icons/com.vknxworks.TrueCtrl.png LIC
 cat > "$R/install.sh" <<'INST'
 #!/bin/sh
 # Installs TrueCtrl for the current user (no root). Run on the phone:  sh install.sh
-# Needs: gtk4.0 libadwaita gnome-keyring vte3-gtk4 (the terminal for consoles)
+# Needs: gtk4.0 libadwaita gnome-keyring vte3-gtk4 (the terminal for the TrueNAS shell)
 #   sudo apk add gtk4.0 libadwaita gnome-keyring vte3-gtk4
 set -eu
 cd "$(dirname "$0")"
@@ -23,7 +23,6 @@ install -m 644 com.vknxworks.TrueCtrl.png ~/.local/share/icons/hicolor/256x256/a
 pkill -x truectrl 2>/dev/null || true
 gtk4-update-icon-cache -q -t -f ~/.local/share/icons/hicolor 2>/dev/null || true
 update-desktop-database -q ~/.local/share/applications 2>/dev/null || true
-for m in x-scheme-handler/truectrl; do xdg-mime default com.vknxworks.TrueCtrl.desktop $m 2>/dev/null || true; done
 echo "TrueCtrl installed. Open it from the app grid."
 INST
 chmod +x "$R/install.sh"

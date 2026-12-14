@@ -20,5 +20,4 @@ ssh $SSH_OPTS "$PHONE" 'set -e
   rm -rf "$d"
   gtk4-update-icon-cache -q -t -f ~/.local/share/icons/hicolor 2>/dev/null || true
   update-desktop-database -q ~/.local/share/applications 2>/dev/null || true
-  for m in x-scheme-handler/truectrl; do xdg-mime default com.vknxworks.TrueCtrl.desktop $m 2>/dev/null || true; done
   echo "installed: ~/.local/bin/truectrl"'
