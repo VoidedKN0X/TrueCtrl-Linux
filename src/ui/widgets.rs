@@ -32,7 +32,10 @@ pub fn page(title: &str, content: &impl IsA<gtk::Widget>) -> (adw::NavigationPag
 /// A vertical box in a scrolled, width-clamped column (the usual screen body).
 pub fn scroll(body: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
     let clamp = adw::Clamp::builder().maximum_size(720).tightening_threshold(560).child(body).build();
-    gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).build()
+    // Content that's rebuilt while on screen (live data) must not drag the view to whatever row got
+    // the focus.
+    let viewport = gtk::Viewport::builder().scroll_to_focus(false).child(&clamp).build();
+    gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&viewport).build()
 }
 
 /// A vertical box for a screen body, with the usual bottom padding.

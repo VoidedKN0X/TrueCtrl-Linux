@@ -111,6 +111,11 @@ impl Window {
             }
             crate::data::session::changed();
         });
+        // For checking screens on a device: TRUECTRL_SCROLL=<pixels> scrolls what's on screen.
+        if let Some(px) = std::env::var("TRUECTRL_SCROLL").ok().and_then(|v| v.parse::<f64>().ok()) {
+            let w = self.clone();
+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(3500), move || w.debug_scroll(px));
+        }
         if std::env::var("TRUECTRL_DEBUG").as_deref() == Ok("size") {
             let w = self.clone();
             gtk::glib::timeout_add_local_once(std::time::Duration::from_secs(4), move || w.report_wide());
@@ -120,6 +125,24 @@ impl Window {
         } else {
             crate::data::session::changed();
         }
+    }
+
+    /// Testing aid: scrolls every scrolled view that's on screen by `px`.
+    pub fn debug_scroll(&self, px: f64) {
+        fn walk(w: &gtk::Widget, px: f64) {
+            if let Some(sw) = w.downcast_ref::<gtk::ScrolledWindow>() {
+                if sw.is_mapped() {
+                    let adj = sw.vadjustment();
+                    adj.set_value((adj.value() + px).min(adj.upper() - adj.page_size()));
+                }
+            }
+            let mut c = w.first_child();
+            while let Some(ch) = c {
+                walk(&ch, px);
+                c = ch.next_sibling();
+            }
+        }
+        walk(self.0.win.upcast_ref(), px);
     }
 
     /// Debugging aid (TRUECTRL_DEBUG=size): lists the deepest widgets wider than a phone screen.
