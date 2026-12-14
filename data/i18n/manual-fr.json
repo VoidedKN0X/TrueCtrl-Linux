@@ -1,0 +1,23 @@
+{
+"Background checks for notifications are on, so they can still sign in while TrueCtrl is locked: your API keys and passwords are then only encrypted with a key in your keyring, as without the app lock. Turn off background checks, push and disk health in Notifications to keep them sealed with your PIN too.": "Les vérifications en arrière-plan pour les notifications sont activées : elles peuvent donc encore se connecter pendant que TrueCtrl est verrouillé, et vos clés API et mots de passe ne sont alors chiffrés qu'avec une clé de votre trousseau, comme sans verrouillage. Désactivez les vérifications en arrière-plan, le push et la santé des disques dans Notifications pour les garder aussi scellés avec votre code PIN.",
+"Couldn't load this": "Impossible de charger ceci",
+"Couldn't open the keyring to keep your sign-ins safe.": "Impossible d'ouvrir le trousseau pour protéger vos identifiants.",
+"Enter the address of your ntfy server, like https://ntfy.example.com": "Saisissez l'adresse de votre serveur ntfy, par exemple https://ntfy.example.com",
+"Enter your ntfy server above. TrueCtrl listens on its own topic there, so nothing goes through any other service.": "Saisissez votre serveur ntfy ci-dessus. TrueCtrl écoute sur son propre topic, rien ne passe par un autre service.",
+"Theme": "Thème",
+"Through your own ntfy server": "Via votre propre serveur ntfy",
+"TrueCtrl can check your TrueNAS in the background and tell you when something needs attention. Push through your own ntfy server adds instant notifications for every TrueNAS alert, with the background check as a fallback.": "TrueCtrl peut vérifier votre TrueNAS en arrière-plan et vous prévenir quand quelque chose demande votre attention. Le push via votre propre serveur ntfy ajoute des notifications instantanées pour chaque alerte TrueNAS, avec la vérification en arrière-plan comme solution de secours.",
+"TrueCtrl checks while it runs, and with notifications on it keeps running in the background and starts when you log in. Each check opens its own short, read-only connection. Server unreachable and pool usage above your warning level can only come from these checks, so keep them on even with push.": "TrueCtrl vérifie tant qu'il tourne, et avec les notifications activées il continue en arrière-plan et démarre à votre connexion. Chaque vérification ouvre sa propre connexion courte, en lecture seule. « Serveur injoignable » et « occupation du pool au-dessus de votre seuil » ne peuvent venir que de ces vérifications : gardez-les donc activées même avec le push.",
+"TrueCtrl is locked. Unlock it and try again.": "TrueCtrl est verrouillé. Déverrouillez-le et réessayez.",
+"d": "j",
+"h": "h",
+"just now": "à l'instant",
+"m": "min",
+"s": "s",
+"{n} day ago": "il y a {n} jour",
+"{n} days ago": "il y a {n} jours",
+"{n} hour ago": "il y a {n} heure",
+"{n} hours ago": "il y a {n} heures",
+"{n} minute ago": "il y a {n} minute",
+"{n} minutes ago": "il y a {n} minutes"
+}
