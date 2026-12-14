@@ -850,7 +850,7 @@ thread_local! {
 }
 
 fn post(app: &adw::Application, a: &Alert) {
-    let n = gio::Notification::new(&a.title);
+    let mut n = crate::ntfyctrl::Note::new(&a.title);
     if !a.text.is_empty() {
         n.set_body(Some(&a.text));
     }
@@ -861,14 +861,14 @@ fn post(app: &adw::Application, a: &Alert) {
     });
     n.set_icon(&gio::ThemedIcon::new(crate::APP_ID));
     n.set_default_action_and_target_value("app.open", Some(&a.open.to_variant()));
-    app.send_notification(Some(&a.key), &n);
+    crate::ntfyctrl::send(app, Some(&a.key), &n);
 }
 
 fn deliver(results: Vec<(Vec<Alert>, BTreeSet<String>)>) {
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
     for (posts, cancel) in &results {
         for k in cancel {
-            app.withdraw_notification(k);
+            crate::ntfyctrl::withdraw(&app, k);
         }
         for a in posts {
             post(&app, a);
@@ -882,6 +882,21 @@ pub fn can_post() -> bool {
 }
 
 pub fn push_state() -> PushState {
+    if crate::ntfyctrl::in_use() {
+        // NtfyCtrl holds the stream: its state, in the same words.
+        let p = prefs::load();
+        if !p.notify_push {
+            return PushState::Off;
+        }
+        if p.push_server.is_empty() || p.push_topic.is_empty() {
+            return PushState::NoServer;
+        }
+        return match crate::ntfyctrl::stream_state(&p.push_server, &p.push_topic).as_deref() {
+            Some("connected") => PushState::Connected,
+            Some("waiting") | Some("failed") => PushState::Unavailable,
+            _ => PushState::Connecting,
+        };
+    }
     PUSH_STATE.with(|p| p.get())
 }
 
@@ -904,7 +919,7 @@ fn changed() {
 
 /// Whether TrueCtrl keeps running with the window closed (notifications on).
 pub fn keeps_running() -> bool {
-    prefs::load().notifications_in_use()
+    prefs::load().notifications_in_use() && !crate::ntfyctrl::in_use()
 }
 
 pub fn checking_now() -> bool {
@@ -917,7 +932,13 @@ pub fn disk_checking_now() -> bool {
 
 /// One check now (Check now, a push, or the timer), even when polling is off. Checks never overlap.
 pub fn check_now() {
+    check_now_then(|| {});
+}
+
+/// `check_now`, then `done` (also when a check was already running).
+fn check_now_then(done: impl FnOnce() + 'static) {
     if CHECKING.with(|c| c.replace(true)) {
+        done();
         return;
     }
     changed();
@@ -926,12 +947,19 @@ pub fn check_now() {
         CHECKING.with(|c| c.set(false));
         deliver(results);
         changed();
+        done();
     });
 }
 
 /// One disk-health check now ("Check disks now", or the timer).
 pub fn disk_check_now() {
+    disk_check_now_then(|| {});
+}
+
+/// `disk_check_now`, then `done`.
+fn disk_check_now_then(done: impl FnOnce() + 'static) {
     if DISK_CHECKING.with(|c| c.replace(true)) {
+        done();
         return;
     }
     changed();
@@ -940,7 +968,46 @@ pub fn disk_check_now() {
         DISK_CHECKING.with(|c| c.set(false));
         deliver(results);
         changed();
+        done();
     });
+}
+
+/// NtfyCtrl woke TrueCtrl: an alert TrueNAS pushed to its topic (shown, and checked again, as its own
+/// stream did), a due background check, or a due disk-health check.
+pub fn on_wake(trigger: crate::ntfyctrl::Trigger, work: crate::ntfyctrl::Work) {
+    match trigger {
+        crate::ntfyctrl::Trigger::Push { text, .. } => {
+            let p = prefs::reload();
+            if p.notify_push {
+                if let Some(app) = APP.with(|a| a.borrow().clone()) {
+                    post(&app, &push_alert(&text));
+                }
+                // Something happened on the server: refresh the background check too.
+                check_now_then(move || work.finish());
+            }
+        }
+        crate::ntfyctrl::Trigger::CheckKind(k) if k == "disk" => disk_check_now_then(move || work.finish()),
+        crate::ntfyctrl::Trigger::Check | crate::ntfyctrl::Trigger::CheckKind(_) => check_now_then(move || work.finish()),
+    }
+}
+
+/// What NtfyCtrl does for TrueCtrl: the push topic, the check and the disk-health check (as `apply`).
+fn registration(p: &prefs::Prefs) -> crate::ntfyctrl::Registration {
+    let push = p.notify_push && !p.push_server.is_empty() && !p.push_topic.is_empty();
+    crate::ntfyctrl::Registration {
+        name: "TrueCtrl",
+        enabled: p.notifications_in_use(),
+        topics: if push { vec![(p.push_server.clone(), p.push_topic.clone())] } else { vec![] },
+        check_every_min: if p.notify_polling { p.notify_interval.max(15) } else { 0 },
+        // At login TrueCtrl checked 20 seconds after it had started, and the disks 40 seconds after.
+        first_check_after_s: 20,
+        push_min_gap_s: 0,
+        extra_checks: if p.disk_health { vec![crate::ntfyctrl::Extra { kind: "disk".into(), every_min: p.disk_health_minutes.max(15), first_after_s: 40, daily_at_min: None }] } else { vec![] },
+        resident: false,
+        background_args: vec![],
+        categories: prefs::EVENTS.iter().map(|e| (e.to_string(), event_label(e).0.to_string(), p.event_on(e))).collect(),
+        settings_action: String::new(),
+    }
 }
 
 /// Withdraws every notification about a server and forgets the checks' notes (when it's removed).
@@ -956,14 +1023,14 @@ pub fn forget_server(id: &str) {
             })
             .await;
             for k in st.active.iter() {
-                app2.withdraw_notification(k);
+                crate::ntfyctrl::withdraw(&app2, k);
             }
             let prefix = |k: &str| format!("{sid}:disk:{k}");
             for k in dh.active.iter() {
-                app2.withdraw_notification(&prefix(k));
+                crate::ntfyctrl::withdraw(&app2, &prefix(k));
             }
         });
-        app.withdraw_notification(&format!("{id}:unreachable"));
+        crate::ntfyctrl::withdraw(&app, &format!("{id}:unreachable"));
     }
     cache::forget_server(id);
 }
@@ -993,6 +1060,19 @@ fn timer(slot: &'static std::thread::LocalKey<RefCell<Option<(u32, glib::SourceI
 pub fn apply() {
     let p = prefs::load();
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
+    if crate::ntfyctrl::in_use() {
+        // NtfyCtrl listens and keeps the time; TrueCtrl only checks when it's woken.
+        timer(&TIMER, None, check_now);
+        timer(&DISK_TIMER, None, disk_check_now);
+        PUSH.with(|x| x.replace(None));
+        PUSH_STATE.with(|x| x.set(PushState::Off));
+        HELD.with(|h| h.borrow_mut().take());
+        set_autostart(false);
+        crate::ntfyctrl::register(&registration(&p));
+        changed();
+        return;
+    }
+    crate::ntfyctrl::unregister();
     timer(&TIMER, if p.notify_polling { Some(p.notify_interval.max(15)) } else { None }, check_now);
     timer(&DISK_TIMER, if p.disk_health { Some(p.disk_health_minutes.max(15)) } else { None }, disk_check_now);
     if p.notify_push {
@@ -1039,6 +1119,9 @@ pub fn start(app: &adw::Application) {
     APP.with(|a| a.replace(Some(app.clone())));
     apply();
     let p = prefs::load();
+    if crate::ntfyctrl::in_use() {
+        return;
+    }
     // A first check soon after start (login), so nothing waits for the first interval.
     if p.notify_polling {
         glib::timeout_add_seconds_local_once(20, check_now);

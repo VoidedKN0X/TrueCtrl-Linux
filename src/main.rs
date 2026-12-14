@@ -7,6 +7,7 @@ mod data;
 mod fmt;
 mod i18n;
 mod notify;
+mod ntfyctrl;
 mod rt;
 mod theme;
 mod ui;
@@ -65,6 +66,8 @@ fn main() -> gtk::glib::ExitCode {
             }
         });
         app.add_action(&open);
+        // NtfyCtrl wakes TrueCtrl for a push or a due check (see ntfyctrl.rs).
+        ntfyctrl::install_action(app, notify::on_wake);
         notify::start(app);
     });
     app.connect_command_line(|app, cl| {
@@ -88,6 +91,11 @@ fn main() -> gtk::glib::ExitCode {
 }
 
 fn activate(app: &adw::Application, show: bool) {
+    // Started at login while NtfyCtrl does the background work: start-up already handed over
+    // (registration up to date, own autostart entry gone); nothing more to do.
+    if !show && ui::window::Window::current().is_none() && ntfyctrl::in_use() {
+        return;
+    }
     if let Some(w) = ui::window::Window::current() {
         if show {
             w.present();
