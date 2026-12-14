@@ -1,1 +1,27 @@
 /* apps screens */
+row.apps-title-critical label.title { color: var(--error-color); }
+row.apps-title-warning label.title { color: var(--ctrl-warning); }
+row.apps-title-muted label.title { color: var(--ctrl-muted); }
+row.apps-icon-critical image:first-child { color: var(--error-color); }
+.apps-bottom-bar { padding: 12px 22px 16px 22px; }
+.apps-bottom-bar button { min-height: 44px; border-radius: 14px; }
+/* container logs */
+.app-log-bg, .app-log-bg textview, textview.app-log text { background: var(--ctrl-raised); }
+textview.app-log { font-size: 0.78em; }
+.app-log-note { font-size: 0.75em; color: var(--ctrl-muted); }
+/* catalog */
+.catalog-icon { border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.catalog-shot { border-radius: 14px; border: 1px solid var(--ctrl-border); }
+.remote-image-loading { background: var(--ctrl-raised); }
+/* install form */
+.form-field { padding: 10px 16px; }
+.form-field entry, .form-field passwordentry { min-height: 40px; }
+textview.form-text { padding: 8px; border-radius: 14px; background: var(--ctrl-raised); }
+textview.form-text text { background: transparent; }
+textview.form-text.error { box-shadow: inset 0 0 0 1px var(--error-color); }
+.form-nested { padding-bottom: 8px; }
+list.form-sublist { margin: 4px 12px 0 12px; }
+.form-list-item { margin: 6px 12px; padding: 4px 0 4px 0; border-radius: 14px; border: 1px solid var(--ctrl-border); }
+.form-list-item > box { padding: 0 4px 0 16px; }
+list.form-item-body, list.form-item-body > row { background: transparent; }
+button.form-add { margin: 8px 16px; }
