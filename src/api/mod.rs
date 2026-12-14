@@ -13,7 +13,9 @@ pub mod auth;
 pub mod caps;
 pub mod conn;
 pub mod jobs;
+pub mod protection;
 pub mod rpc;
+pub mod sharing;
 pub mod tls;
 pub mod ws;
 

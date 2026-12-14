@@ -1,1 +1,7 @@
 /* protection screens */
+row.prot-critical label.title { color: var(--error-color); }
+row.prot-warning label.title { color: var(--ctrl-warning); }
+row.snapshot-row label.title { font-family: monospace; }
+button.sheet-action { padding: 10px 12px; }
+button.sheet-action.destructive-text { color: var(--error-color); }
+button.sheet-action:disabled { opacity: 0.38; }

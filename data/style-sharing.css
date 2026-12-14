@@ -1,1 +1,10 @@
 /* sharing screens */
+row.share-critical label.title { color: var(--error-color); }
+row.share-warning label.title { color: var(--ctrl-warning); }
+row.share-muted label.title { color: var(--ctrl-muted); }
+textview.share-textarea, textview.share-textarea text { background: transparent; font-family: monospace; }
+textview.share-textarea { border-bottom: 1px solid var(--ctrl-border); padding: 4px 0; }
+textview.share-textarea.error { border-bottom-color: var(--error-color); }
+toggle-group.share-sections { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+toggle-group.share-sections > toggle { color: var(--ctrl-muted); }
+toggle-group.share-sections > toggle:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
