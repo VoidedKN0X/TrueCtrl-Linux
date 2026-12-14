@@ -1,1 +1,17 @@
 /* system screens */
+/* A row's leading icon in a health colour (GroupRow iconTint). */
+image.sys-icon { color: var(--ctrl-muted); }
+image.sys-icon.accent { color: var(--ctrl-accent-text); }
+image.sys-icon.ok { color: var(--ctrl-ok); }
+image.sys-icon.warning { color: var(--ctrl-warning); }
+image.sys-icon.error { color: var(--error-color); }
+image.sys-icon.idle { color: var(--ctrl-stopped); }
+/* Bottom sheet actions (SheetAction) and detail facts (SheetFact). */
+row.sys-destructive .title { color: var(--error-color); }
+.sys-fact-label { font-size: 0.85em; color: var(--ctrl-muted); }
+.sys-sheet-sub { font-size: 0.9em; color: var(--ctrl-muted); }
+textview.sys-json, textview.sys-json text { font-family: monospace; font-size: 0.8em; background: transparent; }
+/* Jobs: the progress bar under a running job. */
+.sys-job-progress { margin: 0 16px 12px 16px; }
+.sys-hint { margin: 8px 26px; font-size: 0.85em; color: var(--ctrl-muted); }
+row.sys-failed label.title { color: var(--error-color); }
