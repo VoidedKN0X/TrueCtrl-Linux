@@ -4,7 +4,7 @@
 /* Shapes: cards and grouped lists 28 (Island), hero 30, controls 14, fields 16, dialogs 30. */
 .card, list.boxed-list, .boxed-list { border-radius: 28px; background: var(--card-bg-color); border: none; box-shadow: none; }
 list.boxed-list > row { border-color: var(--ctrl-divider); }
-button:not(.circular):not(.flat):not(.pill):not(.ctrl-tab) { border-radius: 14px; }
+button:not(.circular):not(.flat):not(.pill):not(.ctrl-tab):not(.cta):not(.ctrl-card):not(.pin-key):not(.square-button) { border-radius: 14px; }
 entry, .entry, textview.ctrl-text { border-radius: 16px; }
 .dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
 /* Row icons in small rounded tiles (GroupRow: 36, corners 12, icon 18, the raised tone); grey icons in

@@ -434,7 +434,7 @@ pub fn pin_request(win: &Window, req: Request, done: impl Fn() + 'static) {
     };
     p.set_message(&message(), false);
     p.show_dots(0);
-    let page = adw::NavigationPage::builder().title(title).tag("pin").child(&gtk::ScrolledWindow::builder().child(&p.root).hscrollbar_policy(gtk::PolicyType::Never).build()).build();
+    let page = adw::NavigationPage::builder().title(title).child(&gtk::ScrolledWindow::builder().child(&p.root).hscrollbar_policy(gtk::PolicyType::Never).build()).build();
     let done = Rc::new(done);
     let wrong: Rc<dyn Fn(&str)> = {
         let p = p.clone();
