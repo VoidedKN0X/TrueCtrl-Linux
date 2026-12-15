@@ -119,32 +119,16 @@ server's name: TrueCtrl adds a "TrueCtrl" alert service on TrueNAS (this needs t
 role; without it, the page shows the steps to add it by hand). Tap **Send a test alert** to check the
 whole path.
 
-## Build
+## Privacy
 
-```sh
-scripts/make-sysroot.sh                          # once: the phone's libraries (Alpine aarch64)
-scripts/build-phone.sh --release                 # cross-build for the phone
-PHONE=user@172.16.42.1 scripts/install-phone.sh  # build and install into the phone's ~/.local
-scripts/make-release.sh                          # the release tarball
-cargo build --no-default-features                # quick check on a computer without VTE
-cargo test --no-default-features
-```
+TrueCtrl only talks to the TrueNAS servers you add (and, if you turn on push, your own ntfy server). No
+analytics, no crash reports, no third parties. Tokens and passwords stay in the phone's keyring; the
+app lock can seal them with your PIN. **Run in the background** (Settings › Notifications) decides
+whether TrueCtrl keeps running after you close it: off, nothing of TrueCtrl runs or starts at login.
 
-For checking screens on a phone without touching your own setup: `TRUECTRL_TEST=1` runs a separate
-instance (its own app id, fixed test keys, nothing in the keyring). Use it with temporary
-`XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` folders. `TRUECTRL_TEST_SERVER`,
-`TRUECTRL_TAB`, `TRUECTRL_PAGE` and `TRUECTRL_SCROLL` add a test server and open a tab, a screen or a
-scroll position. In builds with the `testhooks` feature, `TRUECTRL_TEST_FRAMES=<seconds>` scrolls the open tab's list for 4 s after that many seconds and prints the frame times; `CTRL_BLUR=0` turns the blur off and `CTRL_BLUR_RADIUS=<dp>` changes its radius (44 dp, as on Android).
+## Not possible on Phosh
 
-Translations come from the Android app's strings: `python3 -I scripts/i18n.py table . <TrueCtrl>/app/src/main/res`
-(with `data/i18n/manual-*.json` for the Linux-only wording).
-
-## License
-
-TrueCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks.
-TrueCtrl is an independent app and isn't made by or affiliated with iXsystems or the TrueNAS project.
-
-Not possible on Phosh: **Hide in screenshots**, **Hide in recent apps** and keeping the sign-in, PIN,
+**Hide in screenshots**, **Hide in recent apps** and keeping the sign-in, PIN,
 passphrase and shell screens out of screenshots (apps can't hide themselves from screenshots or the
 app switcher there; the two switches are still kept in exported settings files), hiding other apps'
 floating windows over confirmations (Phosh has none), the Android battery-optimisation advice (Linux
@@ -156,3 +140,12 @@ Material You's full wallpaper palette (the tones are worked out from
 the phone's accent colour instead), the themed (monochrome) launcher icon, and the
 Android Keystore/StrongBox (secrets and keys live in the keyring instead). On Android the ntfy app
 receives pushes; here TrueCtrl subscribes to your ntfy server itself.
+
+## Development
+
+Building from source and testing: [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## License
+
+TrueCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks.
+TrueCtrl is an independent app and isn't made by or affiliated with iXsystems or the TrueNAS project.

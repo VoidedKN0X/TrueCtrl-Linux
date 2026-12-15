@@ -919,7 +919,8 @@ fn changed() {
 
 /// Whether TrueCtrl keeps running with the window closed (notifications on).
 pub fn keeps_running() -> bool {
-    prefs::load().notifications_in_use() && !crate::ntfyctrl::in_use()
+    let p = prefs::load();
+    p.run_in_background && p.notifications_in_use() && !crate::ntfyctrl::in_use()
 }
 
 pub fn checking_now() -> bool {
@@ -1060,7 +1061,7 @@ fn timer(slot: &'static std::thread::LocalKey<RefCell<Option<(u32, glib::SourceI
 pub fn apply() {
     let p = prefs::load();
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
-    if crate::ntfyctrl::in_use() {
+    if crate::ntfyctrl::in_use() && p.run_in_background {
         // NtfyCtrl listens and keeps the time; TrueCtrl only checks when it's woken.
         timer(&TIMER, None, check_now);
         timer(&DISK_TIMER, None, disk_check_now);
@@ -1086,7 +1087,9 @@ pub fn apply() {
         PUSH.with(|x| x.replace(None));
         PUSH_STATE.with(|x| x.set(PushState::Off));
     }
-    let on = p.notifications_in_use();
+    // "Run in the background" off: checks and push only while the window is open; nothing starts
+    // TrueCtrl, and it ends with its window.
+    let on = p.notifications_in_use() && p.run_in_background;
     HELD.with(|h| {
         let mut h = h.borrow_mut();
         if on && h.is_none() {
@@ -1106,12 +1109,30 @@ fn set_autostart(on: bool) {
         let _ = std::fs::remove_file(file);
         return;
     }
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "truectrl".into());
+    // Written again when it differs (a path that changed, or one with " (deleted)" from an update).
+    let exe = installed_exe();
     let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(
-        file,
-        format!("[Desktop Entry]\nType=Application\nName=TrueCtrl (notifications)\nComment=Checks your TrueNAS servers and tells you when something needs attention\nExec={exe} --background\nIcon=com.vknxworks.TrueCtrl\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n"),
-    );
+    let text = format!("[Desktop Entry]\nType=Application\nName=TrueCtrl (notifications)\nComment=Checks your TrueNAS servers and tells you when something needs attention\nExec={exe} --background\nIcon=com.vknxworks.TrueCtrl\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n");
+    if std::fs::read_to_string(&file).ok().as_deref() != Some(text.as_str()) {
+        let _ = std::fs::write(file, text);
+    }
+}
+
+/// The path to start TrueCtrl by (autostart): the running binary's, without the " (deleted)" Linux
+/// adds to /proc/self/exe while an update replaces the file; if that file is gone, the installed one in
+/// ~/.local/bin, or just the program's name.
+fn installed_exe() -> String {
+    let exe = std::env::current_exe().ok().map(|p| p.display().to_string()).unwrap_or_default();
+    let exe = exe.strip_suffix(" (deleted)").unwrap_or(&exe).to_string();
+    let name = std::path::Path::new(&exe).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "truectrl".into());
+    let local = glib::home_dir().join(".local/bin").join(&name);
+    if !exe.is_empty() && std::path::Path::new(&exe).is_file() {
+        exe
+    } else if local.is_file() {
+        local.display().to_string()
+    } else {
+        name
+    }
 }
 
 /// Called once at start-up.

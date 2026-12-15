@@ -135,7 +135,7 @@ fn render(win: &Window, banner: &gtk::Box, body: &gtk::Box, expanded: &Rc<Cell<b
     body.append(&headline(info.as_ref(), &server_name, access.connected));
     body.append(&system_card(win, info.as_ref(), &snap.pools, access.connected, pr.pool_warn_percent));
     let items = crate::api::overview::attention(snap, pr.pool_warn_percent, fmt::now_ms(), pr.backup_max_age_days);
-    body.append(&attention_card(win, &items, &server_name, expanded, banner, body));
+    body.append(&attention_card(win, &items, &server_name, snap.incomplete, expanded, banner, body));
     if !snap.pools.is_empty() {
         body.append(&pools_card(win, &snap.pools, pr.pool_warn_percent));
     }
@@ -232,7 +232,7 @@ fn cpu_ring(value: Option<f64>) -> gtk::Overlay {
     let o = gtk::Overlay::new();
     // The glow (CtrlHeroRing): the lit arc at 55% (35% in light mode) under the ring, blurred 14 like
     // Compose's blur(14.dp) (glow.rs).
-    let glow = crate::ui::glow::Glow::new(&area, 14.0, move |cr, w, h| {
+    let glow = crate::ui::glow::Glow::new(&crate::ui::flat::Flat::new(&area), 14.0, move |cr, w, h| {
         let sweep = sg.get() * std::f64::consts::TAU;
         if sweep <= 0.0 {
             return;
@@ -543,7 +543,7 @@ pub fn severity_icon(s: Severity) -> gtk::Image {
 }
 
 /// The attention list. Critical first; collapsed to five with "Show all".
-fn attention_card(win: &Window, items: &[AttentionItem], server: &str, expanded: &Rc<Cell<bool>>, banner: &gtk::Box, body: &gtk::Box) -> gtk::Box {
+fn attention_card(win: &Window, items: &[AttentionItem], server: &str, incomplete: bool, expanded: &Rc<Cell<bool>>, banner: &gtk::Box, body: &gtk::Box) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     // No box since Pulse: the label, then the rows straight on the background.
     let title_l = widgets::label(t("Needs attention"));
@@ -551,6 +551,14 @@ fn attention_card(win: &Window, items: &[AttentionItem], server: &str, expanded:
     root.append(&title_l);
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["flat-list"]).build();
     root.append(&list);
+    if items.is_empty() && incomplete {
+        // TrueNAS refused the alerts or pools: nothing to say "all good" about.
+        let r = adw::ActionRow::builder().title(t("Alerts not available")).subtitle(glib::markup_escape_text(&f("{a0} didn't send its alerts or pools this time. Tap refresh to try again.", &[("a0", &server)]))).build();
+        let i = gtk::Image::from_icon_name("dialog-warning-symbolic");
+        r.add_prefix(&i);
+        list.append(&r);
+        return root;
+    }
     if items.is_empty() {
         let r = adw::ActionRow::builder().title(t("All good")).subtitle(glib::markup_escape_text(&f("Nothing needs your attention on {a0} right now.", &[("a0", &server)]))).build();
         let i = gtk::Image::from_icon_name("object-select-symbolic");

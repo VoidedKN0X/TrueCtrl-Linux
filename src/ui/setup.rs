@@ -371,7 +371,7 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
         connect.connect_clicked(move |_| f());
         // For testing on a device: TRUECTRL_TEST_SETUP="<address>|apikey|<user>|<key>" (or "|password|…")
         // fills the form and connects.
-        if let Ok(v) = std::env::var("TRUECTRL_TEST_SETUP") {
+        if let Ok(v) = crate::hook!("TRUECTRL_TEST_SETUP") {
             let p: Vec<&str> = v.split('|').collect();
             if p.len() == 4 {
                 addr.set_text(p[0]);
@@ -425,7 +425,7 @@ fn connect_now(ctx: &Rc<Ctx>, base: String) {
             }
         });
         d.present(Some(ctx.win.widget()));
-        if std::env::var("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
+        if crate::hook!("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
             gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
                 d.emit_by_name::<()>("response", &[&"ok"]);
                 d.close();
@@ -704,7 +704,7 @@ fn show_connected(win: &Window, result_box: &gtk::Box, stack: &gtk::Stack, exist
     result_box.append(&save);
     stack.set_visible_child_name("result");
     // Testing hook: TRUECTRL_TEST_CONTINUE=1 taps Continue after a moment.
-    if std::env::var("TRUECTRL_TEST_CONTINUE").as_deref() == Ok("1") {
+    if crate::hook!("TRUECTRL_TEST_CONTINUE").as_deref() == Ok("1") {
         gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || save.emit_clicked());
     }
 }
@@ -739,7 +739,7 @@ pub fn trust_dialog(win: &Window, cert: &tls::CertInfo, changed: bool, on_trust:
     });
     d.present(Some(win.widget()));
     // Testing hook (with TRUECTRL_TEST_SETUP): TRUECTRL_TEST_TRUST=1 answers Trust after a moment.
-    if std::env::var("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
+    if crate::hook!("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
         gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || { d.emit_by_name::<()>("response", &[&"ok"]); d.close(); });
     }
 }

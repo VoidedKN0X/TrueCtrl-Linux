@@ -343,6 +343,8 @@ pub struct OverviewSnapshot {
     pub reboot_reasons: Vec<String>,
     /// IDs of pools that don't have every ZFS feature of this TrueNAS version enabled yet.
     pub upgradable_pools: Vec<i64>,
+    /// The alerts or pools couldn't be read this time (TrueNAS refused the call): "All good" can't be said.
+    pub incomplete: bool,
 }
 
 /// Reasons a reboot is pending, from system.reboot.info.
@@ -390,6 +392,9 @@ pub async fn read(c: &Connection, caps: &Capabilities, previous: &OverviewSnapsh
         read_update(c, caps, check_legacy_update, previous.update.clone()),
     );
     let (info, reboot, pools, alerts, scrubs) = (info?, reboot?, pools?, alerts?, scrubs?);
+    // Refused, or TrueNAS didn't even send the list of methods this user may call.
+    let unknown = caps.methods.is_empty();
+    let incomplete = ((caps.has("alert.list") || unknown) && alerts.is_none()) || ((caps.has("pool.query") || unknown) && pools.is_none());
     let (replication, snapshot_tasks, cloud, rsync, services, apps) = (replication?, snapshot_tasks?, cloud?, rsync?, services?, apps?);
     let arr = |v: &Option<Value>| v.as_ref().map(|v| v.arr().to_vec()).unwrap_or_default();
     let mut tasks = vec![];
@@ -423,6 +428,7 @@ pub async fn read(c: &Connection, caps: &Capabilities, previous: &OverviewSnapsh
         info: info.as_ref().and_then(SystemInfo::from).or_else(|| previous.info.clone()),
         pools: pool_list,
         alerts: arr(&alerts).iter().filter_map(AlertInfo::from).collect(),
+        incomplete,
         tasks,
         services: arr(&services).iter().filter_map(ServiceInfo::from).collect(),
         apps: arr(&apps).iter().filter_map(AppInfo::from).collect(),

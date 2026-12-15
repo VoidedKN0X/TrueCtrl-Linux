@@ -211,7 +211,8 @@ impl Shell {
         if data.is_empty() || !self.connected.get() || input_blocked() {
             return;
         }
-        if let Some(o) = self.out.borrow().as_ref() {
+        let o = self.out.borrow().clone();
+        if let Some(o) = &o {
             o.binary(data.as_bytes().to_vec());
         }
     }

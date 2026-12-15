@@ -305,7 +305,7 @@ impl Page {
         outer.append(&stack);
         let (page, header) = widgets::page(title, &outer);
         // For checking long pages on a device: TRUECTRL_SCROLL=end shows their end.
-        if std::env::var("TRUECTRL_SCROLL").as_deref() == Ok("end") {
+        if crate::hook!("TRUECTRL_SCROLL").as_deref() == Ok("end") {
             let sc = scroller.clone();
             glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
                 let a = sc.vadjustment();

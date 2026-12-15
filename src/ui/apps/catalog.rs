@@ -220,7 +220,8 @@ impl Screen {
         if let Some(scroll) = g.root.ancestor(gtk::ScrolledWindow::static_type()) {
             scroll.set_visible(shown > 0);
         }
-        if let Some(e) = self.empty.borrow().as_ref() {
+        let e = self.empty.borrow().clone();
+        if let Some(e) = &e {
             e.set_visible(shown == 0);
         }
     }

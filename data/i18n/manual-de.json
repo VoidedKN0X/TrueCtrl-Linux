@@ -31,5 +31,9 @@
 "{n} hour ago": "vor {n} Stunde",
 "{n} hours ago": "vor {n} Stunden",
 "{n} minute ago": "vor {n} Minute",
-"{n} minutes ago": "vor {n} Minuten"
+"{n} minutes ago": "vor {n} Minuten",
+"Run in the background": "Im Hintergrund ausführen",
+"Keeps TrueCtrl running after you close it, and starts it when you log in. Off: no checks or push notifications while it's closed.": "Lässt TrueCtrl nach dem Schließen weiterlaufen und startet es bei der Anmeldung. Aus: keine Prüfungen und keine Push-Benachrichtigungen, solange es geschlossen ist.",
+"Alerts not available": "Warnungen nicht verfügbar",
+"{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} hat diesmal seine Warnungen oder Pools nicht gesendet. Tippe auf Aktualisieren, um es erneut zu versuchen."
 }

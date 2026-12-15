@@ -91,7 +91,8 @@ impl Window {
     /// Shows a main tab ("overview", "storage", "protection", "sharing", "system"), closing pushed screens.
     pub fn select_tab(&self, name: &str) {
         self.0.nav.pop_to_tag("home");
-        if let Some(s) = self.0.tabs.borrow().as_ref() {
+        let s = self.0.tabs.borrow().clone();
+        if let Some(s) = &s {
             s.set_visible_child_name(name);
         }
     }
@@ -112,11 +113,11 @@ impl Window {
             crate::data::session::changed();
         });
         // For checking screens on a device: TRUECTRL_SCROLL=<pixels> scrolls what's on screen.
-        if let Some(px) = std::env::var("TRUECTRL_SCROLL").ok().and_then(|v| v.parse::<f64>().ok()) {
+        if let Some(px) = crate::hook!("TRUECTRL_SCROLL").ok().and_then(|v| v.parse::<f64>().ok()) {
             let w = self.clone();
             gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(3500), move || w.debug_scroll(px));
         }
-        if std::env::var("TRUECTRL_DEBUG").as_deref() == Ok("size") {
+        if crate::hook!("TRUECTRL_DEBUG").as_deref() == Ok("size") {
             let w = self.clone();
             gtk::glib::timeout_add_local_once(std::time::Duration::from_secs(4), move || w.report_wide());
         }
@@ -186,7 +187,7 @@ impl Window {
 /// typing anything.
 fn test_server() {
     use crate::data::servers::{self, AuthMethod, Secrets, Server};
-    let Ok(spec) = std::env::var("TRUECTRL_TEST_SERVER") else { return };
+    let Ok(spec) = crate::hook!("TRUECTRL_TEST_SERVER") else { return };
     if !servers::all().is_empty() {
         return;
     }

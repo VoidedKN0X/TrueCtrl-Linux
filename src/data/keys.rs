@@ -35,8 +35,7 @@ fn label(kind: &str) -> String {
 }
 
 async fn keyring() -> Option<oo7::Keyring> {
-    let kr = oo7::Keyring::new().await.ok()?;
-    let _ = kr.unlock().await;
+    let kr = crate::data::keyring().await.ok()?;
     Some(kr)
 }
 
@@ -87,7 +86,7 @@ fn cached(kind: &str) -> Option<[u8; 32]> {
 
 /// The key `kind`, made (and stored) the first time when `create`. None when the keyring can't be used.
 pub fn get(kind: &'static str, create: bool) -> Option<[u8; 32]> {
-    if std::env::var_os("TRUECTRL_NO_KEYRING").is_some() {
+    if crate::hook_os!("TRUECTRL_NO_KEYRING").is_some() {
         return None;
     }
     if let Some(k) = cached(kind) {

@@ -1183,5 +1183,9 @@
 "{n} upgrade": "{n} mise à niveau",
 "{n} upgrades": "{n} mises à niveau",
 "—": "—",
-"↓ {a0}   ↑ {a1}": "↓ {a0}   ↑ {a1}"
+"↓ {a0}   ↑ {a1}": "↓ {a0}   ↑ {a1}",
+"Run in the background": "Fonctionner en arrière-plan",
+"Keeps TrueCtrl running after you close it, and starts it when you log in. Off: no checks or push notifications while it's closed.": "Garde TrueCtrl actif après sa fermeture et le lance à la connexion. Désactivé : ni vérifications ni notifications push tant qu'il est fermé.",
+"Alerts not available": "Alertes indisponibles",
+"{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} n'a pas envoyé ses alertes ou ses pools cette fois. Touchez Actualiser pour réessayer."
 }

@@ -1,6 +1,43 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! TrueCtrl for Linux phones: monitor and manage your TrueNAS server, on GTK4/libadwaita.
 
+/// A test or debug hook from the environment (`<APP>_TAB`, …): only in builds with the
+/// `testhooks` feature; release builds don't read (or contain) them.
+#[macro_export]
+macro_rules! hook {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        let v = std::env::var($name);
+        #[cfg(not(feature = "testhooks"))]
+        let v: ::std::result::Result<String, ::std::env::VarError> = Err(std::env::VarError::NotPresent);
+        v
+    }};
+}
+
+/// [hook] for `var_os`.
+#[macro_export]
+macro_rules! hook_os {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        let v = std::env::var_os($name);
+        #[cfg(not(feature = "testhooks"))]
+        let v: Option<std::ffi::OsString> = None;
+        v
+    }};
+}
+
+/// Forgets a test hook once it has been used (testhooks builds only).
+#[macro_export]
+macro_rules! unhook {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        {
+            let name: &str = $name;
+            unsafe { std::env::remove_var(name) };
+        }
+    }};
+}
+
 mod api;
 mod cron;
 mod data;
@@ -27,7 +64,7 @@ pub const APP_ID: &str = "com.vknxworks.TrueCtrl";
 /// with temporary XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_CACHE_HOME folders.
 pub fn test_mode() -> bool {
     static TEST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *TEST.get_or_init(|| std::env::var("TRUECTRL_TEST").as_deref() == Ok("1"))
+    *TEST.get_or_init(|| crate::hook!("TRUECTRL_TEST").as_deref() == Ok("1"))
 }
 
 /// The application id: APP_ID, or its own one for a test instance.
@@ -36,9 +73,10 @@ pub fn app_id() -> &'static str {
 }
 
 /// Debug output with TRUECTRL_DEBUG set (never anything secret).
-pub fn debug(msg: &str) {
+pub fn debug(_msg: &str) {
+    #[cfg(feature = "testhooks")]
     if std::env::var_os("TRUECTRL_DEBUG").is_some() {
-        eprintln!("truectrl: {msg}");
+        eprintln!("truectrl: {_msg}");
     }
 }
 
@@ -48,6 +86,11 @@ fn main() -> gtk::glib::ExitCode {
     let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
         let p = data::prefs::load();
+        // Test hook: CTRL_FONT_SCALE=1.25 scales every text like the phone's text size setting.
+        #[cfg(feature = "testhooks")]
+        if let (Some(s), Some(st)) = (crate::hook!("CTRL_FONT_SCALE").ok().and_then(|v| v.parse::<f64>().ok()), gtk::Settings::default()) {
+            st.set_gtk_xft_dpi((96.0 * 1024.0 * s) as i32);
+        }
         theme::init("/com/vknxworks/TrueCtrl", &p.theme, p.wallpaper_colour, p.reduce_transparency);
         data::session::init();
         let quit = gio::SimpleAction::new("quit", None);
@@ -93,7 +136,9 @@ fn main() -> gtk::glib::ExitCode {
 fn activate(app: &adw::Application, show: bool) {
     // Started at login while NtfyCtrl does the background work: start-up already handed over
     // (registration up to date, own autostart entry gone); nothing more to do.
-    if !show && ui::window::Window::current().is_none() && ntfyctrl::in_use() {
+    // Also when "Run in the background" is off (or nothing needs it): started with --background, it
+    // ends right away.
+    if !show && ui::window::Window::current().is_none() && (ntfyctrl::in_use() || !notify::keeps_running()) {
         return;
     }
     if let Some(w) = ui::window::Window::current() {
@@ -102,11 +147,8 @@ fn activate(app: &adw::Application, show: bool) {
         }
         return;
     }
+    // Running on with the window closed is notify::apply()'s hold (only while it's wanted).
     let win = ui::window::Window::new(app);
-    if notify::keeps_running() {
-        // Keep running (and checking) with the window closed.
-        std::mem::forget(app.hold());
-    }
     win.start();
     if show {
         win.present();
