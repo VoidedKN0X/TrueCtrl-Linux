@@ -8,7 +8,7 @@ sh scripts/build-phone.sh --release
 R=target/release-pkg/TrueCtrl-Linux-$V-aarch64-alpine
 rm -rf "$R"; mkdir -p "$R"
 cp target/aarch64-unknown-linux-musl/release/truectrl "$R/"
-cp data/com.vknxworks.TrueCtrl.desktop data/icons/com.vknxworks.TrueCtrl.png LICENSE "$R/"
+cp data/com.vknxworks.TrueCtrl.desktop data/com.vknxworks.TrueCtrl.metainfo.xml data/icons/com.vknxworks.TrueCtrl.png LICENSE "$R/"
 cat > "$R/install.sh" <<'INST'
 #!/bin/sh
 # Installs TrueCtrl for the current user (no root). Run on the phone:  sh install.sh
