@@ -103,6 +103,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
             let v = scroll_value(&body);
             while let Some(c) = body.first_child() {
                 body.remove(&c);
+                crate::ui::release::removed(&c);
             }
             build(&win, &body);
             restore(&body, v);

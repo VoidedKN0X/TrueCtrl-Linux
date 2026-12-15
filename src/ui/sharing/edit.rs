@@ -90,6 +90,7 @@ pub fn open(win: &Window, kind: ShareKind, id: Option<i64>) {
 fn clear(b: &gtk::Box) {
     while let Some(c) = b.first_child() {
         b.remove(&c);
+        crate::ui::release::removed(&c);
     }
 }
 
@@ -568,6 +569,8 @@ impl Editor {
         let row = gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&b).build();
         g.add(&row);
         let e = self.clone();
+        // The buffer isn't a widget (release.rs doesn't drop its handlers): drop them with the view.
+        crate::ui::release::on_close(&tv, { let b: gtk::glib::Object = tv.buffer().upcast(); move || unsafe { gtk::glib::gobject_ffi::g_signal_handlers_destroy(b.as_ptr()) } });
         tv.buffer().connect_changed(move |buf| {
             let text = buf.text(&buf.start_iter(), &buf.end_iter(), false).to_string();
             set(&mut e.form.borrow_mut(), text);

@@ -445,6 +445,7 @@ impl Form {
                 me.forget(&p);
                 while let Some(c) = items.first_child() {
                     items.remove(&c);
+                    crate::ui::release::removed(&c);
                 }
                 let n = me.value(&p).as_array().map(|a| a.len()).unwrap_or(0);
                 for i in 0..n {

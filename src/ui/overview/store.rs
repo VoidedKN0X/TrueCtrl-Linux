@@ -46,8 +46,8 @@ pub struct Realtime {
 thread_local! {
     static STATE: RefCell<State> = RefCell::new(State::default());
     static REALTIME: RefCell<Realtime> = RefCell::new(Realtime::default());
-    static WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
-    static LIVE_WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
+    static WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
+    static LIVE_WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
     static BUSY: Cell<bool> = const { Cell::new(false) };
     static LEGACY_CHECKED: Cell<i64> = const { Cell::new(0) };
     static ALERT_SUB: RefCell<Option<(crate::api::Connection, rt::TaskGuard)>> = const { RefCell::new(None) };
@@ -61,11 +61,11 @@ pub fn realtime() -> Realtime {
     REALTIME.with(|r| r.borrow().clone())
 }
 
-fn notify(list: &'static std::thread::LocalKey<RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>>>) {
+fn notify(list: &'static std::thread::LocalKey<RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>>>) {
     let fs: Vec<_> = list.with(|w| {
         let mut w = w.borrow_mut();
-        w.retain(|(r, _)| r.upgrade().is_some());
-        w.iter().map(|(_, f)| f.clone()).collect()
+        w.retain(|(r, f)| r.upgrade().is_some() && f.strong_count() > 0);
+        w.iter().filter_map(|(_, f)| f.upgrade()).collect()
     });
     for f in fs {
         f();
@@ -76,14 +76,14 @@ fn notify(list: &'static std::thread::LocalKey<RefCell<Vec<(gtk::glib::WeakRef<g
 pub fn watch(owner: &impl gtk::prelude::IsA<gtk::Widget>, f: impl Fn() + 'static) {
     use gtk::prelude::*;
     let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    WATCHERS.with(|w| w.borrow_mut().push((weak, Rc::new(f))));
+    WATCHERS.with(|w| w.borrow_mut().push((weak, crate::ui::release::tie(owner, Rc::new(f)))));
 }
 
 /// Calls `f` for every new live sample, while `owner` is alive.
 pub fn watch_live(owner: &impl gtk::prelude::IsA<gtk::Widget>, f: impl Fn() + 'static) {
     use gtk::prelude::*;
     let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    LIVE_WATCHERS.with(|w| w.borrow_mut().push((weak, Rc::new(f))));
+    LIVE_WATCHERS.with(|w| w.borrow_mut().push((weak, crate::ui::release::tie(owner, Rc::new(f)))));
 }
 
 /// Shows the active server's offline copy when the server changed (OverviewRepository.switchTo).

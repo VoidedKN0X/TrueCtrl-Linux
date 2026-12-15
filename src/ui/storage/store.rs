@@ -27,7 +27,7 @@ pub struct Slot<T: Clone + Default> {
     pub loading: bool,
 }
 
-type Watchers = RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>>;
+type Watchers = RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>>;
 
 thread_local! {
     static STORAGE: RefCell<Slot<StorageSnapshot>> = RefCell::new(Slot::default());
@@ -39,8 +39,8 @@ thread_local! {
 fn notify(list: &'static std::thread::LocalKey<Watchers>) {
     let fs: Vec<Rc<dyn Fn()>> = list.with(|w| {
         let mut w = w.borrow_mut();
-        w.retain(|(r, _)| r.upgrade().is_some());
-        w.iter().map(|(_, f)| f.clone()).collect()
+        w.retain(|(r, f)| r.upgrade().is_some() && f.strong_count() > 0);
+        w.iter().filter_map(|(_, f)| f.upgrade()).collect()
     });
     for f in fs {
         f();
@@ -49,7 +49,7 @@ fn notify(list: &'static std::thread::LocalKey<Watchers>) {
 
 fn add_watcher(list: &'static std::thread::LocalKey<Watchers>, owner: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
     let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    list.with(|w| w.borrow_mut().push((weak, Rc::new(f))));
+    list.with(|w| w.borrow_mut().push((weak, crate::ui::release::tie(owner, Rc::new(f)))));
 }
 
 fn active_id() -> String {

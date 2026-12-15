@@ -70,6 +70,7 @@ fn interval_label(m: u32) -> String {
 fn fill(win: &Window, body: &gtk::Box, rebuild: &Rc<dyn Fn()>, token: &Rc<RefCell<Option<String>>>) {
     while let Some(c) = body.first_child() {
         body.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let s = prefs::load();
     let intro = widgets::text(

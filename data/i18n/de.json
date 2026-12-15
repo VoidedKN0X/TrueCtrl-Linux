@@ -45,6 +45,7 @@
 "Alert level": "Warnstufe",
 "Alert service saved on TrueNAS": "Warnungsdienst auf TrueNAS gespeichert",
 "Alerts": "Warnungen",
+"Alerts not available": "Warnungen nicht verfügbar",
 "All": "Alle",
 "All apps are up to date": "Alle Apps sind aktuell",
 "All data in {a0} is deleted for good. This can't be undone.": "Alle Daten in {a0} werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -372,6 +373,7 @@
 "Job stopped": "Job gestoppt",
 "Jobs": "Jobs",
 "Keep": "Behalten",
+"Keeps TrueCtrl running after you close it, and starts it when you log in. Off: no checks or push notifications while it's closed.": "Lässt TrueCtrl nach dem Schließen weiterlaufen und startet es bei der Anmeldung. Aus: keine Prüfungen und keine Push-Benachrichtigungen, solange es geschlossen ist.",
 "Kept": "Behalten",
 "Keyboard": "Tastatur",
 "Kind": "Art",
@@ -638,6 +640,7 @@
 "Run a long test on {a0}?": "Langtest auf {a0} starten?",
 "Run a short test on {a0}?": "Kurztest auf {a0} starten?",
 "Run cloud sync": "Cloud-Sync ausführen",
+"Run in the background": "Im Hintergrund ausführen",
 "Run now": "Jetzt ausführen",
 "Run replication": "Replikation ausführen",
 "Run test": "Test starten",
@@ -1084,6 +1087,7 @@
 "{a0} apps from the trains your TrueNAS is set to use (Apps, Settings in the web UI).": "{a0} Apps aus den Trains, die dein TrueNAS verwendet (Apps, Settings in der Weboberfläche).",
 "{a0} created": "{a0} erstellt",
 "{a0} deleted": "{a0} gelöscht",
+"{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} hat diesmal seine Warnungen oder Pools nicht gesendet. Tippe auf Aktualisieren, um es erneut zu versuchen.",
 "{a0} doesn't have the TrueNAS API that TrueCtrl uses. This usually means TrueNAS 24.10 or older, which only has the old REST API: TrueCtrl needs TrueNAS {a1} or newer. You can see your version on the TrueNAS dashboard.": "{a0} hat nicht die TrueNAS-API, die TrueCtrl verwendet. Das heißt meist TrueNAS 24.10 oder älter, das nur die alte REST-API hat: TrueCtrl braucht TrueNAS {a1} oder neuer. Deine Version siehst du im TrueNAS-Dashboard.",
 "{a0} errors": "{a0} Fehler",
 "{a0} failed: {a1}": "{a0} fehlgeschlagen: {a1}",
@@ -1183,9 +1187,5 @@
 "{n} upgrade": "{n} Update",
 "{n} upgrades": "{n} Updates",
 "—": "—",
-"↓ {a0}   ↑ {a1}": "↓ {a0}   ↑ {a1}",
-"Run in the background": "Im Hintergrund ausführen",
-"Keeps TrueCtrl running after you close it, and starts it when you log in. Off: no checks or push notifications while it's closed.": "Lässt TrueCtrl nach dem Schließen weiterlaufen und startet es bei der Anmeldung. Aus: keine Prüfungen und keine Push-Benachrichtigungen, solange es geschlossen ist.",
-"Alerts not available": "Warnungen nicht verfügbar",
-"{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} hat diesmal seine Warnungen oder Pools nicht gesendet. Tippe auf Aktualisieren, um es erneut zu versuchen."
+"↓ {a0}   ↑ {a1}": "↓ {a0}   ↑ {a1}"
 }

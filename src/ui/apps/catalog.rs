@@ -136,6 +136,7 @@ impl Screen {
         // Category chips.
         while let Some(c) = self.chips_holder.first_child() {
             self.chips_holder.remove(&c);
+            crate::ui::release::removed(&c);
         }
         let cats = self.categories.borrow().clone();
         if !cats.is_empty() {

@@ -38,7 +38,7 @@ struct State {
     loading: bool,
 }
 
-type Watchers = Vec<(glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>;
+type Watchers = Vec<(glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>;
 
 /// The Sharing state, shared by the tab and the share editor.
 #[derive(Clone)]
@@ -67,14 +67,14 @@ fn store() -> Store {
 impl Store {
     /// Calls `f` after every change, while `owner` is alive.
     fn watch(&self, owner: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
-        self.watchers.borrow_mut().push((owner.upcast_ref::<gtk::Widget>().downgrade(), Rc::new(f)));
+        self.watchers.borrow_mut().push((owner.upcast_ref::<gtk::Widget>().downgrade(), crate::ui::release::tie(owner, Rc::new(f))));
     }
 
     fn changed(&self) {
         let fs: Vec<Rc<dyn Fn()>> = {
             let mut w = self.watchers.borrow_mut();
-            w.retain(|(r, _)| r.upgrade().is_some());
-            w.iter().map(|(_, f)| f.clone()).collect()
+            w.retain(|(r, f)| r.upgrade().is_some() && f.strong_count() > 0);
+            w.iter().filter_map(|(_, f)| f.upgrade()).collect()
         };
         for f in fs {
             f();
@@ -277,6 +277,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
 fn clear(b: &gtk::Box) {
     while let Some(c) = b.first_child() {
         b.remove(&c);
+        crate::ui::release::removed(&c);
     }
 }
 

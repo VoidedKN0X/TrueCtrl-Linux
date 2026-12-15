@@ -131,6 +131,7 @@ fn clear_keep_scroll(holder: &gtk::Box) -> impl FnOnce() + use<> {
     let pos = find_scroll(holder.upcast_ref()).map(|s| s.vadjustment().value());
     while let Some(c) = holder.first_child() {
         holder.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let holder = holder.clone();
     move || {

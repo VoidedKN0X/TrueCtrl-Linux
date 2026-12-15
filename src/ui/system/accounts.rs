@@ -35,6 +35,7 @@ pub fn open(win: &Window) {
 fn show(l: &Rc<Load<Accounts>>, body: &gtk::Box, all: Rc<Accounts>, builtin: Rc<Cell<bool>>) {
     while let Some(c) = body.first_child() {
         body.remove(&c);
+        crate::ui::release::removed(&c);
     }
     let filter = widgets::Group::new(None);
     {

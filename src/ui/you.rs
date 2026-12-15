@@ -22,6 +22,7 @@ pub fn open(win: &Window) {
         move || {
             while let Some(c) = holder.first_child() {
                 holder.remove(&c);
+                crate::ui::release::removed(&c);
             }
             holder.append(&content(&win));
         }

@@ -20,8 +20,8 @@ thread_local! {
     static ACTIVE: RefCell<Option<(String, Connection)>> = const { RefCell::new(None) };
     static ACCESS: RefCell<Access> = RefCell::new(Access::default());
     static FOREGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-    static ACTIVE_WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
-    static ACCESS_WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
+    static ACTIVE_WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
+    static ACCESS_WATCHERS: RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>> = const { RefCell::new(Vec::new()) };
 }
 
 /// The server that's open (the saved choice, or the first one).
@@ -121,11 +121,11 @@ pub fn read_only() -> bool {
     active().is_none_or(|s| s.read_only)
 }
 
-fn call(list: &'static std::thread::LocalKey<RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>>>) {
+fn call(list: &'static std::thread::LocalKey<RefCell<Vec<(gtk::glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>>>) {
     let fs: Vec<_> = list.with(|w| {
         let mut w = w.borrow_mut();
-        w.retain(|(r, _)| r.upgrade().is_some());
-        w.iter().map(|(_, f)| f.clone()).collect()
+        w.retain(|(r, f)| r.upgrade().is_some() && f.strong_count() > 0);
+        w.iter().filter_map(|(_, f)| f.upgrade()).collect()
     });
     for f in fs {
         f();
@@ -136,14 +136,14 @@ fn call(list: &'static std::thread::LocalKey<RefCell<Vec<(gtk::glib::WeakRef<gtk
 pub fn watch_active(owner: &impl gtk::prelude::IsA<gtk::Widget>, f: impl Fn() + 'static) {
     use gtk::prelude::*;
     let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    ACTIVE_WATCHERS.with(|w| w.borrow_mut().push((weak, Rc::new(f))));
+    ACTIVE_WATCHERS.with(|w| w.borrow_mut().push((weak, crate::ui::release::tie(owner, Rc::new(f)))));
 }
 
 /// Calls `f` when the connection state, permissions or version change, while `owner` is alive.
 pub fn watch_access(owner: &impl gtk::prelude::IsA<gtk::Widget>, f: impl Fn() + 'static) {
     use gtk::prelude::*;
     let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    ACCESS_WATCHERS.with(|w| w.borrow_mut().push((weak, Rc::new(f))));
+    ACCESS_WATCHERS.with(|w| w.borrow_mut().push((weak, crate::ui::release::tie(owner, Rc::new(f)))));
 }
 
 /// Calls `f` once each time a new signed-in connection is up (after a reconnect, too), while `owner`

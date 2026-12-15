@@ -20,7 +20,7 @@ use crate::rt;
 use crate::ui::{parts, widgets};
 use crate::ui::window::Window;
 
-type Watchers = RefCell<Vec<(glib::WeakRef<gtk::Widget>, Rc<dyn Fn()>)>>;
+type Watchers = RefCell<Vec<(glib::WeakRef<gtk::Widget>, std::rc::Weak<dyn Fn()>)>>;
 
 thread_local! {
     static RUNNER: Rc<RunCell> = RunCell::new(notify);
@@ -35,14 +35,14 @@ pub fn runner() -> Rc<RunCell> {
 /// Calls `f` on every change of the run, while `owner` is alive.
 pub fn watch(owner: &impl IsA<gtk::Widget>, f: impl Fn() + 'static) {
     let weak = owner.upcast_ref::<gtk::Widget>().downgrade();
-    WATCHERS.with(|w| w.borrow_mut().push((weak, Rc::new(f))));
+    WATCHERS.with(|w| w.borrow_mut().push((weak, crate::ui::release::tie(owner, Rc::new(f)))));
 }
 
 fn notify() {
     let fs: Vec<Rc<dyn Fn()>> = WATCHERS.with(|w| {
         let mut w = w.borrow_mut();
-        w.retain(|(r, _)| r.upgrade().is_some());
-        w.iter().map(|(_, f)| f.clone()).collect()
+        w.retain(|(r, f)| r.upgrade().is_some() && f.strong_count() > 0);
+        w.iter().filter_map(|(_, f)| f.upgrade()).collect()
     });
     // After the change that called us has finished.
     glib::idle_add_local_once(move || {

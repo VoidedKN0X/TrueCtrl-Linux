@@ -646,6 +646,7 @@ fn ask_otp(ctx: &Rc<Ctx>, socket: Arc<Socket>, base: String, pin: String, newest
 fn show_connected(win: &Window, result_box: &gtk::Box, stack: &gtk::Stack, existing: Option<Server>, c: Connected) {
     while let Some(ch) = result_box.first_child() {
         result_box.remove(&ch);
+        crate::ui::release::removed(&ch);
     }
     let head = gtk::Box::new(gtk::Orientation::Vertical, 6);
     head.set_margin_start(22);

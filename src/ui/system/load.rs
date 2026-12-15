@@ -227,6 +227,7 @@ impl<T: Send + 'static> Load<T> {
                     for b in [&me.content, &me.top] {
                         while let Some(c) = b.first_child() {
                             b.remove(&c);
+                            crate::ui::release::removed(&c);
                         }
                     }
                 }
@@ -255,6 +256,7 @@ impl<T: Send + 'static> Load<T> {
                     let pos = crate::ui::system::scroll_value(&me.content);
                     while let Some(c) = me.content.first_child() {
                         me.content.remove(&c);
+                        crate::ui::release::removed(&c);
                     }
                     (me.show.clone())(&me, &me.content, v);
                     me.stack.set_visible_child_name("content");

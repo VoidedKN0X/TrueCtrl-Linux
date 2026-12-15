@@ -68,3 +68,6 @@ fn open_now(win: &Window, target: &str) {
         }
     }
 }
+pub mod release;
+#[cfg(feature = "testhooks")]
+pub mod soak;
