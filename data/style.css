@@ -190,5 +190,5 @@ list.flat-list.ov-pools > row:first-child .ov-pool { border-top: 1px solid var(-
 list.flat-list.ov-pools > row:not(:first-child) { border-top: none; }
 /* No blur (Reduce transparency, cairo, slow frames): the solid bar tone (blurbar.rs). */
 .ctrl-tabbar.solid { background: var(--ctrl-highest); }
-/* What the tab bar blurs has the window's own background, so the page never shows through sharp. */
-.blur-source { background: var(--window-bg-color); }
+/* What the floating bars blur is drawn on the page background, like Haze's backgroundColor. */
+.ctrl-blur-source { background-color: var(--window-bg-color); }
