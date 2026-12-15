@@ -29,11 +29,11 @@ progressbar > trough { background: var(--ctrl-track); }
 progressbar > trough > progress { background: var(--accent-bg-color); }
 checkbutton check:checked, checkbutton radio:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
 
-/* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, 28 above the bottom,
+/* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, 12 above the bottom,
    in the bar tone (42% see-through, solid with "Reduce transparency") with a thin edge and a soft shadow.
    The selected tab is a soft block (16 corners) of the deeper accent tone with its icon and name. */
 .ctrl-tabbar {
-  margin: 0 16px 28px 16px;
+  margin: 0 16px 12px 16px;
   padding: 0 6px;
   min-height: 60px;
   border-radius: 999px;
