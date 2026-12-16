@@ -39,6 +39,7 @@ macro_rules! unhook {
 }
 
 mod api;
+mod nethost;
 mod cron;
 mod data;
 mod fmt;
@@ -81,10 +82,26 @@ pub fn debug(_msg: &str) {
 }
 
 fn main() -> gtk::glib::ExitCode {
+    data::guard::harden_process();
     let _ = rt::rt();
+    // The app lock's state in the keyring and in the app's files are brought in line, off the start
+    // path (it asks the keyring). A lock that was taken off by deleting a file comes back on.
+    std::thread::spawn(|| {
+        if data::lock::reconcile() {
+            gtk::glib::MainContext::default().invoke(|| {
+                ui::lock::on_foreground();
+            });
+        }
+    });
     gio::resources_register_include!("truectrl.gresource").expect("bundled resources");
     let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
+        // The phone locks its screen or goes to sleep: TrueCtrl locks with it.
+        data::guard::on_screen_lock(|| {
+            if data::lock::enabled() && data::lock::is_open() {
+                ui::lock::lock_now();
+            }
+        });
         let p = data::prefs::load();
         // Test hooks: TRUECTRL_TEST_FONT=1.25 (or CTRL_FONT_SCALE) scales every text like the phone's text size setting.
         #[cfg(feature = "testhooks")]

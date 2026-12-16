@@ -43,5 +43,6 @@
 "Run in the background": "Op de achtergrond draaien",
 "Keeps TrueCtrl running after you close it, and starts it when you log in. Off: no checks or push notifications while it's closed.": "Houdt TrueCtrl actief nadat je het sluit en start het wanneer je inlogt. Uit: geen controles of pushmeldingen zolang het gesloten is.",
 "Alerts not available": "Alerts niet beschikbaar",
-"{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} stuurde deze keer zijn alerts of pools niet. Tik op vernieuwen om het opnieuw te proberen."
+"{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} stuurde deze keer zijn alerts of pools niet. Tik op vernieuwen om het opnieuw te proberen.",
+"Plain HTTP is only allowed for addresses on your own network or VPN. Use https:// for this server.": "Gewone HTTP is alleen toegestaan voor adressen op je eigen netwerk of VPN. Gebruik https:// voor deze server."
 }

@@ -1187,5 +1187,6 @@
 "{n} upgrade": "{n} upgrade",
 "{n} upgrades": "{n} upgrades",
 "—": "—",
-"↓ {a0}   ↑ {a1}": "↓ {a0}   ↑ {a1}"
+"↓ {a0}   ↑ {a1}": "↓ {a0}   ↑ {a1}",
+"Plain HTTP is only allowed for addresses on your own network or VPN. Use https:// for this server.": "Gewone HTTP is alleen toegestaan voor adressen op je eigen netwerk of VPN. Gebruik https:// voor deze server."
 }
