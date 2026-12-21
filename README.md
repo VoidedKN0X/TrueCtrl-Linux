@@ -1,6 +1,6 @@
 # TrueCtrl for Linux phones
 
-[![Tests](https://github.com/VoidedKN0X/TrueCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/TrueCtrl-Linux/actions/workflows/ci.yml)
+[![Tests](https://github.com/VoidedKN0X/TrueCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/TrueCtrl-Linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/VoidedKN0X/TrueCtrl-Linux?label=release)](https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/latest) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 A native GTK4/libadwaita version of [TrueCtrl](https://github.com/VoidedKN0X/TrueCtrl), the app that
 monitors and manages your [TrueNAS](https://www.truenas.com/) server (25.04 and newer), for Linux
@@ -13,37 +13,6 @@ Part of the Ctrl series by VKNXWorks.
 ## Screenshots
 
 <p><img src="data/screenshots/1-storage.png" width="200" alt="Pools and their health"> <img src="data/screenshots/2-system.png" width="200" alt="The server, apps, alerts and jobs"> <img src="data/screenshots/3-settings.png" width="200" alt="Settings"></p>
-
-## Install on your phone (postmarketOS / Alpine, aarch64)
-
-**With apk (recommended).** Add the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk) to the phone once (three commands, in its README), then:
-
-```sh
-sudo apk add truectrl
-```
-
-It installs in `/usr` with everything it needs, and updates with the rest of the system (`sudo apk upgrade`, or GNOME Software's updates).
-
-**Or by hand, from a release:**
-
-Download `TrueCtrl-Linux-<version>-aarch64-alpine.tar.gz` from the
-[latest release](https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/latest), then on the phone:
-
-```sh
-sudo apk add gtk4.0 libadwaita gnome-keyring vte3-gtk4
-tar xzf TrueCtrl-Linux-*-aarch64-alpine.tar.gz && cd TrueCtrl-Linux-*-aarch64-alpine
-sh install.sh
-```
-
-Open TrueCtrl and enter your TrueNAS address, like `192.168.1.9` or `https://nas.example.com`
-(without `http://` or `https://`, TrueCtrl connects over HTTPS). Choose **API key** and enter the
-username and key, or **Password** to sign in with your TrueNAS login (two-factor codes work too, but
-then you need a new code each time TrueCtrl reconnects). If your TrueNAS uses the self-signed
-certificate it created on install, compare the fingerprint TrueCtrl shows with your server's, then
-tap **Trust**. TrueCtrl shows what your sign-in is allowed to do; tap **Continue**.
-
-Plain `http://` works only for your own server, after a warning, and only with a password: TrueNAS
-revokes an API key that's used over an unencrypted connection, so TrueCtrl never sends one over HTTP.
 
 ## Features
 
@@ -115,6 +84,48 @@ Everything TrueCtrl for Android does, on a Linux phone:
   and a tablet layout.
 - The easter egg: a pool that is exactly 42 % full tells you not to panic.
 
+## Install on your phone (postmarketOS / Alpine, aarch64)
+
+**With apk (recommended).** Add the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk) to the phone once (three commands, in its README), then:
+
+```sh
+sudo apk add truectrl
+```
+
+It installs in `/usr` with everything it needs, and updates with the rest of the system (`sudo apk upgrade`, or GNOME Software's updates).
+
+**Or by hand, from a release:**
+
+Download `TrueCtrl-Linux-<version>-aarch64-alpine.tar.gz` from the
+[latest release](https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/latest), then on the phone:
+
+```sh
+sudo apk add gtk4.0 libadwaita gnome-keyring vte3-gtk4
+tar xzf TrueCtrl-Linux-*-aarch64-alpine.tar.gz && cd TrueCtrl-Linux-*-aarch64-alpine
+sh install.sh
+```
+
+Open TrueCtrl and enter your TrueNAS address, like `192.168.1.9` or `https://nas.example.com`
+(without `http://` or `https://`, TrueCtrl connects over HTTPS). Choose **API key** and enter the
+username and key, or **Password** to sign in with your TrueNAS login (two-factor codes work too, but
+then you need a new code each time TrueCtrl reconnects). If your TrueNAS uses the self-signed
+certificate it created on install, compare the fingerprint TrueCtrl shows with your server's, then
+tap **Trust**. TrueCtrl shows what your sign-in is allowed to do; tap **Continue**.
+
+Plain `http://` works only for your own server, after a warning, and only with a password: TrueNAS
+revokes an API key that's used over an unencrypted connection, so TrueCtrl never sends one over HTTP.
+
+## Built by GitHub
+
+**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
+from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
+builds has no secrets and the job that publishes runs none of the app's code.
+
+**Check a download.** Compare `sha256sum TrueCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
+the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
+`gh attestation verify TrueCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/TrueCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
+(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
+
 ## Give TrueCtrl its own user and API key
 
 TrueCtrl works best with its own TrueNAS user and an API key that can only do what you need. In the
@@ -141,6 +152,10 @@ TrueCtrl only talks to the TrueNAS servers you add (and, if you turn on push, yo
 analytics, no crash reports, no third parties. Tokens and passwords stay in the phone's keyring; the
 app lock can seal them with your PIN. **Run in the background** (Settings › Notifications) decides
 whether TrueCtrl keeps running after you close it: off, nothing of TrueCtrl runs or starts at login.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/TrueCtrl-Linux/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## Not possible on Phosh
 
@@ -219,17 +234,6 @@ Native apps for self-hosted services and everyday tools, all with the same desig
 | VaultCtrl | Bitwarden and Vaultwarden password manager | [VaultCtrl](https://github.com/VoidedKN0X/VaultCtrl) | [VaultCtrl-Linux](https://github.com/VoidedKN0X/VaultCtrl-Linux) |
 | WakeCtrl | Keep the screen awake, per app or while charging | [WakeCtrl](https://github.com/VoidedKN0X/WakeCtrl) | – |
 | WrtCtrl | Manage your OpenWrt router | [WrtCtrl](https://github.com/VoidedKN0X/WrtCtrl) | [WrtCtrl-Linux](https://github.com/VoidedKN0X/WrtCtrl-Linux) |
-
-## Built by GitHub
-
-**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
-from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
-builds has no secrets and the job that publishes runs none of the app's code.
-
-**Check a download.** Compare `sha256sum TrueCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
-the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
-`gh attestation verify TrueCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/TrueCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
-(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
 
 ## License
 
