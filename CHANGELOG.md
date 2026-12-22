@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.11 (2026-12-22)
+
+the user mapping of an NFS share is now in Dutch, French and German too.
+
 ## v1.0.10 (2026-12-22)
 
 change an installed app's settings, with a warning when another app already uses the port, and go back to the version before an upgrade, with its data if you choose. Add users and groups and change a user's password, network folder access, SSH keys and groups. Certificates that expire within 30 days show on Overview.

@@ -57,6 +57,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.11" date="2026-12-22">
+      <description>
+        <p>The user mapping of an NFS share is now in Dutch, French and German too.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.11</url>
+    </release>
     <release version="1.0.10" date="2026-12-22">
       <description>
         <p>Change an installed app's settings, with a warning when another app already uses the port, and go back to the version before an upgrade, with its data if you choose. Add users and groups and change a user's password, network folder access, SSH keys and groups. Certificates that expire within 30 days show on Overview.</p>
