@@ -9,6 +9,7 @@
 //! are never followed, and plain HTTP is only used for a server whose http:// address was accepted
 //! after a warning, and never with an API key (TrueNAS revokes a key that arrives unencrypted).
 
+pub mod accounts;
 pub mod admin;
 pub mod apps;
 pub mod auth;

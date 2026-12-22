@@ -349,6 +349,8 @@ impl Form {
             }
             e.upcast()
         };
+        // The name above the field, for the screen reader.
+        input.update_property(&[gtk::accessible::Property::Label(&q.label)]);
         b.append(&input);
         b.append(&help);
         update_help(&input);
@@ -513,6 +515,7 @@ impl Form {
         let buf = gtk::TextBuffer::new(None);
         buf.set_text(&af::raw_text(&self.value(path)));
         let tv = gtk::TextView::builder().buffer(&buf).monospace(true).wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).css_classes(["form-text"]).height_request(52).sensitive(q.editable()).build();
+        tv.update_property(&[gtk::accessible::Property::Label(&q.label)]);
         tv.set_input_hints(gtk::InputHints::NO_SPELLCHECK);
         let base = Self::help_text(q, None);
         let hint_ok = [f("Type {a0}: entered as text or JSON.", &[("a0", &q.kind_type())]), base.clone()].into_iter().filter(|s| !s.trim().is_empty()).collect::<Vec<_>>().join("  ");

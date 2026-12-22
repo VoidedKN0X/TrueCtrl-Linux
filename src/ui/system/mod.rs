@@ -8,6 +8,7 @@
 //! `guests`, `accounts`, `ups`, `iscsi`, `audit`, `boot-envs`, `cron`, `config-backup`,
 //! `power/reboot`, `power/shutdown`, `proxmox-vm`.
 
+mod account_edit;
 mod accounts;
 mod audit;
 mod boot_envs;

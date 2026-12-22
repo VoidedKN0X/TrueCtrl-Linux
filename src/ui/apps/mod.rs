@@ -5,6 +5,7 @@
 //! Targets ([open_target], also for `TRUECTRL_PAGE`):
 //! - `apps`: the installed apps
 //! - `app/<name>`: the installed apps with that app's actions open
+//! - `app-settings/<name>`: the form of an installed app
 //! - `app-logs/<app>/<container id>[/<service>]`: one container's live log
 //! - `app-updates`: Update all apps
 //! - `catalog`: the app catalog
@@ -13,6 +14,7 @@
 
 mod apps;
 mod catalog;
+mod edit;
 mod form;
 mod image;
 mod install;
@@ -29,6 +31,7 @@ pub fn open_target(win: &Window, parts: &[&str]) -> bool {
     match parts {
         ["apps"] => open_apps(win),
         ["app", name] => apps::open(win, Some(name.to_string())),
+        ["app-settings", name] => edit::open(win, name),
         ["app-logs", app, container] => logs::open(win, app, container, ""),
         ["app-logs", app, container, service] => logs::open(win, app, container, service),
         ["app-updates"] => open_app_updates(win),

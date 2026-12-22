@@ -259,6 +259,16 @@ impl Screen {
                 add(t("Upgrade"), Some(&sub), "software-update-available-symbolic", Box::new(move || s.confirm(&a, AppVerb::Upgrade)));
             }
         }
+        if can_write && idle && !app.custom_app && session::has("app.update") {
+            let (win, n) = (self.win.clone(), app.name.clone());
+            let r = add(t("Change settings"), Some(t("Ports, storage and the rest of its form")), "document-edit-symbolic", Box::new(move || super::edit::open(&win, &n)));
+            r.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        }
+        // TrueNAS refuses this for a stopped app.
+        if can_write && idle && !app.custom_app && app.state != "STOPPED" && app.state != "STOPPING" && session::has("app.rollback") {
+            let (s, n) = (self.clone(), app.name.clone());
+            add(t("Go back to an earlier version"), Some(t("After an upgrade that went wrong")), "edit-undo-symbolic", Box::new(move || s.roll_back(&n)));
+        }
         if can_uninstall && idle {
             let (s, a) = (self.clone(), app.clone());
             let r = add(t("Uninstall"), Some(t("Remove the app and its images")), "edit-delete-symbolic", Box::new(move || s.uninstall(&a)));
@@ -295,6 +305,29 @@ impl Screen {
         };
         let (s, a) = (self.clone(), app.clone());
         widgets::confirm(&self.win, &title, Some(body), label, verb == AppVerb::Stop, move || s.run(&a, verb));
+    }
+
+    fn roll_back(self: &Rc<Self>, name: &str) {
+        let (s, name2) = (self.clone(), name.to_string());
+        super::edit::roll_back(&self.win, name, move |version, data| {
+            let (s, name) = (s.clone(), name2.clone());
+            s.set_busy(&name, true);
+            rt::spawn_local(async move {
+                let (n2, v2) = (name.clone(), version.clone());
+                let r = match session::require() {
+                    Ok(c) => rt::run(async move { api::roll_back(&c, &n2, &v2, data).await.map_err(anyhow::Error::new) }).await,
+                    Err(e) => Err(e),
+                };
+                match r {
+                    Ok(()) => {
+                        load(&s).await;
+                        s.win.toast(&f("{a0} is back on {a1}", &[("a0", &name), ("a1", &version)]));
+                    }
+                    Err(e) => s.win.toast(&crate::ui::util::humanize(&e)),
+                }
+                s.set_busy(&name, false);
+            });
+        });
     }
 
     fn set_busy(self: &Rc<Self>, name: &str, on: bool) {

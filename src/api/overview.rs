@@ -343,8 +343,41 @@ pub struct OverviewSnapshot {
     pub reboot_reasons: Vec<String>,
     /// IDs of pools that don't have every ZFS feature of this TrueNAS version enabled yet.
     pub upgradable_pools: Vec<i64>,
+    pub certificates: Vec<Certificate>,
     /// The alerts or pools couldn't be read this time (TrueNAS refused the call): "All good" can't be said.
     pub incomplete: bool,
+}
+
+/// A certificate TrueNAS holds, and when it ends.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Certificate {
+    pub name: String,
+    pub until_ms: i64,
+    /// TrueNAS renews it by itself (ACME) this many days before its end.
+    pub renew_days: Option<i64>,
+}
+
+impl Certificate {
+    /// None for a signing request, a certificate authority, or one without a readable end.
+    fn from(j: &Value) -> Option<Certificate> {
+        if j.g("cert_type").s().is_some_and(|t| t != "CERTIFICATE") {
+            return None;
+        }
+        let name = j.g("name").s().filter(|s| !s.trim().is_empty())?.to_string();
+        let acme = j.g("acme_uri").s().is_some_and(|s| !s.is_empty());
+        Some(Certificate { name, until_ms: c_time_ms(j.g("until").s()?)?, renew_days: acme.then(|| j.g("renew_days").i().unwrap_or(10)) })
+    }
+}
+
+/// "Sat Dec 14 10:00:00 2026" (UTC), as TrueNAS writes a certificate's dates.
+fn c_time_ms(s: &str) -> Option<i64> {
+    let w: Vec<&str> = s.split_whitespace().collect();
+    let [_, month, day, time, year] = w[..] else { return None };
+    let month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].iter().position(|m| *m == month)? as i32 + 1;
+    let mut hms = time.split(':').map(|x| x.parse::<i32>().ok());
+    let (h, m, sec) = (hms.next()??, hms.next()??, hms.next()??);
+    gtk::glib::DateTime::from_utc(year.parse().ok()?, month, day.parse().ok()?, h, m, sec as f64).ok().map(|d| d.to_unix() * 1000)
 }
 
 /// Reasons a reboot is pending, from system.reboot.info.
@@ -377,7 +410,7 @@ async fn opt(c: &Connection, caps: &Capabilities, method: &str, params: Value) -
 /// reboot. Network failures fail the read; methods this user can't call are skipped.
 pub async fn read(c: &Connection, caps: &Capabilities, previous: &OverviewSnapshot, check_legacy_update: bool) -> Result<OverviewSnapshot, TnError> {
     let e = json!([]);
-    let (info, reboot, pools, alerts, scrubs, replication, snapshot_tasks, cloud, rsync, services, apps, update) = tokio::join!(
+    let (info, reboot, pools, alerts, scrubs, replication, snapshot_tasks, cloud, rsync, services, apps, certs, update) = tokio::join!(
         opt(c, caps, "system.info", e.clone()),
         opt(c, caps, "system.reboot.info", e.clone()),
         opt(c, caps, "pool.query", e.clone()),
@@ -389,6 +422,8 @@ pub async fn read(c: &Connection, caps: &Capabilities, previous: &OverviewSnapsh
         opt(c, caps, "rsynctask.query", e.clone()),
         opt(c, caps, "service.query", e.clone()),
         opt(c, caps, "app.query", e.clone()),
+        // Only these fields: a certificate's whole entry can hold its private key.
+        opt(c, caps, "certificate.query", json!([[], { "select": ["name", "cert_type", "until", "acme_uri", "renew_days"] }])),
         read_update(c, caps, check_legacy_update, previous.update.clone()),
     );
     let (info, reboot, pools, alerts, scrubs) = (info?, reboot?, pools?, alerts?, scrubs?);
@@ -436,6 +471,8 @@ pub async fn read(c: &Connection, caps: &Capabilities, previous: &OverviewSnapsh
         update,
         reboot_reasons: reboot.as_ref().map(reboot_reasons).unwrap_or_default(),
         upgradable_pools: upgradable,
+        // An extra: when TrueNAS doesn't answer this one, the Overview does without.
+        certificates: certs.ok().flatten().map(|v| v.arr().iter().filter_map(Certificate::from).collect()).unwrap_or_default(),
     })
 }
 
@@ -528,6 +565,8 @@ pub enum AttentionItem {
     /// The pool doesn't have every ZFS feature of this TrueNAS version enabled: it can be upgraded.
     PoolUpgradable(PoolInfo),
     RebootPending(Vec<String>),
+    /// Ends within this many days (below 0: it ended).
+    CertificateEnds(Certificate, i64),
 }
 
 impl AttentionItem {
@@ -543,6 +582,9 @@ impl AttentionItem {
                 }
             }
             AttentionItem::PoolFull(_, _, s) => *s,
+            AttentionItem::CertificateEnds(_, days) if *days < 0 => Severity::Critical,
+            AttentionItem::CertificateEnds(_, days) if *days < 14 => Severity::Warning,
+            AttentionItem::CertificateEnds(..) => Severity::Info,
             AttentionItem::ScrubErrors(..) | AttentionItem::TaskFailed(_) | AttentionItem::AppCrashed(_) => Severity::Critical,
             AttentionItem::ScrubOverdue(..) | AttentionItem::BackupStale(..) | AttentionItem::ServiceStopped(_) | AttentionItem::RebootPending(_) => Severity::Warning,
         }
@@ -552,6 +594,9 @@ impl AttentionItem {
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 /// Info alerts beyond this many are folded into one line.
 const MAX_INFO_ALERTS: usize = 2;
+/// A certificate that has to be replaced by hand is mentioned this many days before its end. TrueNAS's
+/// own alert comes 9 days before.
+const CERT_DAYS: i64 = 30;
 
 /// Everything that needs a look, most serious first (Attention.compute). `pool_warn` is the user's
 /// pool usage warning; critical from 95 % or 10 points above it, whichever is lower.
@@ -603,6 +648,16 @@ pub fn attention(s: &OverviewSnapshot, pool_warn: u32, now: i64, backup_max_age_
     );
     items.extend(s.services.iter().filter(|x| x.enable && !x.running()).cloned().map(AttentionItem::ServiceStopped));
     items.extend(s.apps.iter().filter(|a| a.state == "CRASHED").cloned().map(AttentionItem::AppCrashed));
+    for c in &s.certificates {
+        let days = (c.until_ms - now).div_euclid(DAY_MS);
+        // One TrueNAS renews itself only counts once that should have happened (with a day to do it).
+        let limit = c.renew_days.map_or(CERT_DAYS, |d| (d - 1).min(CERT_DAYS));
+        // Not twice: TrueNAS's alerts name the certificate too.
+        let told = s.alerts.iter().any(|a| !a.dismissed && a.klass.starts_with("Certificate") && a.text.contains(&c.name));
+        if days < limit && !told {
+            items.push(AttentionItem::CertificateEnds(c.clone(), days));
+        }
+    }
     if !s.reboot_reasons.is_empty() || s.update.as_ref().is_some_and(|u| u.applied) {
         items.push(AttentionItem::RebootPending(s.reboot_reasons.clone()));
     }
@@ -622,6 +677,31 @@ mod tests {
 
     fn pool(id: i64, status: &str, size: i64, allocated: i64) -> PoolInfo {
         PoolInfo { id, name: format!("p{id}"), status: status.into(), healthy: status == "ONLINE", size, allocated, ..Default::default() }
+    }
+
+    #[test]
+    fn certificates() {
+        let c = Certificate::from(&json!({ "name": "web", "cert_type": "CERTIFICATE", "until": "Sat Dec 14 10:00:05 2030", "acme_uri": null, "renew_days": 10 })).unwrap();
+        assert_eq!((c.until_ms, c.renew_days), (1_923_472_805_000, None));
+        // A day below 10 comes as "Dec  4" or "Dec 04".
+        assert_eq!(c_time_ms("Wed Dec  4 00:00:00 2030"), c_time_ms("Wed Dec 04 00:00:00 2030"));
+        assert_eq!(c_time_ms("soon"), None);
+        assert!(Certificate::from(&json!({ "name": "request", "cert_type": "CSR", "until": null })).is_none());
+        assert!(Certificate::from(&json!({ "name": "request", "until": null })).is_none());
+
+        let now = 1_000 * DAY_MS;
+        let cert = |name: &str, days: i64, renew: Option<i64>| Certificate { name: name.into(), until_ms: now + days * DAY_MS, renew_days: renew };
+        let mut s = OverviewSnapshot {
+            certificates: vec![cert("far", 31, None), cert("near", 20, None), cert("close", 5, None), cert("over", -2, None), cert("acme-fine", 20, Some(10)), cert("acme-late", 6, Some(10))],
+            ..Default::default()
+        };
+        let named = |s: &OverviewSnapshot| -> Vec<(String, i64, Severity)> {
+            attention(s, 80, now, 7).iter().filter_map(|i| if let AttentionItem::CertificateEnds(c, d) = i { Some((c.name.clone(), *d, i.severity())) } else { None }).collect()
+        };
+        assert_eq!(named(&s), vec![("over".into(), -2, Severity::Critical), ("close".into(), 5, Severity::Warning), ("acme-late".into(), 6, Severity::Warning), ("near".into(), 20, Severity::Info)]);
+        // TrueNAS's own alert about it is enough.
+        s.alerts = vec![AlertInfo { uuid: "x".into(), klass: "CertificateIsExpiring".into(), text: "Certificate 'close' is expiring within 5 days.".into(), ..Default::default() }];
+        assert!(!named(&s).iter().any(|c| c.0 == "close"));
     }
 
     #[test]

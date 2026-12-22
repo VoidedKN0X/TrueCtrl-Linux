@@ -335,6 +335,34 @@ pub fn prune(questions: &[AppQuestion], values: &Value) -> Value {
     Value::Object(out)
 }
 
+/// The settings of an installed app that changed: `after` and `before` without what their show_if
+/// hides, compared per top-level field (app.update replaces those whole).
+pub fn changes(questions: &[AppQuestion], before: &Value, after: &Value) -> Value {
+    let (old, new) = (prune(questions, before), prune(questions, after));
+    let mut out = Map::new();
+    for (k, v) in new.as_object().into_iter().flatten() {
+        if old.as_object().and_then(|o| o.get(k)) != Some(v) {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    Value::Object(out)
+}
+
+/// Fields an installed app can't change any more ("immutable") are shown but not editable. Not in a
+/// list's items: a new item has to be filled in.
+pub fn lock_immutable(schema: &mut Value) {
+    fn walk(list: Option<&mut Value>) {
+        for q in list.and_then(Value::as_array_mut).into_iter().flatten() {
+            let Some(s) = q.get_mut("schema").and_then(Value::as_object_mut) else { continue };
+            if s.get("immutable").and_then(kbool).unwrap_or(false) {
+                s.insert("editable".into(), Value::Bool(false));
+            }
+            walk(s.get_mut("attrs"));
+        }
+    }
+    walk(schema.get_mut("questions"));
+}
+
 fn prune_value(q: &AppQuestion, v: &Value) -> Value {
     match (q.kind(), v) {
         (FieldKind::Dict, Value::Object(_)) => prune(&q.attrs(), v),
@@ -506,6 +534,36 @@ pub fn ports(questions: &[AppQuestion], values: &Value) -> Vec<i64> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn changed_settings_only() {
+        let s = schema();
+        let qs = questions(Some(&s));
+        let config = json!({"network": {"web_port": 30013, "host_network": false}, "ix_context": {"app_name": "x"}, "secret": "abcdefgh", "TZ": "Europe/Brussels"});
+        let before = initial_values(Some(&s), Some(&config));
+        assert_eq!(changes(&qs, &before, &before), json!({}));
+        let mut after = before.clone();
+        after["network"]["web_port"] = json!(30020);
+        // A field its show_if hides doesn't count, nor does what TrueNAS keeps for itself.
+        after["network"]["extra_port"] = json!(5);
+        assert_eq!(changes(&qs, &before, &after), json!({"network": {"web_port": 30020, "host_network": false}}));
+        after["TZ"] = json!("Etc/UTC");
+        assert_eq!(changes(&qs, &before, &after).as_object().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn immutable_fields_are_locked() {
+        let mut s = json!({"questions": [
+            {"variable": "a", "schema": {"type": "string", "immutable": true}},
+            {"variable": "d", "schema": {"type": "dict", "attrs": [{"variable": "b", "schema": {"type": "int", "immutable": true}}, {"variable": "c", "schema": {"type": "int"}}]}},
+            {"variable": "l", "schema": {"type": "list", "items": [{"variable": "i", "schema": {"type": "string", "immutable": true}}]}}
+        ]});
+        lock_immutable(&mut s);
+        let qs = questions(Some(&s));
+        assert!(!qs[0].editable());
+        assert_eq!(qs[1].attrs().iter().map(|q| q.editable()).collect::<Vec<_>>(), [false, true]);
+        assert!(qs[2].item().unwrap().editable());
+    }
 
     fn schema() -> Value {
         json!({

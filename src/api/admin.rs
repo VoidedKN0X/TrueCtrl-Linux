@@ -229,6 +229,10 @@ pub struct UserInfo {
     pub smb: bool,
     pub ssh_password: bool,
     pub has_ssh_key: bool,
+    /// The public keys, for changing them.
+    pub ssh_key: String,
+    /// TrueNAS doesn't let this account be changed (root and services keep most of their settings).
+    pub immutable: bool,
     pub home: String,
     pub shell: String,
     pub email: Option<String>,
@@ -261,6 +265,8 @@ impl UserInfo {
             smb: j.g("smb").b().unwrap_or(false),
             ssh_password: j.g("ssh_password_enabled").b().unwrap_or(false),
             has_ssh_key: j.g("sshpubkey").s().is_some_and(|k| !k.trim().is_empty()),
+            ssh_key: j.g("sshpubkey").st(),
+            immutable: j.g("immutable").b().unwrap_or(false),
             home: j.g("home").st(),
             shell: j.g("shell").st(),
             email: nonblank(j.g("email")),

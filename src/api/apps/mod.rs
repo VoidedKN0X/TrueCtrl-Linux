@@ -147,6 +147,53 @@ pub async fn uninstall(c: &Connection, name: &str, remove_ix_volumes: bool) -> R
     jobs::await_result(c, &r, Duration::from_secs(600)).await.map(|_| ())
 }
 
+/// An app's settings: what it uses now, and the form for them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AppSettings {
+    pub schema: Value,
+    pub config: Value,
+}
+
+/// None when TrueNAS gives no form (a custom app) or keeps the settings to itself (this user may not
+/// see the passwords in them).
+pub fn parse_settings(v: &Value) -> Option<AppSettings> {
+    let a = v.arr().first()?;
+    let schema = a.at("version_details.schema");
+    if !schema.is_object() || !a.g("config").is_object() {
+        return None;
+    }
+    let mut schema = schema.clone();
+    form::lock_immutable(&mut schema);
+    Some(AppSettings { schema, config: a.g("config").clone() })
+}
+
+pub async fn settings(c: &Connection, name: &str) -> Result<Option<AppSettings>, TnError> {
+    let v = c.call_timeout("app.query", json!([[["id", "=", name]], {"extra": {"include_app_schema": true, "retrieve_config": true}}]), Duration::from_secs(120)).await?;
+    Ok(parse_settings(&v))
+}
+
+/// Changes an app's settings (app.update, a job): TrueNAS keeps what `values` doesn't name. Returns
+/// once it has accepted them.
+pub async fn update(c: &Connection, name: &str, values: Value) -> Result<(), TnError> {
+    let r = c.call("app.update", json!([name, {"values": values}])).await?;
+    jobs::await_start(c, &r, Duration::from_secs(5)).await.map(|_| ())
+}
+
+/// The versions before the current one that TrueNAS kept, newest first.
+pub async fn rollback_versions(c: &Connection, name: &str) -> Result<Vec<String>, TnError> {
+    let v = c.call("app.rollback_versions", json!([name])).await?;
+    let mut l: Vec<String> = v.arr().iter().filter_map(kstr).collect();
+    l.sort_by(|a, b| catalog::compare_versions(b, a));
+    Ok(l)
+}
+
+/// Puts an app back to `version` and waits for the job. `data`: its ix-volumes too, to the snapshot
+/// taken before the upgrade (what was saved since is lost).
+pub async fn roll_back(c: &Connection, name: &str, version: &str, data: bool) -> Result<(), TnError> {
+    let r = c.call("app.rollback", json!([name, {"app_version": version, "rollback_snapshot": data}])).await?;
+    jobs::await_result(c, &r, Duration::from_secs(600)).await.map(|_| ())
+}
+
 /// The event name that follows one container's log, starting with the last `tail` lines.
 pub fn log_event(app: &str, container: &str, tail: u32) -> String {
     let args = json!({"app_name": app, "container_id": container, "tail_lines": tail});

@@ -105,6 +105,7 @@ pub const NAMESPACES: &[&str] = &[
     // The System tab's administration screens.
     "vm", "virt.instance", "user", "group", "ups", "audit", "boot.environment", "cronjob", "config",
     "iscsi.global", "iscsi.target", "iscsi.extent", "iscsi.targetextent", "iscsi.portal", "iscsi.initiator",
+    "certificate",
 ];
 
 #[derive(Clone, Debug, Default)]

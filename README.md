@@ -20,8 +20,8 @@ Everything TrueCtrl for Android does, on a Linux phone:
 
 - **Overview** of your server, with an attention list for alerts, unhealthy or full pools, pools that
   can be upgraded, failing disks, overdue scrubs, failed or stale backups, stopped services, crashed
-  apps and pending updates, a system card, live CPU, memory and network graphs, ARC size and hit
-  rate, and your pools.
+  apps, certificates that expire within 30 days and pending updates, a system card, live CPU, memory
+  and network graphs, ARC size and hit rate, and your pools.
 - **Alerts** that update live, with dismiss and restore.
 - **Storage**: pools with their health, space and layout, and scrubs you can start, pause, resume and
   stop with live progress. Take a disk offline or online, replace a disk with one that isn't in use,
@@ -40,14 +40,15 @@ Everything TrueCtrl for Android does, on a Linux phone:
   security), turn them on and off, see who's connected over SMB, and the services behind them (start,
   stop, restart, start on boot). TrueCtrl shows when the SMB or NFS service isn't running and offers
   to start it.
-- **System**: apps (start, stop, redeploy, upgrade, uninstall with or without their ix-volumes, open
-  their web UI, live container logs with search and copy), **Update all apps** (pick the apps with an
+- **System**: apps (start, stop, redeploy, upgrade, **change their settings**, **go back to the version
+  before an upgrade**, uninstall with or without their ix-volumes, open their web UI, live container logs with search and copy), **Update all apps** (pick the apps with an
   update, or take them all, and follow each upgrade one app after another), the **app catalog**
   (search, categories, app pages with version, train, links and optional icon and screenshots, and
   installing with a form built from the app's own questions, with anything unusual editable as JSON),
   jobs with live progress, TrueNAS updates, network interfaces with live traffic, the **TrueNAS
   shell** (a native terminal with an extra-keys bar), and reboot and shutdown. **Virtual machines and
-  containers** (start, shut down, restart, power off), **users and groups**, **UPS** status, an
+  containers** (start, shut down, restart, power off), **users and groups** (look, add a user
+  or a group, change a user: password, SMB access, locked, home folder, SSH keys, groups), **UPS** status, an
   **iSCSI** overview, the **audit log**, **boot environments** (activate, keep, delete), **cron jobs**
   (run now, on and off) and the **configuration backup** saved to a file.
 - **Notifications**: background checks every 15 to 120 minutes, and TrueNAS alerts pushed within

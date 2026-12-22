@@ -466,6 +466,9 @@ fn title(item: &AttentionItem) -> String {
             None => t("TrueNAS update available").into(),
         },
         AttentionItem::RebootPending(_) => t("Reboot pending").into(),
+        AttentionItem::CertificateEnds(c, d) if *d < 0 => f("Certificate {a0} has expired", &[("a0", &c.name)]),
+        AttentionItem::CertificateEnds(c, 0) => f("Certificate {a0} expires within a day", &[("a0", &c.name)]),
+        AttentionItem::CertificateEnds(c, d) => p("Certificate {a0} expires in {n} day", "Certificate {a0} expires in {n} days", *d, &[("a0", &c.name)]),
         AttentionItem::PoolUpgradable(pl) => f("Pool {a0} can be upgraded", &[("a0", &pl.name)]),
     }
 }
@@ -513,6 +516,8 @@ fn detail(item: &AttentionItem) -> Option<String> {
                 reasons.join("\n")
             }
         }
+        AttentionItem::CertificateEnds(c, _) if c.renew_days.is_some() => t("TrueNAS should have renewed it by now. Check its settings in the web interface.").into(),
+        AttentionItem::CertificateEnds(..) => t("Replace it in the web interface, under Credentials › Certificates.").into(),
         AttentionItem::PoolUpgradable(_) => t("Newer ZFS features are available. Upgrading is optional and can't be undone.").into(),
     };
     Some(s).filter(|s| !s.is_empty())
@@ -525,7 +530,7 @@ fn open_item(win: &Window, item: &AttentionItem) {
         AttentionItem::PoolUnhealthy(_) | AttentionItem::PoolFull(..) | AttentionItem::ScrubErrors(..) | AttentionItem::PoolUpgradable(_) => win.select_tab("storage"),
         AttentionItem::ScrubOverdue(..) | AttentionItem::TaskFailed(_) | AttentionItem::BackupStale(..) => win.select_tab("protection"),
         AttentionItem::ServiceStopped(_) => win.select_tab("sharing"),
-        AttentionItem::AppCrashed(_) | AttentionItem::UpdateAvailable(_) | AttentionItem::RebootPending(_) => win.select_tab("system"),
+        AttentionItem::AppCrashed(_) | AttentionItem::UpdateAvailable(_) | AttentionItem::RebootPending(_) | AttentionItem::CertificateEnds(..) => win.select_tab("system"),
     }
 }
 

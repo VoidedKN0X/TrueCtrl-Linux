@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! The server's users and groups, to look at: who exists, what they may do and who is in which group
-//! (AccountsScreen.kt).
+//! The server's users and groups: who exists, what they may do and who is in which group
+//! (AccountsScreen.kt), with adding and changing them (account_edit.rs).
 
 use std::cell::Cell;
 use std::rc::Rc;
 
-use gtk::prelude::*;
+use adw::prelude::*;
 
+use super::account_edit;
 use super::load::{Fact, Load, facts_sheet, tint_row};
 use crate::api::admin::{self, Accounts, GroupInfo, UserInfo};
 use crate::data::session;
@@ -69,7 +70,16 @@ fn show(l: &Rc<Load<Accounts>>, body: &gtk::Box, all: Rc<Accounts>, builtin: Rc<
             sub.push(t("TrueNAS access").to_string());
         }
         let (w, u2, all2) = (l.win.clone(), u.clone(), all.clone());
-        g.add(&tint_row(&u.username, Some(&sub.join(sep)), Some("avatar-default-symbolic"), if u.locked { "warning" } else { "ok" }, true, Some(move || user_sheet(&w, &u2, &all2))));
+        let weak = Rc::downgrade(l);
+        g.add(&tint_row(&u.username, Some(&sub.join(sep)), Some("avatar-default-symbolic"), if u.locked { "warning" } else { "ok" }, true, Some(move || user_sheet(&w, &u2, &all2, weak.upgrade()))));
+    }
+    if account_edit::can("user.create") {
+        let (weak, all2) = (Rc::downgrade(l), all.clone());
+        g.add(&widgets::button_row(t("Add user"), None, Some("list-add-symbolic"), move || {
+            if let Some(l) = weak.upgrade() {
+                account_edit::open(&l, &all2, None);
+            }
+        }));
     }
     body.append(&g.root);
 
@@ -85,6 +95,14 @@ fn show(l: &Rc<Load<Accounts>>, body: &gtk::Box, all: Rc<Accounts>, builtin: Rc<
         }
         let (w, g2, all2) = (l.win.clone(), gr.clone(), all.clone());
         g.add(&tint_row(&gr.name, Some(&sub.join(sep)), Some("system-users-symbolic"), "accent", true, Some(move || group_sheet(&w, &g2, &all2))));
+    }
+    if account_edit::can("group.create") {
+        let (weak, all2) = (Rc::downgrade(l), all.clone());
+        g.add(&widgets::button_row(t("Add group"), None, Some("list-add-symbolic"), move || {
+            if let Some(l) = weak.upgrade().filter(|l| !l.busy()) {
+                account_edit::add_group(&l, &all2);
+            }
+        }));
     }
     body.append(&g.root);
 }
@@ -126,7 +144,7 @@ fn kind(builtin: bool, local: bool) -> String {
     .to_string()
 }
 
-fn user_sheet(win: &Window, u: &UserInfo, all: &Accounts) {
+fn user_sheet(win: &Window, u: &UserInfo, all: &Rc<Accounts>, l: Option<Rc<Load<Accounts>>>) {
     let other_groups: Vec<String> = all.groups.iter().filter(|g| u.group_ids.contains(&g.id)).map(|g| g.name.clone()).collect();
     let mut facts: Vec<Fact> = vec![
         (t("User ID").into(), u.uid.to_string()),
@@ -158,7 +176,18 @@ fn user_sheet(win: &Window, u: &UserInfo, all: &Accounts) {
         facts.push((t("E-mail").into(), e.clone()));
     }
     let full = Some(u.full_name.as_str()).filter(|n| !n.trim().is_empty());
-    facts_sheet(win, &u.username, full, facts, None);
+    // The system's own accounts and those of a directory service are managed elsewhere.
+    let edit = l.filter(|_| u.local && !u.builtin && !u.immutable && account_edit::can("user.update")).map(|l| {
+        let (u, all) = (u.clone(), all.clone());
+        widgets::cta(t("Change this user"), Some("document-edit-symbolic"), move |b| {
+            if let Some(d) = b.ancestor(adw::Dialog::static_type()).and_downcast::<adw::Dialog>() {
+                d.close();
+            }
+            account_edit::open(&l, &all, Some(&u));
+        })
+        .upcast::<gtk::Widget>()
+    });
+    facts_sheet(win, &u.username, full, facts, edit);
 }
 
 fn group_sheet(win: &Window, g: &GroupInfo, all: &Accounts) {
