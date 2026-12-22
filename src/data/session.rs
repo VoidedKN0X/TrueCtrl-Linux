@@ -213,7 +213,13 @@ pub fn set_locked(value: bool) {
         call(&ACCESS_WATCHERS);
     } else {
         ACCESS.with(|a| a.replace(Access::default()));
-        let _ = conn();
+        // A connection made while locked (a screen asked for it behind the lock screen at app start)
+        // was never started: start it now. Starting one that runs already does nothing.
+        if let Some(c) = conn() {
+            if FOREGROUND.with(|f| f.get()) {
+                c.start();
+            }
+        }
         changed();
     }
 }

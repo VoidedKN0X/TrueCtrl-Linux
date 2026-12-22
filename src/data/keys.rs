@@ -10,6 +10,7 @@
 //! lock is held across the fetch and the creation), so two screens loading at once can never make
 //! two different keys.
 
+use super::guard::Secret;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -26,17 +27,14 @@ pub const DATA: &str = "data-key";
 pub const LOCK_PEPPER: &str = "lock-pepper";
 pub const LOCK_BIOMETRIC: &str = "lock-biometric";
 
-fn attrs(kind: &str) -> HashMap<&str, &str> {
-    HashMap::from([("application", crate::app_id()), ("kind", kind)])
-}
-
 fn label(kind: &str) -> String {
     format!("TrueCtrl {kind}")
 }
 
-async fn keyring() -> Option<oo7::Keyring> {
-    let kr = crate::data::keyring().await.ok()?;
-    Some(kr)
+/// The keyring item of this app with that kind, through the series' one keyring function. Err: the
+/// keyring didn't answer within 15 seconds (a prompt nobody sees, a stuck service) or refused.
+async fn keyring(kind: &str, what: Secret) -> Result<Option<Vec<u8>>, ()> {
+    tokio::time::timeout(std::time::Duration::from_secs(15), super::guard::keyring(crate::app_id(), kind, what)).await.map_err(|_| ())?
 }
 
 /// Runs `fut` to completion from any thread (the GTK main thread or a Tokio worker), always on a
@@ -58,11 +56,8 @@ enum Found {
 }
 
 async fn fetch(kind: &'static str) -> Found {
-    let Some(kr) = keyring().await else { return Found::Error };
-    let Ok(items) = kr.search_items(&attrs(kind)).await else { return Found::Error };
-    let Some(item) = items.first() else { return Found::None };
-    match item.secret().await {
-        Ok(s) => match base64::engine::general_purpose::STANDARD.decode(s.as_bytes()) {
+    match keyring(kind, Secret::Get).await {
+        Ok(Some(s)) => match base64::engine::general_purpose::STANDARD.decode(&s) {
             Ok(b) if b.len() == 32 => {
                 let mut k = [0u8; 32];
                 k.copy_from_slice(&b);
@@ -70,14 +65,14 @@ async fn fetch(kind: &'static str) -> Found {
             }
             _ => Found::Error,
         },
-        Err(_) => Found::Error,
+        Ok(None) => Found::None,
+        Err(()) => Found::Error,
     }
 }
 
 async fn store(kind: &'static str, key: [u8; 32]) -> bool {
-    let Some(kr) = keyring().await else { return false };
     let v = base64::engine::general_purpose::STANDARD.encode(key);
-    kr.create_item(&label(kind), &attrs(kind), v.into_bytes(), true).await.is_ok()
+    keyring(kind, Secret::Put { label: label(kind), value: v.into_bytes() }).await.is_ok()
 }
 
 fn cached(kind: &str) -> Option<[u8; 32]> {
@@ -136,9 +131,7 @@ pub fn delete(kind: &'static str) {
         return;
     }
     block(async move {
-        if let Some(kr) = keyring().await {
-            let _ = kr.delete(&attrs(kind)).await;
-        }
+        let _ = keyring(kind, Secret::Delete).await;
     });
 }
 
