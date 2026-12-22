@@ -57,6 +57,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.8" date="2026-12-22">
+      <description>
+        <p>Tapping the tab you are already on scrolls it back to the top. Messages show above the tab bar and wrap instead of being cut off. Add server now advises a separate TrueNAS user when you sign in as root, admin or truenas_admin. An app upgrade without a version number reads "Upgrade available". App shortcuts for Alerts, Storage and Shell.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.8</url>
+    </release>
     <release version="1.0.7" date="2026-12-16">
       <description>
         <p>App lock hardening: the lock survives a deleted lock file, "Forgot PIN?" asks for the phone password, and the app locks when the screen locks. Plain HTTP is only accepted for new servers on your own network.</p>

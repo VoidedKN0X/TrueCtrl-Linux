@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.8 (2026-12-22)
+
+Tapping the tab you are already on scrolls it back to the top. Messages show above the tab bar and wrap instead of being cut off. Add server now advises a separate TrueNAS user when you sign in as root, admin or truenas_admin. An app upgrade without a version number reads "Upgrade available". App shortcuts for Alerts, Storage and Shell.
+
 ## v1.0.7 (2026-12-16)
 
 App lock hardening: the lock survives a deleted lock file, "Forgot PIN?" asks for the phone password, and the app locks when the screen locks. Plain HTTP is only accepted for new servers on your own network.
