@@ -57,6 +57,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.10" date="2026-12-22">
+      <description>
+        <p>Change an installed app's settings, with a warning when another app already uses the port, and go back to the version before an upgrade, with its data if you choose. Add users and groups and change a user's password, network folder access, SSH keys and groups. Certificates that expire within 30 days show on Overview.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.10</url>
+    </release>
     <release version="1.0.9" date="2026-12-22">
       <description>
         <p>With the app lock on, TrueCtrl stayed offline after you entered your PIN at start, until you came back to it later. It connects right away now. If the keyring does not answer at start, the app no longer risks making a new key in place of the one your saved sign-ins are sealed with.</p>
