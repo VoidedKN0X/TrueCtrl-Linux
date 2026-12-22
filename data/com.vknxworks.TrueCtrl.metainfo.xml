@@ -57,6 +57,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.9" date="2026-12-22">
+      <description>
+        <p>With the app lock on, TrueCtrl stayed offline after you entered your PIN at start, until you came back to it later. It connects right away now. If the keyring does not answer at start, the app no longer risks making a new key in place of the one your saved sign-ins are sealed with.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.9</url>
+    </release>
     <release version="1.0.8" date="2026-12-22">
       <description>
         <p>Tapping the tab you are already on scrolls it back to the top. Messages show above the tab bar and wrap instead of being cut off. Add server now advises a separate TrueNAS user when you sign in as root, admin or truenas_admin. An app upgrade without a version number reads "Upgrade available". App shortcuts for Alerts, Storage and Shell.</p>
