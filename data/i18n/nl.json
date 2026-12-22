@@ -522,7 +522,7 @@
 "Open in ProxCtrl": "Openen in ProxCtrl",
 "Open installed apps": "Geïnstalleerde apps openen",
 "Open {a0}": "{a0} openen",
-"Optional. A TrueNAS user or group name. Map root: the client's root acts as this user. Map all: every client user does.": "Optioneel. De naam van een TrueNAS-gebruiker of -groep. Map root: de root van de client werkt als deze gebruiker. Map all: elke gebruiker van de client.",
+"Optional. A TrueNAS user or group name. Map root: the client's root acts as this user. Map all: every client user does.": "Optioneel. De naam van een TrueNAS-gebruiker of -groep. Root toewijzen: de root van de client werkt als deze gebruiker. Alle toewijzen: elke gebruiker van de client.",
 "Other groups": "Andere groepen",
 "Out": "Uit",
 "Out of range": "Buiten het bereik",
@@ -1235,5 +1235,9 @@
 "Up to 32 letters, digits, _ . or -, not starting with . or -": "Hoogstens 32 letters, cijfers, _ . of -, niet beginnend met . of -",
 "Use a folder on a pool, like /mnt/tank/home/alice": "Gebruik een map op een pool, zoals /mnt/tank/home/alice",
 "Without a password the user can't sign in with one; a key for SSH still works.": "Zonder wachtwoord kan de gebruiker er niet mee inloggen; een sleutel voor SSH werkt wel.",
-"The home folder gets the user's name: if the path doesn't end in it, a folder with that name is made there.": "De thuismap krijgt de naam van de gebruiker: eindigt het pad daar niet op, dan wordt daar een map met die naam gemaakt."
+"The home folder gets the user's name: if the path doesn't end in it, a folder with that name is made there.": "De thuismap krijgt de naam van de gebruiker: eindigt het pad daar niet op, dan wordt daar een map met die naam gemaakt.",
+"Map root to user": "Root toewijzen aan gebruiker",
+"Map root to group": "Root toewijzen aan groep",
+"Map all users to user": "Alle gebruikers toewijzen aan gebruiker",
+"Map all groups to group": "Alle groepen toewijzen aan groep"
 }

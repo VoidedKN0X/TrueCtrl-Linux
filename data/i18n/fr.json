@@ -1235,5 +1235,9 @@
 "Up to 32 letters, digits, _ . or -, not starting with . or -": "32 lettres, chiffres, _ . ou - au plus, sans commencer par . ou -",
 "Use a folder on a pool, like /mnt/tank/home/alice": "Utilisez un dossier sur un pool, comme /mnt/tank/home/alice",
 "Without a password the user can't sign in with one; a key for SSH still works.": "Sans mot de passe, l'utilisateur ne peut pas se connecter avec ; une clé SSH fonctionne quand même.",
-"The home folder gets the user's name: if the path doesn't end in it, a folder with that name is made there.": "Le dossier personnel porte le nom de l'utilisateur : si le chemin ne se termine pas par ce nom, un dossier de ce nom y est créé."
+"The home folder gets the user's name: if the path doesn't end in it, a folder with that name is made there.": "Le dossier personnel porte le nom de l'utilisateur : si le chemin ne se termine pas par ce nom, un dossier de ce nom y est créé.",
+"Map root to user": "Associer root à l'utilisateur",
+"Map root to group": "Associer root au groupe",
+"Map all users to user": "Associer tous les utilisateurs à l'utilisateur",
+"Map all groups to group": "Associer tous les groupes au groupe"
 }
