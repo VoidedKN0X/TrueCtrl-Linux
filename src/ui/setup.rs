@@ -232,6 +232,17 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
     cred.add(&api_key);
     cred.add(&password);
     form_box.append(&cred.root);
+    // Signing in as a full administrator works, but a limited user is safer: one line of advice.
+    let admin_note = widgets::text(t("This is a full administrator. A separate TrueNAS user for TrueCtrl, with only the roles it needs, is safer: the README shows how."), &["dim-label", "caption"]);
+    admin_note.set_margin_start(22);
+    admin_note.set_margin_end(22);
+    admin_note.set_margin_top(6);
+    admin_note.set_visible(is_admin_name(&username.text()));
+    form_box.append(&admin_note);
+    {
+        let n = admin_note.clone();
+        username.connect_changed(move |u| n.set_visible(is_admin_name(&u.text())));
+    }
 
     let error = widgets::text("", &["error-text"]);
     error.set_margin_start(22);
@@ -260,10 +271,10 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
             // TrueNAS revokes an API key that's used over plain HTTP, so an API key is never sent there.
             let key_over_http = plain && key;
             if text.trim().is_empty() {
-                fields.set_footer(Some(t("192.168.1.9 or https://nas.example.com")));
+                fields.set_footer(Some(t("192.168.0.10 or https://nas.example.com")));
                 addr.remove_css_class("error");
             } else if resolved.is_none() {
-                fields.set_footer(Some(t("Enter the address of your TrueNAS, like 192.168.1.9 or https://nas.example.com")));
+                fields.set_footer(Some(t("Enter the address of your TrueNAS, like 192.168.0.10 or https://nas.example.com")));
                 addr.add_css_class("error");
             } else if key_over_http {
                 fields.set_footer(Some(t("API keys can't be used over HTTP: TrueNAS revokes an API key as soon as it's used over an unencrypted connection. Choose Password, or use https:// (or leave the scheme out).")));
@@ -748,4 +759,9 @@ pub fn trust_dialog(win: &Window, cert: &tls::CertInfo, changed: bool, on_trust:
     if crate::hook!("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
         gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || { d.emit_by_name::<()>("response", &[&"ok"]); d.close(); });
     }
+}
+
+/// The built-in full administrators of TrueNAS: signing in as one of them gets a line of advice.
+fn is_admin_name(name: &str) -> bool {
+    matches!(name.trim().to_ascii_lowercase().as_str(), "root" | "admin" | "truenas_admin")
 }

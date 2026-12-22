@@ -607,8 +607,8 @@ mod tests {
         assert!(!SmbForm::name_valid("Homes"));
         assert!(!SmbForm::name_valid("a/b"));
         assert!(!SmbForm::name_valid(&"x".repeat(81)));
-        let f = NfsForm { networks: "10.0.0.0/24, 10.0.0.0/24\n192.168.1.0/24".into(), maproot_user: "root".into(), mapall_group: "g".into(), security: vec!["KRB5".into(), "SYS".into()], ..Default::default() };
-        assert_eq!(f.network_list(), vec!["10.0.0.0/24", "192.168.1.0/24"]);
+        let f = NfsForm { networks: "10.0.0.0/24, 10.0.0.0/24\n192.168.0.0/24".into(), maproot_user: "root".into(), mapall_group: "g".into(), security: vec!["KRB5".into(), "SYS".into()], ..Default::default() };
+        assert_eq!(f.network_list(), vec!["10.0.0.0/24", "192.168.0.0/24"]);
         assert!(f.mapping_conflict());
         let p = f.to_payload();
         assert_eq!(p["security"], json!(["SYS", "KRB5"]));

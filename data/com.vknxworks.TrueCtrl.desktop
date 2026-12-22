@@ -10,3 +10,16 @@ Categories=System;Network;Monitor;GTK;
 Keywords=TrueNAS;NAS;ZFS;pool;dataset;snapshot;SMB;NFS;storage;
 StartupNotify=true
 X-Purism-FormFactor=Workstation;Mobile;
+Actions=alerts;storage;shell;
+
+[Desktop Action alerts]
+Name=Alerts
+Exec=truectrl --open alerts
+
+[Desktop Action storage]
+Name=Storage
+Exec=truectrl --open storage
+
+[Desktop Action shell]
+Name=Shell
+Exec=truectrl --open shell

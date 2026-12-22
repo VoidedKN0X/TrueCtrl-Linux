@@ -172,7 +172,7 @@ impl Screen {
                 sub.push(app.version.clone());
             }
             if app.upgrade_available {
-                sub.push(f("Upgrade to {a0}", &[("a0", &app.latest_version.clone().unwrap_or_default())]));
+                sub.push(upgrade_label(app.latest_version.as_deref()));
             }
             if app.image_updates {
                 sub.push(t("Image updates").into());
@@ -255,7 +255,7 @@ impl Screen {
             }
             if app.upgrade_available {
                 let (s, a) = (self.clone(), app.clone());
-                let sub = f("Upgrade to {a0}", &[("a0", &app.latest_version.clone().unwrap_or_default())]);
+                let sub = upgrade_label(app.latest_version.as_deref());
                 add(t("Upgrade"), Some(&sub), "software-update-available-symbolic", Box::new(move || s.confirm(&a, AppVerb::Upgrade)));
             }
         }
@@ -412,5 +412,13 @@ impl Screen {
             }
             s.set_busy(&name, false);
         });
+    }
+}
+
+/// "Upgrade to 1.2.3", or "Upgrade available" when TrueNAS doesn't say which version.
+fn upgrade_label(latest: Option<&str>) -> String {
+    match latest.map(str::trim).filter(|v| !v.is_empty()) {
+        Some(v) => f("Upgrade to {a0}", &[("a0", &v)]),
+        None => t("Upgrade available").to_string(),
     }
 }

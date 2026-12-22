@@ -192,3 +192,5 @@ list.flat-list.ov-pools > row:not(:first-child) { border-top: none; }
 .ctrl-tabbar.solid { background: var(--ctrl-highest); }
 /* What the floating bars blur is drawn on the page background, like Haze's backgroundColor. */
 .ctrl-blur-source { background-color: var(--window-bg-color); }
+/* Messages above the floating tab bar. */
+toastoverlay.above-bar > toast { margin-bottom: 76px; }

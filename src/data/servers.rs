@@ -32,7 +32,7 @@ pub struct Server {
     pub id: String,
     /// What the user calls it; defaults to the TrueNAS hostname.
     pub name: String,
-    /// Base address without a path, e.g. https://192.168.1.9 (or http://… after the HTTP warning).
+    /// Base address without a path, e.g. https://192.168.0.10 (or http://… after the HTTP warning).
     pub url: String,
     pub auth: AuthMethod,
     /// The TrueNAS user the API key belongs to, or the user that signs in with a password.
@@ -84,7 +84,7 @@ impl std::fmt::Debug for Secrets {
 
 pub mod address {
     /// What the user typed → a base URL (ServerAddress.normalize). Without a scheme it's always HTTPS
-    /// on the standard port ("192.168.1.9" → https://192.168.1.9); never a silent fallback to HTTP.
+    /// on the standard port ("192.168.0.10" → https://192.168.0.10); never a silent fallback to HTTP.
     /// Only an address typed with http:// is plain HTTP. A typed port is kept. Paths are dropped.
     /// None for anything that isn't a usable http(s) address.
     pub fn normalize(input: &str) -> Option<String> {
@@ -431,7 +431,7 @@ mod tests {
 
     #[test]
     fn addresses() {
-        assert_eq!(normalize("192.168.1.9").as_deref(), Some("https://192.168.1.9"));
+        assert_eq!(normalize("192.168.0.10").as_deref(), Some("https://192.168.0.10"));
         assert_eq!(normalize("nas.lan:8443").as_deref(), Some("https://nas.lan:8443"));
         assert_eq!(normalize("https://nas.example.com/").as_deref(), Some("https://nas.example.com"));
         assert_eq!(normalize("https://nas.example.com:444/ui").as_deref(), Some("https://nas.example.com:444"));

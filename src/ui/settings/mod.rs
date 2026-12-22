@@ -18,6 +18,8 @@ use crate::ui::window::Window;
 /// Testing hooks: "settings", "servers".
 pub fn open_target(win: &Window, parts: &[&str]) -> bool {
     match parts[0] {
+        #[cfg(feature = "testhooks")]
+        "toast" => win.toast("A message that is long enough to wrap over two lines"),
         "settings" => open(win),
         "servers" => open_servers(win),
         _ => return false,

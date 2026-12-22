@@ -105,7 +105,7 @@ tar xzf TrueCtrl-Linux-*-aarch64-alpine.tar.gz && cd TrueCtrl-Linux-*-aarch64-al
 sh install.sh
 ```
 
-Open TrueCtrl and enter your TrueNAS address, like `192.168.1.9` or `https://nas.example.com`
+Open TrueCtrl and enter your TrueNAS address, like `192.168.0.10` or `https://nas.example.com`
 (without `http://` or `https://`, TrueCtrl connects over HTTPS). Choose **API key** and enter the
 username and key, or **Password** to sign in with your TrueNAS login (two-factor codes work too, but
 then you need a new code each time TrueCtrl reconnects). If your TrueNAS uses the self-signed

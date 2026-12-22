@@ -398,13 +398,13 @@ mod tests {
     fn interface_parsing() {
         let j = json!({"name": "enp1s0", "type": "PHYSICAL", "description": "", "ipv4_dhcp": true,
             "state": {"link_state": "LINK_STATE_UP", "mtu": 1500, "aliases": [
-                {"type": "INET", "address": "192.168.1.9", "netmask": 24},
+                {"type": "INET", "address": "192.168.0.10", "netmask": 24},
                 {"type": "INET6", "address": "fe80::1", "netmask": 64},
                 {"type": "LINK", "address": "aa:bb:cc:dd:ee:ff"}]}});
         let i = NetInterface::from(&j).unwrap();
         assert!(i.link_up && i.dhcp);
         assert_eq!(i.mtu, Some(1500));
-        assert_eq!(i.addresses, vec!["192.168.1.9/24".to_string()]);
+        assert_eq!(i.addresses, vec!["192.168.0.10/24".to_string()]);
     }
 
     #[test]

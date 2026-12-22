@@ -590,11 +590,11 @@ impl Editor {
 
         let clients = Group::new(Some(t("Allowed clients")));
         clients.set_footer(Some(&f(
-            "Networks in CIDR form (192.168.1.0/24) and hostnames or IP addresses, up to {a0} of each. Leave both empty to allow every client.",
+            "Networks in CIDR form (192.168.0.0/24) and hostnames or IP addresses, up to {a0} of each. Leave both empty to allow every client.",
             &[("a0", &NfsForm::MAX_ENTRIES)],
         )));
-        let nets = self.text_area(&clients, t("Networks (one per line)"), "192.168.1.0/24", &f0.networks, enabled, |f, v| f.nfs.networks = v);
-        let hosts = self.text_area(&clients, t("Hosts or IP addresses (one per line)"), "192.168.1.20", &f0.hosts, enabled, |f, v| f.nfs.hosts = v);
+        let nets = self.text_area(&clients, t("Networks (one per line)"), "192.168.0.0/24", &f0.networks, enabled, |f, v| f.nfs.networks = v);
+        let hosts = self.text_area(&clients, t("Hosts or IP addresses (one per line)"), "192.168.0.20", &f0.hosts, enabled, |f, v| f.nfs.hosts = v);
         col.append(&clients.root);
 
         let mapping = Group::new(Some(t("User mapping")));
