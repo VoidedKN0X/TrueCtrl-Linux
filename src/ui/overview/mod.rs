@@ -218,7 +218,7 @@ fn cpu_ring(value: Option<f64>) -> gtk::Overlay {
     crate::theme::redraw_on_change(&area);
     // Fills up over 900 ms the first time, like the Android ring. After that a new load comes in every 2 s:
     // moving there at every frame kept the screen drawing almost half the time (a third of a core), so
-    // those small moves take six steps.
+    // a small move is drawn at once and a bigger one takes six steps.
     if (target - from).abs() > 0.0005 {
         let a2 = area.downgrade();
         let go = move |p: f64| {
@@ -236,6 +236,8 @@ fn cpu_ring(value: Option<f64>) -> gtk::Overlay {
                 go(p);
                 if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
             });
+        } else if (target - from).abs() < 0.08 {
+            go(1.0);
         } else {
             let (step, alive) = (Cell::new(0u32), area.downgrade());
             glib::timeout_add_local(std::time::Duration::from_millis(70), move || {
