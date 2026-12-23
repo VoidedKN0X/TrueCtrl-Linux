@@ -470,16 +470,31 @@ pub fn line_chart(times: Vec<i64>, series: Vec<Series>, format: impl Fn(f64) -> 
 pub fn sparkline(title: &str, series: Vec<Series>, format: impl Fn(f64) -> String, top: Option<f64>) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-    head.append(&gtk::Label::builder().label(title.to_uppercase()).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ctrl-label"]).build());
+    let name = gtk::Label::builder().label(title.to_uppercase()).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ctrl-label"]).build();
+    // More than one line: their names and values go under the title, each as its own piece, so they
+    // take a second line instead of making the page wider than the screen (large text).
+    let keys = adw::WrapBox::builder().child_spacing(12).line_spacing(2).build();
+    if series.len() > 1 {
+        root.append(&name);
+        root.append(&keys);
+    } else {
+        head.append(&name);
+    }
     for (i, s) in series.iter().enumerate() {
+        let head = if series.len() > 1 { gtk::Box::new(gtk::Orientation::Horizontal, 4) } else { head.clone() };
         if series.len() > 1 {
             head.append(&key_swatch(i));
             head.append(&gtk::Label::builder().label(&s.label).css_classes(["caption", "muted"]).margin_end(4).build());
         }
         let v = s.values.iter().rev().flatten().next().map(|v| format(*v)).unwrap_or_else(|| "—".into());
-        head.append(&gtk::Label::builder().label(&v).css_classes(["mono", "numeric"]).margin_end(6).build());
+        head.append(&gtk::Label::builder().label(&v).css_classes(["mono", "numeric"]).build());
+        if series.len() > 1 {
+            keys.append(&head);
+        }
     }
-    root.append(&head);
+    if series.len() == 1 {
+        root.append(&head);
+    }
     let max = top.unwrap_or_else(|| series.iter().flat_map(|s| s.values.iter().flatten()).cloned().fold(0.0, f64::max));
     let max = if max <= 0.0 { 1.0 } else { max };
     let area = gtk::DrawingArea::builder().content_height(36).hexpand(true).build();

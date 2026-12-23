@@ -212,7 +212,7 @@ fn status_card(pool: &PoolDetail, warn: u32) -> gtk::Box {
         facts.push(f("Fragmentation {a0}%", &[("a0", &fr.trim_end_matches('%'))]));
     }
     if let Some(r) = &pool.compress_ratio {
-        facts.push(f("Compression {a0}", &[("a0", r)]));
+        facts.push(f("Compression {a0}", &[("a0", &crate::fmt::decimal(r))]));
     }
     if !facts.is_empty() {
         card.append(&caption(&facts.join(SEP)));

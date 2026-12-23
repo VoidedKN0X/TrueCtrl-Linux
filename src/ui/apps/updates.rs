@@ -211,8 +211,10 @@ impl Screen {
             move || {
                 let ticked = names.iter().filter(|n| !s.unticked.borrow().contains(*n)).count();
                 selected_btn.set_label(&f("Update {a0}", &[("a0", &ticked)]));
+                widgets::wrap_name(&selected_btn);
                 selected_btn.set_sensitive(!running && ticked > 0 && ticked < names.len());
                 all_btn.set_label(&f("Update all ({a0})", &[("a0", &names.len())]));
+                widgets::wrap_name(&all_btn);
                 all_btn.set_sensitive(!running);
             }
         };

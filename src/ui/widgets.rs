@@ -38,7 +38,7 @@ pub fn back_bar(title: &str) -> adw::HeaderBar {
     back.set_action_name(Some("navigation.pop"));
     hb.pack_start(&back);
     if !title.is_empty() {
-        hb.pack_start(&gtk::Label::builder().label(title).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["back-title"]).build());
+        hb.pack_start(&gtk::Label::builder().label(title).xalign(0.0).max_width_chars(26 * 98304 / gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()).max(98304)).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).natural_wrap_mode(gtk::NaturalWrapMode::None).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).valign(gtk::Align::Center).css_classes(["back-title"]).build());
     }
     hb
 }
@@ -391,4 +391,13 @@ pub fn open_url(win: &Window, url: &str) {
     crate::ui::lock::expect_return();
     let launcher = gtk::UriLauncher::new(url);
     launcher.launch(Some(win.widget()), gtk::gio::Cancellable::NONE, |_| {});
+}
+
+/// A long button name takes a second line instead of making its page wider than the screen (large text).
+pub fn wrap_name(b: &impl IsA<gtk::Button>) {
+    if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+        l.set_wrap(true);
+        l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        l.set_justify(gtk::Justification::Center);
+    }
 }

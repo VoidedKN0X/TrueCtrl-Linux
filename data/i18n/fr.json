@@ -514,7 +514,7 @@
 "Only errors and critical alerts": "Seulement les erreurs et alertes critiques",
 "Only failed": "Échecs uniquement",
 "Only list the share to users its share ACL lets in": "Ne lister le partage qu’aux utilisateurs que son ACL de partage autorise",
-"Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours": "Uniquement la biométrie forte comme votre empreinte digitale, vérifiée par le matériel sécurisé du téléphone. Le code PIN reste nécessaire après un redémarrage et toutes les 72 heures",
+"Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours": "Votre empreinte, vérifiée par le téléphone lui-même. Le code PIN reste nécessaire après un redémarrage et toutes les 72 heures",
 "Only the share; the dataset and its files stay": "Uniquement le partage ; le dataset et ses fichiers restent",
 "Only when the app restarts": "Seulement au redémarrage de l’appli",
 "Open TrueCtrl or the TrueNAS web UI to update.": "Ouvrez TrueCtrl ou l’interface web de TrueNAS pour mettre à jour.",
@@ -1239,5 +1239,18 @@
 "Map root to user": "Associer root à l'utilisateur",
 "Map root to group": "Associer root au groupe",
 "Map all users to user": "Associer tous les utilisateurs à l'utilisateur",
-"Map all groups to group": "Associer tous les groupes au groupe"
+"Map all groups to group": "Associer tous les groupes au groupe",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Impossible de tout supprimer : le verrouillage reste donc activé. Réessayez.",
+"month|Jan": "janv.",
+"month|Feb": "févr.",
+"month|Mar": "mars",
+"month|Apr": "avr.",
+"month|May": "mai",
+"month|Jun": "juin",
+"month|Jul": "juil.",
+"month|Aug": "août",
+"month|Sep": "sept.",
+"month|Oct": "oct.",
+"month|Nov": "nov.",
+"month|Dec": "déc."
 }

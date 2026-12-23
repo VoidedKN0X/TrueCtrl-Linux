@@ -174,8 +174,8 @@ thread_local! {
 }
 
 /// The CPU load as one glowing ring (CtrlHeroRing), the number inside: 236 by 236 with an 18 wide
-/// stroke, a sweep from the accent to a lighter tint and back over a soft glow, moving to a new value
-/// over 0.9 s.
+/// stroke, a sweep from the accent to a lighter tint and back over a soft glow, filling up over
+/// 0.9 s and then moving to each new value in a few steps.
 fn cpu_ring(value: Option<f64>) -> gtk::Overlay {
     const SIZE: i32 = 236;
     const STROKE: f64 = 18.0;
@@ -216,19 +216,38 @@ fn cpu_ring(value: Option<f64>) -> gtk::Overlay {
         }
     });
     crate::theme::redraw_on_change(&area);
-    // Moves to the new value like the Android ring (tween 900 ms).
+    // Fills up over 900 ms the first time, like the Android ring. After that a new load comes in every 2 s:
+    // moving there at every frame kept the screen drawing almost half the time (a third of a core), so
+    // those small moves take six steps.
     if (target - from).abs() > 0.0005 {
-        let a2 = area.clone();
-        let begin = std::time::Instant::now();
-        area.add_tick_callback(move |_, _| {
-            let p = (begin.elapsed().as_secs_f64() / 0.9).min(1.0);
-            let eased = 1.0 - (1.0 - p).powi(3);
-            let v = from + (target - from) * eased;
+        let a2 = area.downgrade();
+        let go = move |p: f64| {
+            let v = from + (target - from) * (1.0 - (1.0 - p).powi(3));
             shown.set(v);
             RING_SHOWN.with(|r| r.set(v));
-            a2.queue_draw();
-            if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
-        });
+            if let Some(a) = a2.upgrade() {
+                a.queue_draw();
+            }
+        };
+        if from <= 0.0 {
+            let begin = std::time::Instant::now();
+            area.add_tick_callback(move |_, _| {
+                let p = (begin.elapsed().as_secs_f64() / 0.9).min(1.0);
+                go(p);
+                if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+            });
+        } else {
+            let (step, alive) = (Cell::new(0u32), area.downgrade());
+            glib::timeout_add_local(std::time::Duration::from_millis(70), move || {
+                // Built again meanwhile (a newer load came in): that ring goes on from here.
+                if alive.upgrade().is_none_or(|a| a.root().is_none()) {
+                    return glib::ControlFlow::Break;
+                }
+                step.set(step.get() + 1);
+                go(step.get() as f64 / 6.0);
+                if step.get() >= 6 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+            });
+        }
     }
     let o = gtk::Overlay::new();
     // The glow (CtrlHeroRing): the lit arc at 55% (35% in light mode) under the ring, blurred 14 like
@@ -305,7 +324,13 @@ fn metric_card(label: &str, value: &str, unit: Option<String>, fraction: Option<
     c.append(&widgets::label(label));
     let v = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["ov-readout"]).build();
     match unit {
-        Some(u) => v.set_markup(&format!("{}<span size=\"60%\" alpha=\"60%\"> {}</span>", glib::markup_escape_text(value), glib::markup_escape_text(&u))),
+        // Both amounts kept whole; the one place to wrap is before the slash (never "43.0 GiB /" alone).
+        Some(u) => {
+            let nb = |s: &str| s.replace(' ', "\u{a0}");
+            // Large text: a little smaller, so two cards side by side never ask for more than the screen has.
+            let size = if gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()) > 118000 { "85%" } else { "100%" };
+            v.set_markup(&format!("<span size=\"{size}\">{}</span><span size=\"60%\" alpha=\"60%\"> \u{200b}{}</span>", glib::markup_escape_text(&nb(value)), glib::markup_escape_text(&nb(&u))));
+        }
         None => v.set_label(value),
     }
     c.append(&v);
@@ -545,6 +570,7 @@ pub fn severity_icon(s: Severity) -> gtk::Image {
     i.add_css_class(css);
     i.set_tooltip_text(Some(label));
     i.set_valign(gtk::Align::Start);
+    i.set_margin_top(9);
     i
 }
 

@@ -514,7 +514,7 @@
 "Only errors and critical alerts": "Nur Fehler und kritische Warnungen",
 "Only failed": "Nur fehlgeschlagene",
 "Only list the share to users its share ACL lets in": "Die Freigabe nur Benutzern zeigen, die ihre Freigabe-ACL zulässt",
-"Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours": "Nur starke Biometrie wie dein Fingerabdruck, geprüft von der sicheren Hardware des Handys. Nach einem Neustart und alle 72 Stunden ist trotzdem die PIN nötig",
+"Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours": "Dein Fingerabdruck, geprüft vom Handy selbst. Die PIN wird nach einem Neustart und alle 72 Stunden weiterhin gebraucht",
 "Only the share; the dataset and its files stay": "Nur die Freigabe; Dataset und Dateien bleiben",
 "Only when the app restarts": "Nur beim Neustart der App",
 "Open TrueCtrl or the TrueNAS web UI to update.": "Öffne TrueCtrl oder die TrueNAS-Weboberfläche zum Aktualisieren.",
@@ -1239,5 +1239,18 @@
 "Map root to user": "Root diesem Benutzer zuordnen",
 "Map root to group": "Root dieser Gruppe zuordnen",
 "Map all users to user": "Alle Benutzer diesem Benutzer zuordnen",
-"Map all groups to group": "Alle Gruppen dieser Gruppe zuordnen"
+"Map all groups to group": "Alle Gruppen dieser Gruppe zuordnen",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, deshalb bleibt die App-Sperre an. Versuche es noch einmal.",
+"month|Jan": "Jan.",
+"month|Feb": "Feb.",
+"month|Mar": "März",
+"month|Apr": "Apr.",
+"month|May": "Mai",
+"month|Jun": "Juni",
+"month|Jul": "Juli",
+"month|Aug": "Aug.",
+"month|Sep": "Sept.",
+"month|Oct": "Okt.",
+"month|Nov": "Nov.",
+"month|Dec": "Dez."
 }

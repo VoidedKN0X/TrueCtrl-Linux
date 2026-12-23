@@ -37,5 +37,6 @@
 "Keeps TrueCtrl running after you close it, and starts it when you log in. Off: no checks or push notifications while it's closed.": "Garde TrueCtrl actif après sa fermeture et le lance à la connexion. Désactivé : ni vérifications ni notifications push tant qu'il est fermé.",
 "Alerts not available": "Alertes indisponibles",
 "{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} n'a pas envoyé ses alertes ou ses pools cette fois. Touchez Actualiser pour réessayer.",
-"Plain HTTP is only allowed for addresses on your own network or VPN. Use https:// for this server.": "Le HTTP non chiffré n'est autorisé que pour les adresses de votre propre réseau ou VPN. Utilisez https:// pour ce serveur."
+"Plain HTTP is only allowed for addresses on your own network or VPN. Use https:// for this server.": "Le HTTP non chiffré n'est autorisé que pour les adresses de votre propre réseau ou VPN. Utilisez https:// pour ce serveur.",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Impossible de tout supprimer : le verrouillage reste donc activé. Réessayez."
 }

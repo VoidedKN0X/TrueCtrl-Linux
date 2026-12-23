@@ -514,7 +514,7 @@
 "Only errors and critical alerts": "Alleen fouten en kritieke alerts",
 "Only failed": "Alleen mislukt",
 "Only list the share to users its share ACL lets in": "Toon de share alleen aan gebruikers die de share-ACL binnenlaat",
-"Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours": "Alleen sterke biometrie zoals je vingerafdruk, gecontroleerd door de beveiligde hardware van de telefoon. De pincode blijft nodig na een herstart en om de 72 uur",
+"Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours": "Je vingerafdruk, gecontroleerd door de telefoon zelf. De pincode blijft nodig na een herstart en om de 72 uur",
 "Only the share; the dataset and its files stay": "Alleen de share; de dataset en zijn bestanden blijven",
 "Only when the app restarts": "Alleen als de app herstart",
 "Open TrueCtrl or the TrueNAS web UI to update.": "Open TrueCtrl of de web-UI van TrueNAS om te updaten.",
@@ -1239,5 +1239,18 @@
 "Map root to user": "Root toewijzen aan gebruiker",
 "Map root to group": "Root toewijzen aan groep",
 "Map all users to user": "Alle gebruikers toewijzen aan gebruiker",
-"Map all groups to group": "Alle groepen toewijzen aan groep"
+"Map all groups to group": "Alle groepen toewijzen aan groep",
+"Couldn't delete everything, so the app lock stays on. Try again.": "Kon niet alles verwijderen, dus de app-vergrendeling blijft aan. Probeer het opnieuw.",
+"month|Jan": "jan",
+"month|Feb": "feb",
+"month|Mar": "mrt",
+"month|Apr": "apr",
+"month|May": "mei",
+"month|Jun": "jun",
+"month|Jul": "jul",
+"month|Aug": "aug",
+"month|Sep": "sep",
+"month|Oct": "okt",
+"month|Nov": "nov",
+"month|Dec": "dec"
 }

@@ -175,7 +175,7 @@ fn details(d: &DatasetInfo) -> gtk::Box {
         if let Some(comp) = &d.compression {
             let mut v = vec![comp.clone()];
             if let Some(r) = &d.compress_ratio {
-                v.push(format!("{r}×").replace("x×", "×"));
+                v.push(crate::fmt::decimal(&format!("{r}×").replace("x×", "×")));
             }
             g.add(&row(t("Compression"), &v.join(SEP)));
         }

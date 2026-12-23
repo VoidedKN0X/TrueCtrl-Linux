@@ -1013,27 +1013,26 @@ fn registration(p: &prefs::Prefs) -> crate::ntfyctrl::Registration {
 
 /// Withdraws every notification about a server and forgets the checks' notes (when it's removed).
 pub fn forget_server(id: &str) {
-    if let Some(app) = APP.with(|a| a.borrow().clone()) {
-        let id2 = id.to_string();
-        let sid = id.to_string();
-        let app2 = app.clone();
-        rt::spawn_local(async move {
-            let (st, dh) = rt::run(async move {
-                let i = id2.clone();
-                tokio::task::spawn_blocking(move || (last_check(&i), disk_last(&i))).await.unwrap_or_default()
-            })
-            .await;
-            for k in st.active.iter() {
-                crate::ntfyctrl::withdraw(&app2, k);
-            }
-            let prefix = |k: &str| format!("{sid}:disk:{k}");
-            for k in dh.active.iter() {
-                crate::ntfyctrl::withdraw(&app2, &prefix(k));
-            }
-        });
-        crate::ntfyctrl::withdraw(&app, &format!("{id}:unreachable"));
+    let id = id.to_string();
+    rt::spawn_local(async move {
+        withdraw_server(&id).await;
+        cache::forget_server(&id);
+    });
+}
+
+/// Withdraws every notification about a server. The notes say which were posted, so they are read
+/// before they are deleted.
+pub async fn withdraw_server(id: &str) {
+    let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
+    let i = id.to_string();
+    let (st, dh) = rt::run(async move { tokio::task::spawn_blocking(move || (last_check(&i), disk_last(&i))).await.unwrap_or_default() }).await;
+    for k in st.active.iter() {
+        crate::ntfyctrl::withdraw(&app, k);
     }
-    cache::forget_server(id);
+    for k in dh.active.iter() {
+        crate::ntfyctrl::withdraw(&app, &format!("{id}:disk:{k}"));
+    }
+    crate::ntfyctrl::withdraw(&app, &format!("{id}:unreachable"));
 }
 
 fn timer(slot: &'static std::thread::LocalKey<RefCell<Option<(u32, glib::SourceId)>>>, want: Option<u32>, run: fn()) {

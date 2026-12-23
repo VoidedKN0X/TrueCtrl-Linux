@@ -214,6 +214,8 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
     let key_b = gtk::ToggleButton::with_label(t("API key"));
     let pw_b = gtk::ToggleButton::with_label(t("Password"));
     pw_b.set_group(Some(&key_b));
+    crate::ui::widgets::wrap_name(&key_b);
+    crate::ui::widgets::wrap_name(&pw_b);
     seg.append(&key_b);
     seg.append(&pw_b);
     form_box.append(&seg);

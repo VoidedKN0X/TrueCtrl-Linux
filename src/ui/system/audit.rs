@@ -27,9 +27,9 @@ fn service_name(s: &str) -> String {
     }
 }
 
-/// Short date with the time to the second, in the phone's format.
+/// The date with the time to the second ("%x" is the American order in the phone's C library).
 fn when(ms: i64) -> String {
-    gtk::glib::DateTime::from_unix_local(ms / 1000).ok().and_then(|d| d.format("%x %X").ok()).map(|s| s.to_string()).unwrap_or_default()
+    format!("{}, {}", crate::fmt::date(ms / 1000), crate::fmt::clock(ms / 1000))
 }
 
 #[derive(Clone)]
