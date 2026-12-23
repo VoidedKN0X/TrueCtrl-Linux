@@ -5,20 +5,50 @@
   <project_license>GPL-3.0-only</project_license>
   <name>TrueCtrl</name>
   <summary>Monitor and manage your TrueNAS server: pools, datasets, protection, shares, apps and alerts</summary>
+  <summary xml:lang="nl">Bewaak en beheer je TrueNAS-server: pools, datasets, bescherming, shares, apps en waarschuwingen</summary>
+  <summary xml:lang="fr">Surveillez et gérez votre serveur TrueNAS : pools, datasets, protection, partages, apps et alertes</summary>
+  <summary xml:lang="de">Überwache und verwalte deinen TrueNAS-Server: Pools, Datasets, Schutz, Freigaben, Apps und Warnungen</summary>
   <developer id="com.vknxworks">
     <name>VKNXWorks</name>
   </developer>
   <description>
     <p>TrueCtrl monitors and manages your TrueNAS server (25.04 and newer). It is the Linux version of TrueCtrl for Android, and the TrueNAS shell is a native terminal too.</p>
+    <p xml:lang="nl">TrueCtrl bewaakt en beheert je TrueNAS-server (25.04 en nieuwer). Het is de Linux-versie van TrueCtrl voor Android, en ook de TrueNAS-shell is een native terminal.</p>
+    <p xml:lang="fr">TrueCtrl surveille et gère votre serveur TrueNAS (25.04 et plus récent). C'est la version Linux de TrueCtrl pour Android, et le shell TrueNAS est lui aussi un terminal natif.</p>
+    <p xml:lang="de">TrueCtrl überwacht und verwaltet deinen TrueNAS-Server (25.04 und neuer). Es ist die Linux-Version von TrueCtrl für Android, und auch die TrueNAS-Shell ist ein natives Terminal.</p>
     <p>Written natively in Rust with GTK 4 and libadwaita for postmarketOS and other Linux phones with Phosh: no Android runtime, no emulation, no web view.</p>
+    <p xml:lang="nl">Rechtstreeks in Rust geschreven met GTK 4 en libadwaita, voor postmarketOS en andere Linux-telefoons met Phosh: geen Android-runtime, geen emulatie, geen webweergave.</p>
+    <p xml:lang="fr">Écrit nativement en Rust avec GTK 4 et libadwaita pour postmarketOS et les autres téléphones Linux avec Phosh : ni environnement Android, ni émulation, ni vue web.</p>
+    <p xml:lang="de">Nativ in Rust mit GTK 4 und libadwaita geschrieben, für postmarketOS und andere Linux-Telefone mit Phosh: keine Android-Laufzeit, keine Emulation, keine Webansicht.</p>
     <ul>
       <li>Overview and alerts</li>
+      <li xml:lang="nl">Overzicht en waarschuwingen</li>
+      <li xml:lang="fr">Vue d'ensemble et alertes</li>
+      <li xml:lang="de">Übersicht und Warnungen</li>
       <li>Storage pools, datasets and disks</li>
+      <li xml:lang="nl">Opslagpools, datasets en schijven</li>
+      <li xml:lang="fr">Pools de stockage, datasets et disques</li>
+      <li xml:lang="de">Speicherpools, Datasets und Festplatten</li>
       <li>Data protection and snapshots</li>
+      <li xml:lang="nl">Gegevensbescherming en snapshots</li>
+      <li xml:lang="fr">Protection des données et instantanés</li>
+      <li xml:lang="de">Datenschutz und Snapshots</li>
       <li>Shares</li>
+      <li xml:lang="nl">Shares</li>
+      <li xml:lang="fr">Partages</li>
+      <li xml:lang="de">Freigaben</li>
       <li>System settings</li>
+      <li xml:lang="nl">Systeeminstellingen</li>
+      <li xml:lang="fr">Réglages du système</li>
+      <li xml:lang="de">Systemeinstellungen</li>
       <li>Notifications and disk health warnings</li>
+      <li xml:lang="nl">Meldingen en waarschuwingen over de staat van je schijven</li>
+      <li xml:lang="fr">Notifications et alertes sur l'état des disques</li>
+      <li xml:lang="de">Benachrichtigungen und Warnungen zum Festplattenzustand</li>
       <li>Several servers</li>
+      <li xml:lang="nl">Meerdere servers</li>
+      <li xml:lang="fr">Plusieurs serveurs</li>
+      <li xml:lang="de">Mehrere Server</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.TrueCtrl.desktop</launchable>

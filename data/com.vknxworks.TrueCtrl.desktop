@@ -2,7 +2,13 @@
 Type=Application
 Name=TrueCtrl
 GenericName=TrueNAS manager
+GenericName[nl]=Beheer van TrueNAS
+GenericName[fr]=Gestionnaire TrueNAS
+GenericName[de]=TrueNAS-Verwaltung
 Comment=Monitor and manage your TrueNAS server: pools, datasets, protection, shares, apps and alerts
+Comment[nl]=Bewaak en beheer je TrueNAS-server: pools, datasets, bescherming, shares, apps en waarschuwingen
+Comment[fr]=Surveillez et gérez votre serveur TrueNAS : pools, datasets, protection, partages, apps et alertes
+Comment[de]=Überwache und verwalte deinen TrueNAS-Server: Pools, Datasets, Schutz, Freigaben, Apps und Warnungen
 Exec=truectrl
 Icon=com.vknxworks.TrueCtrl
 Terminal=false
@@ -14,10 +20,16 @@ Actions=alerts;storage;shell;
 
 [Desktop Action alerts]
 Name=Alerts
+Name[nl]=Waarschuwingen
+Name[fr]=Alertes
+Name[de]=Warnungen
 Exec=truectrl --open alerts
 
 [Desktop Action storage]
 Name=Storage
+Name[nl]=Opslag
+Name[fr]=Stockage
+Name[de]=Speicher
 Exec=truectrl --open storage
 
 [Desktop Action shell]
