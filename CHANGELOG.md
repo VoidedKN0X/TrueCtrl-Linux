@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.12 (2026-12-23)
+
+The overview uses about a sixth of the processor time it did while you look at it. "Forgot PIN?" erases your servers and kept data before the lock comes off, and finishes at the next start if it was interrupted. Long texts and amounts no longer get cut off at large text, and the texts say correctly where the keys are kept on Linux.
+
 ## v1.0.11 (2026-12-22)
 
 the user mapping of an NFS share is now in Dutch, French and German too.

@@ -57,6 +57,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.12" date="2026-12-23">
+      <description>
+        <p>The overview uses about a sixth of the processor time it did while you look at it. "Forgot PIN?" erases your servers and kept data before the lock comes off, and finishes at the next start if it was interrupted. Long texts and amounts no longer get cut off at large text, and the texts say correctly where the keys are kept on Linux.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.12</url>
+    </release>
     <release version="1.0.11" date="2026-12-22">
       <description>
         <p>The user mapping of an NFS share is now in Dutch, French and German too.</p>
