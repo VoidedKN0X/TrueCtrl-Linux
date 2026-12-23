@@ -1,4 +1,5 @@
 {
+"Google-free · Telemetry-free · ARM64": "Google-frei · Ohne Telemetrie · ARM64",
 "Background checks for notifications are on, so they can still sign in while TrueCtrl is locked: your API keys and passwords are then only encrypted with a key in your keyring, as without the app lock. Turn off background checks, push and disk health in Notifications to keep them sealed with your PIN too.": "Hintergrundprüfungen für Benachrichtigungen sind an, sie können sich also auch anmelden, während TrueCtrl gesperrt ist: Deine API-Schlüssel und Passwörter sind dann nur mit einem Schlüssel in deinem Schlüsselbund verschlüsselt, wie ohne App-Sperre. Schalte Hintergrundprüfungen, Push und Zustand der Datenträger unter „Benachrichtigungen“ aus, damit sie auch mit deiner PIN versiegelt bleiben.",
 "Couldn't load this": "Konnte das nicht laden",
 "Couldn't open the keyring to keep your sign-ins safe.": "Konnte den Schlüsselbund nicht öffnen, um deine Anmeldungen sicher zu speichern.",

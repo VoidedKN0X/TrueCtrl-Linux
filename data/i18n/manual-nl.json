@@ -1,4 +1,5 @@
 {
+"Google-free · Telemetry-free · ARM64": "Google-vrij · Zonder telemetrie · ARM64",
 "/ {a0}": "/ {a0}",
 "ARC {a0}": "ARC {a0}",
 "Background checks for notifications are on, so they can still sign in while TrueCtrl is locked: your API keys and passwords are then only encrypted with a key in your keyring, as without the app lock. Turn off background checks, push and disk health in Notifications to keep them sealed with your PIN too.": "Achtergrondcontroles voor meldingen staan aan, dus die kunnen nog aanmelden terwijl TrueCtrl vergrendeld is: je API-sleutels en wachtwoorden zijn dan alleen versleuteld met een sleutel in je sleutelbos, zoals zonder app-vergrendeling. Zet achtergrondcontroles, push en schijfgezondheid uit bij Meldingen om ze ook met je pincode verzegeld te houden.",
