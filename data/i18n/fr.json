@@ -82,7 +82,6 @@
 "Asks it to shut down by itself": "Lui demande de s’éteindre lui-même",
 "At least 1 GiB, or 0 for no quota": "Au moins 1 Gio, ou 0 pour aucun quota",
 "At least {a0} digits, different from your phone's PIN.": "Au moins {a0} chiffres, différent du code PIN de votre téléphone.",
-"At least {a0} digits, different from your phone's PIN. If you forget it, the only way back in is to add your servers again.": "Au moins {a0} chiffres, différent du code PIN de votre téléphone. Si vous l’oubliez, la seule solution est d’ajouter à nouveau vos serveurs.",
 "At least {a0} digits, separate from your phone's PIN": "Au moins {a0} chiffres, distinct du code PIN de votre téléphone",
 "Audit log": "Journal d’audit",
 "Available": "Disponible",
@@ -611,7 +610,6 @@
 "Release notes": "Notes de version",
 "Remove": "Supprimer",
 "Remove server": "Supprimer le serveur",
-"Remove servers and reset": "Supprimer les serveurs et réinitialiser",
 "Remove the app and its images": "Supprimer l’appli et ses images",
 "Remove {a0}?": "Supprimer {a0} ?",
 "Removes this version from the boot pool for good": "Retire définitivement cette version du pool de démarrage",
@@ -818,7 +816,6 @@
 "That file was made by a newer TrueCtrl. Update the app first.": "Ce fichier a été créé par une version plus récente de TrueCtrl. Mettez d’abord l’appli à jour.",
 "That isn't a TrueCtrl settings file": "Ce n’est pas un fichier de paramètres TrueCtrl",
 "That isn't a valid server address. Use the ntfy server's address only, like https://ntfy.example.com.": "Ce n’est pas une adresse de serveur valide. Utilisez uniquement l’adresse du serveur ntfy, par ex. https://ntfy.example.com.",
-"The PIN can't be recovered, because it encrypts your saved sign-ins. TrueCtrl will remove every server with its API key or password, and the cached data, check results and notifications kept on this phone. Nothing changes on your TrueNAS. If your phone has a screen lock, you'll confirm with it first.": "Le code PIN ne peut pas être récupéré, car il chiffre vos identifiants enregistrés. TrueCtrl va supprimer chaque serveur avec sa clé API ou son mot de passe, ainsi que les données en cache, résultats de vérification et notifications conservés sur ce téléphone. Rien ne change sur votre TrueNAS. Si votre téléphone a un verrouillage d'écran, vous le confirmerez d'abord avec celui-ci.",
 "The PINs didn't match. Start again.": "Les codes PIN ne correspondent pas. Recommencez.",
 "The TrueNAS command line": "La ligne de commande de TrueNAS",
 "The TrueNAS user the API key belongs to": "L’utilisateur TrueNAS auquel appartient la clé API",
@@ -1252,5 +1249,11 @@
 "month|Sep": "sept.",
 "month|Oct": "oct.",
 "month|Nov": "nov.",
-"month|Dec": "déc."
+"month|Dec": "déc.",
+"The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, TrueCtrl erases:\n\n• every server with its API key or password\n• the data and check results kept on this phone\n• your ntfy server, topic and token, and the push address\n• TrueCtrl's other settings\n\nNothing changes on your TrueNAS. TrueCtrl then starts again, as if it was just installed. You'll confirm with your phone's password first.": "Le code PIN ne peut pas être récupéré. Le verrouillage de l'app ne peut disparaître qu'avec tout ce qu'il protège. Sur ce téléphone, TrueCtrl efface :\n\n• chaque serveur avec sa clé API ou son mot de passe\n• les données et résultats de contrôle conservés sur ce téléphone\n• votre serveur ntfy, son sujet et son jeton, et l'adresse push\n• les autres réglages de TrueCtrl\n\nRien ne change sur votre TrueNAS. TrueCtrl redémarre ensuite, comme après l'installation. Vous confirmerez d'abord avec le mot de passe de votre téléphone.",
+"This can't be undone. TrueCtrl starts again, as if it was just installed.": "C'est irréversible. TrueCtrl redémarre comme après l'installation.",
+"Erase it for good?": "Effacer définitivement ?",
+"Erase everything": "Tout effacer",
+"At least {a0} digits, different from your phone's PIN. If you forget it, the only way on is to erase everything in TrueCtrl.": "Au moins {a0} chiffres, différent du code PIN de votre téléphone. Si vous l'oubliez, la seule solution est de tout effacer dans TrueCtrl.",
+"Something went wrong": "Une erreur s'est produite"
 }

@@ -76,7 +76,7 @@ Everything TrueCtrl for Android does, on a Linux phone:
   own PIN (600,000 rounds of PBKDF2 mixed with a key in the keyring), fingerprint unlock through
   fprintd, a wait after wrong PINs that survives restarts, "lock again" timing, your saved sign-ins
   encrypted with the PIN while locked (unless background checks, push or disk health need them), and
-  "Forgot PIN?", which asks for the phone's own password and removes your servers before the lock goes off.
+  "Forgot PIN?", which asks for the phone's own password and erases everything TrueCtrl keeps here, the lock last.
 - The **Ctrl Tonal** look of the Android app: every screen built from deep tones of one colour (soft
   light ones in light mode), cards as solid rounded blocks, the CPU load as a glowing ring, a floating
   pill tab bar that blurs what scrolls under it, and a light haptic tick from switches and tabs. **Colour from wallpaper** (on by

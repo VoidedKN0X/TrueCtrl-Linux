@@ -82,7 +82,6 @@
 "Asks it to shut down by itself": "Vraagt hem om zelf af te sluiten",
 "At least 1 GiB, or 0 for no quota": "Minstens 1 GiB, of 0 voor geen quotum",
 "At least {a0} digits, different from your phone's PIN.": "Minstens {a0} cijfers, anders dan de pincode van je telefoon.",
-"At least {a0} digits, different from your phone's PIN. If you forget it, the only way back in is to add your servers again.": "Minstens {a0} cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, is je servers opnieuw toevoegen de enige weg terug.",
 "At least {a0} digits, separate from your phone's PIN": "Minstens {a0} cijfers, los van de pincode van je telefoon",
 "Audit log": "Auditlog",
 "Available": "Beschikbaar",
@@ -611,7 +610,6 @@
 "Release notes": "Release notes",
 "Remove": "Verwijderen",
 "Remove server": "Server verwijderen",
-"Remove servers and reset": "Servers verwijderen en resetten",
 "Remove the app and its images": "De app en zijn images verwijderen",
 "Remove {a0}?": "{a0} verwijderen?",
 "Removes this version from the boot pool for good": "Verwijdert deze versie definitief van de boot-pool",
@@ -818,7 +816,6 @@
 "That file was made by a newer TrueCtrl. Update the app first.": "Dat bestand is gemaakt door een nieuwere TrueCtrl. Update eerst de app.",
 "That isn't a TrueCtrl settings file": "Dat is geen instellingenbestand van TrueCtrl",
 "That isn't a valid server address. Use the ntfy server's address only, like https://ntfy.example.com.": "Dat is geen geldig serveradres. Gebruik alleen het adres van de ntfy-server, zoals https://ntfy.example.com.",
-"The PIN can't be recovered, because it encrypts your saved sign-ins. TrueCtrl will remove every server with its API key or password, and the cached data, check results and notifications kept on this phone. Nothing changes on your TrueNAS. If your phone has a screen lock, you'll confirm with it first.": "De pincode kan niet hersteld worden, want ze versleutelt je opgeslagen aanmeldingen. TrueCtrl verwijdert elke server met zijn API-sleutel of wachtwoord, en de gecachete data, controleresultaten en meldingen op deze telefoon. Op je TrueNAS verandert niets. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.",
 "The PINs didn't match. Start again.": "De pincodes kwamen niet overeen. Begin opnieuw.",
 "The TrueNAS command line": "De opdrachtregel van TrueNAS",
 "The TrueNAS user the API key belongs to": "De TrueNAS-gebruiker van wie de API-sleutel is",
@@ -1252,5 +1249,11 @@
 "month|Sep": "sep",
 "month|Oct": "okt",
 "month|Nov": "nov",
-"month|Dec": "dec"
+"month|Dec": "dec",
+"The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, TrueCtrl erases:\n\n• every server with its API key or password\n• the data and check results kept on this phone\n• your ntfy server, topic and token, and the push address\n• TrueCtrl's other settings\n\nNothing changes on your TrueNAS. TrueCtrl then starts again, as if it was just installed. You'll confirm with your phone's password first.": "De pincode kan niet worden hersteld. De app-vergrendeling kan alleen weg samen met alles wat ze beschermt. Op deze telefoon wist TrueCtrl:\n\n• elke server met zijn API-sleutel of wachtwoord\n• de gegevens en controles die op deze telefoon bewaard zijn\n• je ntfy-server, topic en token, en het pushadres\n• de andere instellingen van TrueCtrl\n\nEr verandert niets op je TrueNAS. Daarna start TrueCtrl opnieuw, alsof het net geïnstalleerd is. Je bevestigt eerst met het wachtwoord van je telefoon.",
+"This can't be undone. TrueCtrl starts again, as if it was just installed.": "Dit kan niet ongedaan gemaakt worden. TrueCtrl start opnieuw, alsof het net geïnstalleerd is.",
+"Erase it for good?": "Definitief wissen?",
+"Erase everything": "Alles wissen",
+"At least {a0} digits, different from your phone's PIN. If you forget it, the only way on is to erase everything in TrueCtrl.": "Minstens {a0} cijfers, anders dan de pincode van je telefoon. Vergeet je ze, dan kun je alleen verder door alles in TrueCtrl te wissen.",
+"Something went wrong": "Er ging iets mis"
 }

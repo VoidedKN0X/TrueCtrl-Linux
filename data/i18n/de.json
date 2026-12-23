@@ -82,7 +82,6 @@
 "Asks it to shut down by itself": "Bittet sie, sich selbst herunterzufahren",
 "At least 1 GiB, or 0 for no quota": "Mindestens 1 GiB, oder 0 für keine Quota",
 "At least {a0} digits, different from your phone's PIN.": "Mindestens {a0} Ziffern, anders als die PIN deines Handys.",
-"At least {a0} digits, different from your phone's PIN. If you forget it, the only way back in is to add your servers again.": "Mindestens {a0} Ziffern, anders als die PIN deines Handys. Wenn du sie vergisst, kommst du nur wieder rein, indem du deine Server neu hinzufügst.",
 "At least {a0} digits, separate from your phone's PIN": "Mindestens {a0} Ziffern, unabhängig von der PIN deines Handys",
 "Audit log": "Audit-Protokoll",
 "Available": "Verfügbar",
@@ -611,7 +610,6 @@
 "Release notes": "Versionshinweise",
 "Remove": "Entfernen",
 "Remove server": "Server entfernen",
-"Remove servers and reset": "Server entfernen und zurücksetzen",
 "Remove the app and its images": "App und ihre Images entfernen",
 "Remove {a0}?": "{a0} entfernen?",
 "Removes this version from the boot pool for good": "Entfernt diese Version endgültig vom Boot-Pool",
@@ -818,7 +816,6 @@
 "That file was made by a newer TrueCtrl. Update the app first.": "Diese Datei stammt aus einer neueren TrueCtrl-Version. Aktualisiere zuerst die App.",
 "That isn't a TrueCtrl settings file": "Das ist keine TrueCtrl-Einstellungsdatei",
 "That isn't a valid server address. Use the ntfy server's address only, like https://ntfy.example.com.": "Das ist keine gültige Serveradresse. Verwende nur die Adresse des ntfy-Servers, z. B. https://ntfy.example.com.",
-"The PIN can't be recovered, because it encrypts your saved sign-ins. TrueCtrl will remove every server with its API key or password, and the cached data, check results and notifications kept on this phone. Nothing changes on your TrueNAS. If your phone has a screen lock, you'll confirm with it first.": "Die PIN kann nicht wiederhergestellt werden, weil sie deine gespeicherten Anmeldungen verschlüsselt. TrueCtrl entfernt jeden Server mit seinem API-Schlüssel oder Passwort sowie die zwischengespeicherten Daten, Prüfergebnisse und Benachrichtigungen auf diesem Handy. An deinem TrueNAS ändert sich nichts. Wenn dein Handy eine Displaysperre hat, bestätigst du zuerst damit.",
 "The PINs didn't match. Start again.": "Die PINs stimmen nicht überein. Fang noch einmal an.",
 "The TrueNAS command line": "Die TrueNAS-Kommandozeile",
 "The TrueNAS user the API key belongs to": "Der TrueNAS-Benutzer, zu dem der API-Schlüssel gehört",
@@ -1252,5 +1249,11 @@
 "month|Sep": "Sept.",
 "month|Oct": "Okt.",
 "month|Nov": "Nov.",
-"month|Dec": "Dez."
+"month|Dec": "Dez.",
+"The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, TrueCtrl erases:\n\n• every server with its API key or password\n• the data and check results kept on this phone\n• your ntfy server, topic and token, and the push address\n• TrueCtrl's other settings\n\nNothing changes on your TrueNAS. TrueCtrl then starts again, as if it was just installed. You'll confirm with your phone's password first.": "Die PIN lässt sich nicht wiederherstellen. Die App-Sperre kann nur zusammen mit allem verschwinden, was sie schützt. Auf diesem Handy löscht TrueCtrl:\n\n• jeden Server mit seinem API-Schlüssel oder Passwort\n• die auf diesem Handy gespeicherten Daten und Prüfergebnisse\n• dein ntfy-Server, Topic und Token sowie die Push-Adresse\n• die übrigen Einstellungen von TrueCtrl\n\nAuf deinem TrueNAS ändert sich nichts. TrueCtrl startet danach neu, wie frisch installiert. Du bestätigst zuerst mit dem Passwort deines Handys.",
+"This can't be undone. TrueCtrl starts again, as if it was just installed.": "Das lässt sich nicht rückgängig machen. TrueCtrl startet neu, wie frisch installiert.",
+"Erase it for good?": "Endgültig löschen?",
+"Erase everything": "Alles löschen",
+"At least {a0} digits, different from your phone's PIN. If you forget it, the only way on is to erase everything in TrueCtrl.": "Mindestens {a0} Ziffern, anders als die PIN deines Handys. Vergisst du sie, geht es nur weiter, wenn du alles in TrueCtrl löschst.",
+"Something went wrong": "Etwas ist schiefgelaufen"
 }
