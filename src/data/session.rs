@@ -152,7 +152,10 @@ pub fn on_connected(owner: &impl gtk::prelude::IsA<gtk::Widget>, f: impl Fn() + 
     let last = std::cell::Cell::new(access().generation);
     watch_access(owner, move || {
         let a = access();
-        if a.connected && a.generation != last.get() {
+        if !a.connected {
+            // A new connection (after unlocking) counts from 1 again: the same number can be another one.
+            last.set(u64::MAX);
+        } else if a.generation != last.get() {
             last.set(a.generation);
             f();
         }

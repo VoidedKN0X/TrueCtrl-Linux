@@ -386,6 +386,7 @@ impl Screen {
         let typed_label = widgets::text(&f("Type {a0} to confirm:", &[("a0", &app.name)]), &[]);
         let entry = gtk::Entry::builder().input_purpose(gtk::InputPurpose::FreeForm).build();
         entry.add_css_class("code");
+        entry.update_property(&[gtk::accessible::Property::Label(&typed_label.label())]);
         entry.set_input_hints(gtk::InputHints::NO_SPELLCHECK | gtk::InputHints::LOWERCASE);
         typed_label.set_visible(false);
         entry.set_visible(false);

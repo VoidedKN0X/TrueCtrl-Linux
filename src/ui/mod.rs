@@ -6,6 +6,8 @@ pub mod glow;
 pub mod blurbar;
 pub mod apps;
 pub mod home;
+#[allow(dead_code)] // shared file, not every app uses all of it
+pub mod cover;
 pub mod lock;
 pub mod notifications;
 pub mod overview;

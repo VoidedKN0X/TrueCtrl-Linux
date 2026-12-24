@@ -69,10 +69,7 @@ pub async fn connect(url: &str, pin: &str, max_message: usize) -> Result<(Reader
     };
     let host = u.host_str().ok_or(TnError::Unreachable("host".into()))?.trim_matches(|c| c == '[' || c == ']').to_string();
     let port = u.port_or_known_default().unwrap_or(if secure { 443 } else { 80 });
-    let tcp = tokio::time::timeout(std::time::Duration::from_secs(15), tokio::net::TcpStream::connect((host.as_str(), port)))
-        .await
-        .map_err(|_| TnError::Unreachable("timeout".into()))?
-        .map_err(|e| TnError::from_io(&e))?;
+    let tcp = super::dial::connect(&host, port, std::time::Duration::from_secs(15)).await.map_err(|e| TnError::from_io(&e))?;
     let _ = tcp.set_nodelay(true);
     let mut stream: Box<dyn Stream> = if secure {
         let cfg = super::tls::client_config(if pin.is_empty() { None } else { Some(pin.to_string()) });

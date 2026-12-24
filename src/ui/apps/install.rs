@@ -160,6 +160,7 @@ impl Screen {
         fb.add_css_class("form-field");
         fb.append(&gtk::Label::builder().label(t("Application name")).xalign(0.0).css_classes(["caption-heading"]).build());
         let name_entry = gtk::Entry::builder().text(&*self.app_name.borrow()).max_length(64).build();
+        name_entry.update_property(&[gtk::accessible::Property::Label(t("Application name"))]);
         name_entry.set_input_hints(gtk::InputHints::NO_SPELLCHECK | gtk::InputHints::LOWERCASE);
         fb.append(&name_entry);
         let name_help = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["caption", "dim-label"]).build();

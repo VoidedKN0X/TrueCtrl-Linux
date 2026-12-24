@@ -15,6 +15,7 @@ pub mod apps;
 pub mod auth;
 pub mod caps;
 pub mod conn;
+pub mod dial;
 pub mod jobs;
 pub mod overview;
 pub mod protection;

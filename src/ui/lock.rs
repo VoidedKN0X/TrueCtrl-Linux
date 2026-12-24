@@ -9,26 +9,15 @@ use adw::prelude::*;
 use gtk::gio;
 use gtk::glib;
 
-use crate::data::{lock, prefs, servers};
+pub use crate::data::away::expect_return;
+use crate::data::{away, lock, prefs, servers};
 use crate::i18n::{f, t};
 use crate::rt;
+use crate::ui::cover::own;
 use crate::ui::window::Window;
 
 thread_local! {
-    static BACKGROUND_AT: Cell<i64> = const { Cell::new(0) };
-    static EXPECT_AT: Cell<i64> = const { Cell::new(0) };
-    static EXEMPT: Cell<bool> = const { Cell::new(false) };
     static SHOWN: Cell<bool> = const { Cell::new(false) };
-}
-
-fn now_ms() -> i64 {
-    glib::monotonic_time() / 1000
-}
-
-/// The app itself opens something else (file picker, browser, another Ctrl app): that trip doesn't
-/// count as leaving, unless you stay away for more than 5 minutes.
-pub fn expect_return() {
-    EXPECT_AT.with(|e| e.set(now_ms()));
 }
 
 fn timeout_ms() -> Option<i64> {
@@ -36,31 +25,21 @@ fn timeout_ms() -> Option<i64> {
 }
 
 pub fn on_background() {
-    if !lock::enabled() || !lock::is_open() {
-        return;
-    }
-    let now = now_ms();
-    BACKGROUND_AT.with(|b| b.set(now));
-    let expect = EXPECT_AT.with(|e| e.replace(0));
-    let exempt = expect > 0 && now - expect < 5_000;
-    EXEMPT.with(|e| e.set(exempt));
-    // "As soon as you leave" locks right away, so the key is gone while TrueCtrl is in the background.
-    if timeout_ms() == Some(0) && !exempt {
-        lock_now();
-    }
+    away::left();
+    // "As soon as you leave" locks without waiting for the return, so the key is gone while TrueCtrl is
+    // in the background. A menu opening isn't leaving (data/away.rs).
+    away::when_gone(|| {
+        if lock::enabled() && lock::is_open() && timeout_ms() == Some(0) && away::must_lock(Some(0)) {
+            lock_now();
+        }
+    });
 }
 
 pub fn on_foreground() {
-    let since = BACKGROUND_AT.with(|b| b.replace(0));
-    let exempt = EXEMPT.with(|e| e.replace(false));
-    if lock::enabled() && lock::is_open() && since > 0 {
-        if let Some(limit) = timeout_ms() {
-            let limit = if exempt { limit.max(5 * 60_000) } else { limit };
-            if now_ms() - since >= limit {
-                lock_now();
-            }
-        }
+    if lock::enabled() && lock::is_open() && away::must_lock(timeout_ms()) {
+        lock_now();
     }
+    away::here();
     if lock::enabled() && !lock::is_open() && !SHOWN.with(|s| s.get()) {
         if let Some(w) = Window::current() {
             lock_screen(&w);
@@ -89,11 +68,12 @@ pub fn open_after_unlock(target: &str) {
 }
 
 fn unlocked(win: &Window) {
+    away::here();
     // Seal any login left unsealed (TrueCtrl stopped between setting up the lock and sealing them).
     let _ = servers::reseal_all();
     servers::reload();
     SHOWN.with(|s| s.set(false));
-    win.nav().pop_to_tag("home");
+    crate::ui::cover::hide(win.widget());
     crate::data::session::set_locked(false);
     crate::data::session::changed();
     crate::notify::apply();
@@ -384,8 +364,7 @@ pub fn lock_screen(win: &Window) {
         forgot.connect_clicked(move |_| forgot_pin(&win, &p));
     }
     watch_lockout(&p, normal.clone());
-    let page = adw::NavigationPage::builder().title(t("Locked")).tag("lock").can_pop(false).child(&gtk::ScrolledWindow::builder().child(&p.root).hscrollbar_policy(gtk::PolicyType::Never).build()).build();
-    win.nav().push(&page);
+    crate::ui::cover::show(win.widget(), &gtk::ScrolledWindow::builder().child(&p.root).hscrollbar_policy(gtk::PolicyType::Never).build());
     p.root.grab_focus();
     // Offered straight away on every lock, once the window is on screen.
     if bio {
@@ -396,7 +375,7 @@ pub fn lock_screen(win: &Window) {
 
 fn forgot_pin(win: &Window, p: &Rc<Pad>) {
     let (win2, p) = (win.clone(), p.clone());
-    crate::ui::widgets::confirm(
+    own(|| crate::ui::widgets::confirm(
         win,
         t("Forgot your PIN?"),
         Some(t("The PIN can't be recovered. The app lock can only go together with everything it protects. On this phone, TrueCtrl erases:\n\n• every server with its API key or password\n• the data and check results kept on this phone\n• your ntfy server, topic and token, and the push address\n• TrueCtrl's other settings\n\nNothing changes on your TrueNAS. TrueCtrl then starts again, as if it was just installed. You'll confirm with your phone's password first.")),
@@ -404,7 +383,7 @@ fn forgot_pin(win: &Window, p: &Rc<Pad>) {
         true,
         move || {
             let p = p.clone();
-            crate::ui::widgets::confirm(&win2, t("Erase it for good?"), Some(t("This can't be undone. TrueCtrl starts again, as if it was just installed.")), t("Erase everything"), true, move || {
+            own(|| crate::ui::widgets::confirm(&win2, t("Erase it for good?"), Some(t("This can't be undone. TrueCtrl starts again, as if it was just installed.")), t("Erase everything"), true, move || {
                 let p = p.clone();
                 rt::spawn_local(async move {
                     // Only the phone's owner may reset it: the phone's own password, through its polkit prompt.
@@ -419,9 +398,9 @@ fn forgot_pin(win: &Window, p: &Rc<Pad>) {
                     crate::data::reset::start();
                     p.set_message(t("Something went wrong"), true);
                 });
-            });
+            }));
         },
-    );
+    ));
 }
 
 // ---------------------------------------------------------------- PIN screens

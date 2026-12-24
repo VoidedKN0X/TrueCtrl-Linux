@@ -40,6 +40,7 @@ pub fn open(win: &Window) {
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     content.append(&parts::connection_banner(win));
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search apps")).build();
+    search.update_property(&[gtk::accessible::Property::Label(t("Search apps"))]);
     search.set_margin_start(12);
     search.set_margin_end(12);
     search.set_margin_top(4);

@@ -35,8 +35,8 @@ impl Window {
             .default_height(800)
             .width_request(360)
             .height_request(294)
-            .content(&overlay)
             .build();
+        crate::ui::cover::install(&win, &overlay);
         crate::rt::watch_touch(&win);
         crate::ui::release::watch(&win, &nav);
         // With notifications on, closing the window keeps the checks running in the background.

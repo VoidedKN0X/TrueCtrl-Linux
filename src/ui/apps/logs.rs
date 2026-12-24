@@ -43,6 +43,7 @@ pub fn open(win: &Window, app: &str, container: &str, service: &str) {
     content.append(&parts::connection_banner(win));
 
     let search = gtk::SearchEntry::builder().placeholder_text(t("Show lines containing…")).build();
+    search.update_property(&[gtk::accessible::Property::Label(t("Show lines containing…"))]);
     search.set_input_hints(gtk::InputHints::NO_SPELLCHECK);
     search.set_margin_start(12);
     search.set_margin_end(12);
