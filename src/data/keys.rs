@@ -81,13 +81,23 @@ fn cached(kind: &str) -> Option<[u8; 32]> {
 
 /// The key `kind`, made (and stored) the first time when `create`. None when the keyring can't be used.
 pub fn get(kind: &'static str, create: bool) -> Option<[u8; 32]> {
+    find(kind, create).ok().flatten()
+}
+
+/// A test instance uses the (throwaway) keyring only when it's told to.
+fn fixed_test_keys() -> bool {
+    crate::test_mode() && crate::hook_os!("TRUECTRL_TEST_KEYRING").is_none()
+}
+
+/// Like [get], but a keyring that didn't answer (Err) isn't the same as one that has no such key (None).
+pub fn find(kind: &'static str, create: bool) -> Result<Option<[u8; 32]>, ()> {
     if crate::hook_os!("TRUECTRL_NO_KEYRING").is_some() {
-        return None;
+        return Err(());
     }
     if let Some(k) = cached(kind) {
-        return Some(k);
+        return Ok(Some(k));
     }
-    if crate::test_mode() {
+    if fixed_test_keys() {
         // A test instance never touches the keyring: its keys are fixed test keys, so its synthetic test
         // data (in temporary folders) can be read again by the next test run.
         use sha2::Digest;
@@ -95,28 +105,29 @@ pub fn get(kind: &'static str, create: bool) -> Option<[u8; 32]> {
         if let Ok(mut c) = CACHE.lock() {
             c.get_or_insert_with(HashMap::new).insert(kind, k);
         }
-        return Some(k);
+        return Ok(Some(k));
     }
     let _one_at_a_time = GETTING.lock().unwrap_or_else(|e| e.into_inner());
     // Someone else may have fetched (or made) it while this one waited.
     if let Some(k) = cached(kind) {
-        return Some(k);
+        return Ok(Some(k));
     }
     crate::debug(&format!("keys: asking the keyring for {kind}"));
     let key = match block(fetch(kind)) {
-        Found::Key(k) => Some(k),
+        Found::Key(k) => k,
         Found::None if create => {
             let mut k = [0u8; 32];
             rand::thread_rng().fill_bytes(&mut k);
             // Only used once it's safely in the keyring and reads back the same.
-            if block(store(kind, k)) && matches!(block(fetch(kind)), Found::Key(x) if x == k) { Some(k) } else { None }
+            if block(store(kind, k)) && matches!(block(fetch(kind)), Found::Key(x) if x == k) { k } else { return Err(()) }
         }
-        _ => None,
-    }?;
+        Found::None => return Ok(None),
+        Found::Error => return Err(()),
+    };
     if let Ok(mut c) = CACHE.lock() {
         c.get_or_insert_with(HashMap::new).insert(kind, key);
     }
-    Some(key)
+    Ok(Some(key))
 }
 
 /// Deletes the key `kind` (turning the app lock off, fingerprint unlock off).
@@ -127,7 +138,7 @@ pub fn delete(kind: &'static str) {
             m.remove(kind);
         }
     }
-    if crate::test_mode() {
+    if fixed_test_keys() {
         return;
     }
     block(async move {
@@ -163,6 +174,7 @@ pub fn unb64(s: &str) -> Option<Vec<u8>> {
 
 /// A saved secret, encrypted with the credentials key ("" stays "").
 pub fn encrypt_secret(plain: &str) -> anyhow::Result<String> {
+    super::guard::ask_again();
     if plain.is_empty() {
         return Ok(String::new());
     }
