@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.14 (2026-12-24)
+
+If your phone's keyring doesn't answer, TrueCtrl says so and no longer counts your PIN as wrong, and turning off the app lock then can't cost you a saved sign-in any more. After wrong PINs, a wait that is over no longer starts again when you open TrueCtrl again.
+
 ## v1.0.13 (2026-12-23)
 
 "Forgot PIN?" now erases everything TrueCtrl keeps on this phone (servers, saved data, ntfy settings, other settings) and says exactly what goes, as on Android; cut off halfway, it finishes at the next start.
