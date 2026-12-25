@@ -157,6 +157,7 @@ impl Window {
         } else {
             crate::data::session::changed();
         }
+        tell_unreadable(self.widget());
     }
 
     /// Testing aid: scrolls every scrolled view that's on screen by `px`.
@@ -240,4 +241,19 @@ fn test_server() {
     if let Err(e) = servers::add(server, &secrets) {
         eprintln!("truectrl: test server not added: {e}");
     }
+}
+
+/// Says once what of the app's own files couldn't be read.
+/// Not behind the app lock: the note stays until it is unlocked (lock.rs asks again then).
+pub fn tell_unreadable(win: &adw::ApplicationWindow) {
+    if crate::ui::cover::shown(win) {
+        return;
+    }
+    use crate::i18n::t;
+    let dir = crate::data::prefs::dir();
+    crate::ui::unreadable::tell(win, &[
+        (dir.join("settings.json"), t("Settings: some are back to what they were at the start, so notifications may be off. Check them.")),
+        (dir.join("servers.json"), t("Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.")),
+        (crate::data::lock::lost_file(), t("App lock: what it saved was damaged, so the lock is off now. Set a PIN again.")),
+    ]);
 }

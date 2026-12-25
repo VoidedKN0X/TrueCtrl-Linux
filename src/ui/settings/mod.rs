@@ -234,9 +234,11 @@ fn servers_content(win: &Window) -> gtk::Box {
         let rm = widgets::button_row(t("Remove server"), None, Some("user-trash-symbolic"), move || {
             let (id, w2) = (id.clone(), w.clone());
             widgets::confirm(&w, &f("Remove {a0}?", &[("a0", &name)]), Some(t("TrueCtrl forgets this server and deletes its saved API key or password from the phone. Nothing changes on the server itself.")), t("Remove"), true, move || {
-                crate::notify::forget_server(&id);
                 match servers::remove(&id) {
-                    Ok(()) => session::changed(),
+                    Ok(()) => {
+                        crate::notify::forget_server(&id);
+                        session::changed();
+                    }
                     Err(e) => w2.toast(&crate::ui::util::humanize(&e)),
                 }
             });

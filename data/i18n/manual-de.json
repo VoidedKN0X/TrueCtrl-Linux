@@ -38,5 +38,14 @@
 "Alerts not available": "Warnungen nicht verfügbar",
 "{a0} didn't send its alerts or pools this time. Tap refresh to try again.": "{a0} hat diesmal seine Warnungen oder Pools nicht gesendet. Tippe auf Aktualisieren, um es erneut zu versuchen.",
 "Plain HTTP is only allowed for addresses on your own network or VPN. Use https:// for this server.": "Unverschlüsseltes HTTP ist nur für Adressen in deinem eigenen Netzwerk oder VPN erlaubt. Verwende https:// für diesen Server.",
-"Couldn't delete everything, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, deshalb bleibt die App-Sperre an. Versuche es noch einmal."
+"Couldn't delete everything, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, deshalb bleibt die App-Sperre an. Versuche es noch einmal.",
+"Waiting for the keyring": "Warten auf den Schlüsselbund",
+"It isn't clear whether the app lock is on, because its file couldn't be read. This phone's keyring knows, and TrueCtrl goes on by itself as soon as it answers.": "Es ist unklar, ob die App-Sperre an ist, weil ihre Datei nicht gelesen werden konnte. Der Schlüsselbund dieses Telefons weiß es, und TrueCtrl macht von selbst weiter, sobald er antwortet.",
+"Unlocked, but this couldn't be saved. Is this phone's storage full?": "Entsperrt, aber das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-Sperre: Was sie gespeichert hatte, war beschädigt, deshalb ist die Sperre jetzt aus. Lege wieder eine PIN fest.",
+"Something saved couldn't be read": "Etwas Gespeichertes konnte nicht gelesen werden",
+"What couldn't be read was not deleted.": "Was nicht gelesen werden konnte, wurde nicht gelöscht.",
+"Try again": "Erneut versuchen",
+"Settings: some are back to what they were at the start, so notifications may be off. Check them.": "Einstellungen: Einige sind wieder wie am Anfang, daher sind Benachrichtigungen vielleicht aus. Prüfe sie.",
+"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Server: Einer kann fehlen (füge ihn wieder hinzu), und die anderen sind jetzt schreibgeschützt, bis du das ausschaltest."
 }

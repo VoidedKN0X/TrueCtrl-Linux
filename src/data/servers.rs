@@ -12,6 +12,7 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
+use crate::intact::{self, State};
 use crate::data::{keys, lock, prefs};
 use crate::i18n::t;
 
@@ -141,23 +142,25 @@ fn path() -> std::path::PathBuf {
 }
 
 fn read_file() -> File {
-    std::fs::read(path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    let (mut f, state) = intact::load_checked::<File>(&path());
+    if state.suspect() {
+        // What can't be read may have said "read-only": so that is what they are now. One without its address is
+        // of no use.
+        f.servers.retain(|x| !x.id.is_empty() && !x.url.is_empty());
+        for x in &mut f.servers {
+            x.read_only = true;
+            x.http_accepted = false;
+        }
+    }
+    if state == State::Damaged {
+        // (A copy of the file as it was is kept, intact.rs.)
+        let _ = write_file(&f);
+    }
+    f
 }
 
 fn write_file(f: &File) -> anyhow::Result<()> {
-    let p = path();
-    if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d)?;
-    }
-    let tmp = p.with_extension("json.tmp");
-    std::fs::write(&tmp, serde_json::to_vec_pretty(f)?)?;
-    let _ = std::fs::set_permissions(&tmp, <std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(0o600));
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600));
-    }
-    std::fs::rename(&tmp, &p)?;
+    intact::write(&path(), &serde_json::to_vec_pretty(f)?)?;
     sync_read_only(&f.servers);
     Ok(())
 }
