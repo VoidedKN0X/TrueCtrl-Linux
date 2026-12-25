@@ -25,19 +25,23 @@ pub fn read(kind: &str, server_id: &str) -> Option<String> {
     let p = path(kind, server_id);
     let bytes = std::fs::read(&p).ok()?;
     let plain = match bytes.strip_prefix(MARKER) {
-        Some(rest) => match keys::get(keys::DATA, false).and_then(|k| keys::open(&k, rest)) {
-            Some(p) => p,
-            None => {
-                let _ = std::fs::remove_file(&p);
-                return None;
+        Some(rest) => {
+            // When the keyring can't be asked now, the file stays for the next time.
+            let key = keys::find(keys::DATA, false).ok()?;
+            match key.and_then(|k| keys::open(&k, rest)) {
+                Some(p) => p,
+                None => {
+                    let _ = std::fs::remove_file(&p);
+                    return None;
+                }
             }
-        },
+        }
         None => bytes,
     };
     String::from_utf8(plain).ok()
 }
 
-/// Stores `text` sealed (or plain when the keyring can't be used).
+/// Stores `text` sealed. Without a keyring it is an ordinary file, but never in place of a sealed one.
 pub fn write(kind: &str, server_id: &str, text: &str) {
     let p = path(kind, server_id);
     if let Some(d) = p.parent() {
@@ -45,6 +49,7 @@ pub fn write(kind: &str, server_id: &str, text: &str) {
     }
     let bytes = match keys::get(keys::DATA, true) {
         Some(k) => [MARKER, &keys::seal(&k, text.as_bytes())].concat(),
+        None if std::fs::read(&p).is_ok_and(|b| b.starts_with(MARKER)) => return,
         None => text.as_bytes().to_vec(),
     };
     let tmp = p.with_extension("tmp");
