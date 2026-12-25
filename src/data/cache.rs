@@ -39,7 +39,8 @@ fn bytes_for(text: &str, key: Option<[u8; 32]>) -> Option<Vec<u8>> {
 
 /// The text stored under `kind` (see [KINDS]) for a server, or None.
 /// Any thread (the keyring is asked on first use).
-pub fn read(kind: &str, server_id: &str) -> Option<String> {
+fn read(kind: &str, server_id: &str) -> Option<String> {
+    debug_assert!(!NOTE_KINDS.contains(&kind), "{kind}: note()");
     let p = path(kind, server_id);
     match text_of(std::fs::read(&p).ok()?, || keys::find(keys::DATA, false)) {
         Ok(t) => Some(t),
@@ -53,7 +54,8 @@ pub fn read(kind: &str, server_id: &str) -> Option<String> {
 }
 
 /// Stores `text` sealed. Without the keyring nothing is written.
-pub fn write(kind: &str, server_id: &str, text: &str) {
+fn write(kind: &str, server_id: &str, text: &str) {
+    debug_assert!(!NOTE_KINDS.contains(&kind), "{kind}: keep_note()");
     let Some(bytes) = bytes_for(text, keys::get(keys::DATA, true)) else { return };
     let _ = crate::data::guard::write_private(&path(kind, server_id), &bytes);
 }
@@ -68,6 +70,9 @@ pub fn write_json<T: serde::Serialize>(kind: &str, server_id: &str, value: &T) {
         write(kind, server_id, &s);
     }
 }
+
+/// The kinds that only go through [note] and [keep_note].
+const NOTE_KINDS: [&str; 2] = ["notify", "disk-health"];
 
 /// Every kind kept per server.
 pub const KINDS: [&str; 7] = ["overview", "storage", "datasets", "protection", "sharing", "notify", "disk-health"];
@@ -131,12 +136,14 @@ impl Notes {
 
 /// The note of `kind` about a server; the default when there is none yet. Any thread; may ask the keyring.
 pub fn note<T: serde::de::DeserializeOwned + Default>(kind: &'static str, server_id: &str) -> Result<T, Unknown> {
+    debug_assert!(NOTE_KINDS.contains(&kind), "{kind}: read_json()");
     let text = NOTES.get(&prefs::data_dir(), kind, server_id, || keys::find(keys::DATA, false))?;
     Ok(text.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default())
 }
 
 /// Keeps the note, on the disk as soon as the keyring answers. Any thread but the main one.
 pub fn keep_note<T: serde::Serialize>(kind: &'static str, server_id: &str, value: &T) {
+    debug_assert!(NOTE_KINDS.contains(&kind), "{kind}: write_json()");
     static WAITING: AtomicBool = AtomicBool::new(false);
     let Ok(s) = serde_json::to_string(value) else { return };
     NOTES.set(kind, server_id, s);
@@ -167,6 +174,12 @@ pub fn forget_server(server_id: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[should_panic(expected = "keep_note")]
+    fn a_note_is_not_a_copy() {
+        write_json("disk-health", "one", &1);
+    }
 
     #[test]
     fn a_silent_keyring_costs_nothing() {

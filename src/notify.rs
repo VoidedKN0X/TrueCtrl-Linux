@@ -506,6 +506,20 @@ async fn opt_call(c: &Connection, has: bool, method: &'static str) -> Result<Val
     }
 }
 
+/// The problems that weren't there at the last check.
+fn not_told<'a>(found: &'a [DiskFinding], prev: &DiskHealthState) -> Vec<&'a DiskFinding> {
+    found.iter().filter(|x| !prev.active.contains(&x.key)).collect()
+}
+
+fn disk_checked(active: BTreeSet<String>, now: i64) -> DiskHealthState {
+    DiskHealthState { active, last_check_at: now, last_result: "ok".into() }
+}
+
+/// The server didn't answer: what was told stays known.
+fn disk_failed(prev: DiskHealthState, now: i64) -> DiskHealthState {
+    DiskHealthState { last_check_at: now, last_result: "failed".into(), ..prev }
+}
+
 /// One disk-health check of every saved server (DiskHealthWorker.doWork). Runs on Tokio.
 async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
     if sealed_and_locked() {
@@ -541,14 +555,14 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
             continue;
         }
         let Some(input) = input else {
-            let st = DiskHealthState { last_check_at: now, last_result: "failed".into(), ..prev };
+            let st = disk_failed(prev, now);
             let id = s.id.clone();
-            let _ = tokio::task::spawn_blocking(move || cache::write_json("disk-health", &id, &st)).await;
+            let _ = tokio::task::spawn_blocking(move || cache::keep_note("disk-health", &id, &st)).await;
             continue;
         };
         let found = findings(&input);
         let keys: BTreeSet<String> = found.iter().map(|x| x.key.clone()).collect();
-        let fresh: Vec<&DiskFinding> = found.iter().filter(|x| !prev.active.contains(&x.key)).collect();
+        let fresh = not_told(&found, &prev);
         let nkey = |k: &str| format!("{}:disk:{k}", s.id);
         let cancel: BTreeSet<String> = prev.active.difference(&keys).map(|k| nkey(k)).collect();
         let posts: Vec<Alert> = fresh
@@ -565,9 +579,9 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
             let title = f("Disk health on {a0}", &[("a0", &s.name)]);
             let _ = ntfy_publish(target, &title, &body, worst).await;
         }
-        let st = DiskHealthState { active: keys, last_check_at: now, last_result: "ok".into() };
+        let st = disk_checked(keys, now);
         let id = s.id.clone();
-        let _ = tokio::task::spawn_blocking(move || cache::write_json("disk-health", &id, &st)).await;
+        let _ = tokio::task::spawn_blocking(move || cache::keep_note("disk-health", &id, &st)).await;
         out.push((posts, cancel));
     }
     out
@@ -1196,6 +1210,37 @@ mod tests {
         new.forget("one");
         std::fs::remove_file(&file).unwrap();
         assert_eq!(new.get(&dir, "notify", "one", || Err(())), Ok(None));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_silent_keyring_repeats_no_disk_problem() {
+        let dir = std::env::temp_dir().join(format!("truectrl-disk-notes-{}", std::process::id()));
+        let file = dir.join("disk-health/one.json");
+        let pools = json!([{"name": "tank", "id": 1, "status": "DEGRADED", "healthy": false, "topology": {}}]);
+        let found = findings(&disk_input(&pools, &Value::Null, &Value::Null));
+        assert!(!found.is_empty());
+        let k = [7; 32];
+        let round = |notes: &cache::Notes, key: Option<[u8; 32]>, answers: bool| -> Result<usize, cache::Unknown> {
+            let prev: DiskHealthState = notes.get(&dir, "disk-health", "one", || key.map(Some).ok_or(()))?.map(|s| serde_json::from_str(&s).unwrap()).unwrap_or_default();
+            let told = if answers { not_told(&found, &prev).len() } else { 0 };
+            let st = if answers { disk_checked(found.iter().map(|x| x.key.clone()).collect(), 1) } else { disk_failed(prev, 1) };
+            notes.set("disk-health", "one", serde_json::to_string(&st).unwrap());
+            notes.save(&dir, key);
+            Ok(told)
+        };
+        let notes = cache::Notes::default();
+        assert_eq!(round(&notes, None, true), Ok(found.len()));
+        assert_eq!(round(&notes, None, true), Ok(0));
+        // Also not after a check that the server didn't answer.
+        assert_eq!(round(&notes, None, false), Ok(0));
+        assert_eq!(round(&notes, None, true), Ok(0));
+        assert!(!file.exists(), "nothing in the open");
+        assert!(notes.save(&dir, Some(k)));
+        assert!(std::fs::read(&file).unwrap().starts_with(b"TRUECTRL-REST1"));
+        let new = cache::Notes::default();
+        assert_eq!(round(&new, None, true), Err(cache::Unknown));
+        assert_eq!(round(&new, Some(k), true), Ok(0));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
