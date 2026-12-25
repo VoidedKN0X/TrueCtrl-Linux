@@ -305,6 +305,7 @@ impl Screen {
                 let lp = gtk::GestureLongPress::new();
                 let (s, id) = (self.clone(), snap.id.clone());
                 lp.connect_pressed(move |g, _, _| {
+                    crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
                     g.set_state(gtk::EventSequenceState::Claimed);
                     s.state.borrow_mut().selected.insert(id.clone());
                     s.sync_selection();

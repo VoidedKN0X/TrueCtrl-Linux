@@ -6,8 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::gio;
-use gtk::glib;
+use gtk::{gio, glib};
 
 pub use crate::data::away::expect_return;
 use crate::data::{away, lock, prefs, servers};
@@ -179,8 +178,8 @@ impl Pad {
             }
             glib::ControlFlow::Continue
         });
-        // A short buzz through feedbackd, as Android's haptic feedback.
-        crate::ui::util::haptic("button-pressed");
+        // A wrong or refused PIN, as Android's haptic feedback.
+        crate::haptic::haptic(crate::app_id(), crate::haptic::FIRM);
     }
     /// Wires the digit keys: `changed` after every change.
     fn keypad(self: &Rc<Self>, changed: impl Fn() + 'static) {
@@ -203,6 +202,7 @@ impl Pad {
                         p.pop();
                     } else if p.len() < lock::PIN_MAX {
                         p.push_str(&k);
+                        crate::haptic::haptic(crate::app_id(), crate::haptic::TOUCH);
                     }
                 }
                 changed();

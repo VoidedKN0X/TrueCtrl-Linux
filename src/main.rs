@@ -43,6 +43,7 @@ mod nethost;
 mod cron;
 mod data;
 mod fmt;
+mod haptic;
 mod i18n;
 // (Shared: each app uses the part it needs.)
 #[allow(dead_code)]
