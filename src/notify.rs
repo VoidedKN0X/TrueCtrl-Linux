@@ -296,12 +296,17 @@ async fn check_server(server: &Server, cfg: &Config, prev: CheckState) -> CheckR
 
 /// The last check of a server (for the settings screen). Any thread; reads the keyring.
 pub fn last_check(server_id: &str) -> CheckState {
-    cache::read_json::<CheckState>("notify", server_id).unwrap_or_default()
+    cache::note("notify", server_id).unwrap_or_default()
 }
 
 /// The sign-ins are sealed with the app lock and it's locked: nothing can sign in now.
 fn sealed_and_locked() -> bool {
     lock::enabled() && !lock::is_open() && servers::any_sealed()
+}
+
+/// The server wasn't removed while it was being checked. (Nothing is told or kept about it then.)
+fn still_saved(id: &str) -> bool {
+    servers::current().iter().any(|s| s.id == id)
 }
 
 /// One check of every saved server (NotifyWorker.doWork). Runs on Tokio.
@@ -314,10 +319,14 @@ async fn run_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
     let mut out = vec![];
     for s in list {
         let id = s.id.clone();
-        let prev = tokio::task::spawn_blocking(move || last_check(&id)).await.unwrap_or_default();
+        // What was told already isn't known while the keyring is silent: the next check, then.
+        let Ok(Ok(prev)) = tokio::task::spawn_blocking(move || cache::note::<CheckState>("notify", &id)).await else { continue };
         let r = check_server(&s, &cfg, prev).await;
+        if !still_saved(&s.id) {
+            continue;
+        }
         let (id, st) = (s.id.clone(), r.state.clone());
-        let _ = tokio::task::spawn_blocking(move || cache::write_json("notify", &id, &st)).await;
+        let _ = tokio::task::spawn_blocking(move || cache::keep_note("notify", &id, &st)).await;
         out.push((r.post, r.cancel));
     }
     out
@@ -466,7 +475,7 @@ pub struct DiskHealthState {
 }
 
 pub fn disk_last(server_id: &str) -> DiskHealthState {
-    cache::read_json::<DiskHealthState>("disk-health", server_id).unwrap_or_default()
+    cache::note("disk-health", server_id).unwrap_or_default()
 }
 
 /// One finding as a sentence, for the notification and the ntfy message.
@@ -510,7 +519,7 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
     let mut out = vec![];
     for s in list {
         let id = s.id.clone();
-        let prev = tokio::task::spawn_blocking(move || disk_last(&id)).await.unwrap_or_default();
+        let Ok(Ok(prev)) = tokio::task::spawn_blocking(move || cache::note::<DiskHealthState>("disk-health", &id)).await else { continue };
         let now = crate::fmt::now_ms();
         let (c, caps) = connect(&s).await;
         let input = match caps {
@@ -528,6 +537,9 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
             Err(_) => None,
         };
         c.stop();
+        if !still_saved(&s.id) {
+            continue;
+        }
         let Some(input) = input else {
             let st = DiskHealthState { last_check_at: now, last_result: "failed".into(), ..prev };
             let id = s.id.clone();
@@ -1011,21 +1023,20 @@ fn registration(p: &prefs::Prefs) -> crate::ntfyctrl::Registration {
     }
 }
 
-/// Withdraws every notification about a server and forgets the checks' notes (when it's removed).
-pub fn forget_server(id: &str) {
-    let id = id.to_string();
-    rt::spawn_local(async move {
-        withdraw_server(&id).await;
-        cache::forget_server(&id);
-    });
+/// What was told about a server: read before it's removed (its notes go with it), for [withdraw_told].
+pub async fn told(id: &str) -> (CheckState, DiskHealthState) {
+    let i = id.to_string();
+    rt::run(async move { tokio::task::spawn_blocking(move || (last_check(&i), disk_last(&i))).await.unwrap_or_default() }).await
 }
 
 /// Withdraws every notification about a server. The notes say which were posted, so they are read
 /// before they are deleted.
 pub async fn withdraw_server(id: &str) {
+    withdraw_told(id, &told(id).await);
+}
+
+pub fn withdraw_told(id: &str, (st, dh): &(CheckState, DiskHealthState)) {
     let Some(app) = APP.with(|a| a.borrow().clone()) else { return };
-    let i = id.to_string();
-    let (st, dh) = rt::run(async move { tokio::task::spawn_blocking(move || (last_check(&i), disk_last(&i))).await.unwrap_or_default() }).await;
     for k in st.active.iter() {
         crate::ntfyctrl::withdraw(&app, k);
     }
@@ -1154,6 +1165,39 @@ pub fn start(app: &adw::Application) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The keyring stays silent for a while: one notification, not one per check, and the note is sealed afterwards.
+    #[test]
+    fn a_silent_keyring_repeats_nothing() {
+        let dir = std::env::temp_dir().join(format!("truectrl-notes-{}", std::process::id()));
+        let file = dir.join("notify/one.json");
+        let server = Server { id: "one".into(), ..Default::default() };
+        let cfg = Config { p: Default::default(), many_servers: false };
+        let k = [7; 32];
+        let round = |notes: &cache::Notes, key: Option<[u8; 32]>| -> Result<usize, cache::Unknown> {
+            let prev = notes.get(&dir, "notify", "one", || key.map(Some).ok_or(()))?.map(|s| serde_json::from_str(&s).unwrap()).unwrap_or_default();
+            let r = unreachable(&server, &cfg, prev, &TnError::Unreachable("x".into()), 1);
+            notes.set("notify", "one", serde_json::to_string(&r.state).unwrap());
+            notes.save(&dir, key);
+            Ok(r.post.len())
+        };
+        let notes = cache::Notes::default();
+        let told: usize = (0..6).map(|_| round(&notes, None).unwrap()).sum();
+        assert_eq!(told, 1);
+        assert!(!file.exists(), "nothing in the open");
+        // It answers: the note is sealed, and still nothing is told again, also after a new start.
+        assert!(notes.save(&dir, Some(k)));
+        assert!(std::fs::read(&file).unwrap().starts_with(b"TRUECTRL-REST1"));
+        let new = cache::Notes::default();
+        // Silent again: not "nothing told yet", so no check.
+        assert_eq!(round(&new, None), Err(cache::Unknown));
+        assert_eq!(round(&new, Some(k)), Ok(0));
+        // Removed: also from memory.
+        new.forget("one");
+        std::fs::remove_file(&file).unwrap();
+        assert_eq!(new.get(&dir, "notify", "one", || Err(())), Ok(None));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn disk_alerts() {

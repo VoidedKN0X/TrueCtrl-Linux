@@ -362,15 +362,16 @@ pub fn lock_screen(win: &Window) {
     let normal: Rc<dyn Fn() -> String> = Rc::new(|| {
         if lock::biometric_enabled() && lock::pin_required() { t("Enter your PIN. It's needed after a restart and every 72 hours.").into() } else { t("Enter your PIN").into() }
     });
-    if crate::data::reset::failed() {
-        p.set_message(t("Couldn't delete everything, so the app lock stays on. Try again."), true);
-    } else {
-        // (Not of the one for a key that is gone: no PIN helps then.)
+    // (Not of the one for a key that is gone: no PIN helps then.)
     p.keep_room(&[&normal(), &lockout_text(99_999_000), refused(lock::PinResult::Keyring)]);
     if lock::biometric_enabled() {
         p.keep_room(&[t("Couldn't unlock with your fingerprint. Use your PIN.")]);
     }
-    p.set_message(&normal(), false);
+    if crate::data::reset::failed() {
+        p.keep_room(&[t("Couldn't delete everything, so the app lock stays on. Try again.")]);
+        p.set_message(t("Couldn't delete everything, so the app lock stays on. Try again."), true);
+    } else {
+        p.set_message(&normal(), false);
     }
     p.show_dots(lock::pin_length());
     let checking = Rc::new(Cell::new(false));
