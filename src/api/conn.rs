@@ -223,7 +223,7 @@ impl Connection {
         let result = async {
             let sec: Secrets = {
                 let id = server.id.clone();
-                tokio::task::spawn_blocking(move || servers::secrets(&id)).await.unwrap_or_default()
+                tokio::task::spawn_blocking(move || servers::try_secrets(&id)).await.unwrap_or(Err(())).map_err(|()| TnError::KeyringSilent)?
             };
             let r = match server.auth {
                 AuthMethod::ApiKey => auth::login_api_key(&s, &server.username, &sec.api_key).await?,

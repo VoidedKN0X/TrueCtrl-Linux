@@ -288,6 +288,8 @@ async fn check_server(server: &Server, cfg: &Config, prev: CheckState) -> CheckR
             Ok(s) => evaluate(server, &s, cfg, &prev, now),
             Err(e) => unreachable(server, cfg, prev, &e, now),
         },
+        // It wasn't asked anything: nothing is known, and nothing is told.
+        Err(TnError::KeyringSilent) => CheckResult { post: vec![], cancel: BTreeSet::new(), state: prev },
         Err(e) => unreachable(server, cfg, prev, &e, now),
     };
     c.stop();
@@ -536,6 +538,7 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
         let Ok(Ok(prev)) = tokio::task::spawn_blocking(move || cache::note::<DiskHealthState>("disk-health", &id)).await else { continue };
         let now = crate::fmt::now_ms();
         let (c, caps) = connect(&s).await;
+        let silent = matches!(caps, Err(TnError::KeyringSilent));
         let input = match caps {
             Ok(caps) => {
                 let (pools, alerts, smart) = tokio::join!(
@@ -551,7 +554,7 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
             Err(_) => None,
         };
         c.stop();
-        if !still_saved(&s.id) {
+        if silent || !still_saved(&s.id) {
             continue;
         }
         let Some(input) = input else {

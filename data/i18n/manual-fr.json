@@ -1,4 +1,5 @@
 {
+"This phone's keyring doesn't answer, so TrueCtrl can't read your sign-in now. It tries again by itself.": "Le trousseau de ce téléphone ne répond pas : TrueCtrl ne peut pas lire vos identifiants pour l'instant. Nouvel essai automatique.",
 "Google-free · Telemetry-free · ARM64": "Sans Google · Sans télémétrie · ARM64",
 "Background checks for notifications are on, so they can still sign in while TrueCtrl is locked: your API keys and passwords are then only encrypted with a key in your keyring, as without the app lock. Turn off background checks, push and disk health in Notifications to keep them sealed with your PIN too.": "Les vérifications en arrière-plan pour les notifications sont activées : elles peuvent donc encore se connecter pendant que TrueCtrl est verrouillé, et vos clés API et mots de passe ne sont alors chiffrés qu'avec une clé de votre trousseau, comme sans verrouillage. Désactivez les vérifications en arrière-plan, le push et la santé des disques dans Notifications pour les garder aussi scellés avec votre code PIN.",
 "Couldn't load this": "Impossible de charger ceci",

@@ -25,6 +25,7 @@ pub fn error_message(e: &TnError, host: &str) -> String {
         TnError::BadOtp => t("That code wasn't accepted. Wait for a new code and try again.").into(),
         TnError::Denied(_) => t("TrueNAS doesn't let this account sign in. Check that the user is enabled and has a privilege that allows API access.").into(),
         TnError::NeedsSignIn | TnError::NotAuthenticated => f("Your session on {a0} ended. Sign in again.", &[("a0", &host)]),
+        TnError::KeyringSilent => t("This phone's keyring doesn't answer, so TrueCtrl can't read your sign-in now. It tries again by itself.").into(),
         TnError::Forbidden(_) => t("Your user isn't allowed to do this.").into(),
         TnError::MethodMissing(_) => t("Your TrueNAS version doesn't support this.").into(),
         TnError::Call { .. } => t("TrueNAS returned an error.").into(),

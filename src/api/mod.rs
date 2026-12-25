@@ -64,6 +64,8 @@ pub enum TnError {
     Denied(Option<String>),
     /// A password session with a one-time password ended; the user has to sign in again.
     NeedsSignIn,
+    /// The phone's keyring doesn't answer, so the saved sign-in can't be read now. (That isn't a session that ended.)
+    KeyringSilent,
     /// The connection isn't signed in (any more).
     NotAuthenticated,
     /// Signed in, but this user lacks the role for this call.
@@ -100,6 +102,7 @@ impl std::fmt::Display for TnError {
             TnError::BadOtp => f.write_str("wrong one-time password"),
             TnError::Denied(d) => write!(f, "denied {}", d.clone().unwrap_or_default()),
             TnError::NeedsSignIn => f.write_str("needs sign-in"),
+            TnError::KeyringSilent => f.write_str("the keyring doesn't answer"),
             TnError::NotAuthenticated => f.write_str("not authenticated"),
             TnError::Forbidden(d) => write!(f, "forbidden {}", d.clone().unwrap_or_default()),
             TnError::MethodMissing(m) => write!(f, "no method {m}"),

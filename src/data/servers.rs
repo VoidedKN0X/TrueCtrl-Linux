@@ -251,6 +251,12 @@ pub fn by_id(id: &str) -> Option<Server> {
     all().into_iter().find(|s| s.id == id)
 }
 
+/// Like [secrets]. Err: the keyring doesn't answer, so it isn't known what is saved.
+pub fn try_secrets(id: &str) -> Result<Secrets, ()> {
+    keys::find(keys::CREDENTIALS, false)?;
+    Ok(secrets(id))
+}
+
 /// The decrypted secrets of `id` (any thread). Empty fields while sealed and locked.
 pub fn secrets(id: &str) -> Secrets {
     let f = read_file();
