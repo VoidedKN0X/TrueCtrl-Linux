@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.16 (2026-12-25)
+
+A damaged file on this phone (settings or saved servers) no longer makes TrueCtrl start over without a word: what can still be read stays, the damaged file is kept as a copy, and you are told once. When you remove a server, its notifications only go once the removal is saved on this phone. **Security:** when the app lock's own file is damaged or gone, TrueCtrl stays locked with your PIN, or waits for the phone's keyring.
+
 ## v1.0.15 (2026-12-25)
 
 Security: while TrueCtrl is locked, open menus and windows are hidden too. They come back when you unlock it, with what you typed.
