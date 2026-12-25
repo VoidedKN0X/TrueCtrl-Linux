@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.17 (2026-12-25)
+
+While this phone's keyring didn't answer, TrueCtrl said that your session had ended and asked you to sign in again, and stopped trying. Now it says what is wrong and signs in by itself as soon as the keyring answers. Copies for offline use are never written as ordinary files any more, and those that can't be opened while the keyring is silent stay for the next time; they were deleted, going by the code. What background checks already told is remembered while the keyring is silent, so the same alert doesn't come at every check; an alert told only during that time can come once more after TrueCtrl was closed. Notifications about a server go away when you remove it. The keys of the PIN page stay in place while its text changes; at large text, taps could miss. New: short vibrations on tabs, switches and PIN keys, and a firmer one for a wrong PIN, in the same places as on Android. They follow the phone's own feedback setting. Fingerprint not tried.
+
 ## v1.0.16 (2026-12-25)
 
 A damaged file on this phone (settings or saved servers) no longer makes TrueCtrl start over without a word: what can still be read stays, the damaged file is kept as a copy, and you are told once. When you remove a server, its notifications only go once the removal is saved on this phone. **Security:** when the app lock's own file is damaged or gone, TrueCtrl stays locked with your PIN, or waits for the phone's keyring.
