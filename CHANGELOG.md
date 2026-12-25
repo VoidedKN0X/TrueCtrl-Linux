@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.15 (2026-12-25)
+
+Security: while TrueCtrl is locked, open menus and windows are hidden too. They come back when you unlock it, with what you typed.
+
 ## v1.0.14 (2026-12-24)
 
 If your phone's keyring doesn't answer, TrueCtrl says so and no longer counts your PIN as wrong, and turning off the app lock then can't cost you a saved sign-in any more. After wrong PINs, a wait that is over no longer starts again when you open TrueCtrl again.

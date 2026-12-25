@@ -87,6 +87,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.15" date="2026-12-25">
+      <description>
+        <p>Security: while TrueCtrl is locked, open menus and windows are hidden too. They come back when you unlock it, with what you typed.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.15</url>
+    </release>
     <release version="1.0.14" date="2026-12-24">
       <description>
         <p>If your phone's keyring doesn't answer, TrueCtrl says so and no longer counts your PIN as wrong, and turning off the app lock then can't cost you a saved sign-in any more. After wrong PINs, a wait that is over no longer starts again when you open TrueCtrl again.</p>
