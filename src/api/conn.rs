@@ -15,7 +15,7 @@ use super::auth::{self, LoginResult};
 use super::caps::{Capabilities, TnVersion};
 use super::rpc::Socket;
 use super::{J, TnError};
-use crate::data::servers::{self, AuthMethod, Secrets, Server};
+use crate::data::servers::{self, AuthMethod, Server};
 
 pub use super::rpc::Event as RpcEvent;
 
@@ -66,6 +66,39 @@ struct Inner {
 /// The connection to one server. Cheap to clone; every clone is the same connection.
 #[derive(Clone)]
 pub struct Connection(Arc<Inner>);
+
+/// The saved sign-ins a server refused, by server id, as they were saved: sent once more only after a new sign-in,
+/// a tap on Retry or a new start. (Servers block an account or an address after a few tries.)
+static REFUSED: Mutex<Vec<(String, String, TnError)>> = Mutex::new(Vec::new());
+
+fn refused(id: &str, stored: &str, method: AuthMethod) -> Option<TnError> {
+    let list = REFUSED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((.., e)) = list.iter().find(|(i, s, _)| i == id && s == stored) {
+        return Some(e.clone());
+    }
+    // (Refused in an earlier process: which of the reasons it was isn't kept.)
+    crate::refused::is(id, stored).then_some(if method == AuthMethod::ApiKey { TnError::BadApiKey } else { TnError::BadPassword })
+}
+
+/// A window opens: every saved sign-in may go out once more.
+pub fn ask_refused_again() {
+    REFUSED.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    crate::refused::start_anew();
+}
+
+fn remember_refused(id: &str, stored: String, e: TnError) {
+    // (A code is wanted: the server didn't refuse the password. The next process finds that out itself.)
+    if !matches!(e, TnError::NeedsSignIn) {
+        crate::refused::remember(id, &stored);
+    }
+    REFUSED.lock().unwrap_or_else(|e| e.into_inner()).retain(|(i, ..)| i != id);
+    REFUSED.lock().unwrap_or_else(|e| e.into_inner()).push((id.to_string(), stored, e));
+}
+
+pub fn forget_refused(id: &str) {
+    crate::refused::forget(id);
+    REFUSED.lock().unwrap_or_else(|e| e.into_inner()).retain(|(i, ..)| i != id);
+}
 
 impl Connection {
     /// The connection of the app's active server. `allowed` says whether the app is unlocked.
@@ -153,6 +186,7 @@ impl Connection {
         self.stop();
         *self.0.probed.lock().unwrap_or_else(|e| e.into_inner()) = None;
         auth::forget_methods(&self.0.server.id);
+        forget_refused(&self.0.server.id);
         self.start();
     }
 
@@ -178,6 +212,7 @@ impl Connection {
                 Err(e) => {
                     crate::debug(&format!("connect failed: {e}"));
                     let stop = e.needs_user();
+                    let locked = matches!(e, TnError::Locked);
                     self.set_access(|a| {
                         a.connected = false;
                         a.loading = false;
@@ -185,6 +220,13 @@ impl Connection {
                     });
                     if stop {
                         return;
+                    }
+                    // Its sign-in is read again soon after the unlock.
+                    while locked && !(self.0.allowed)() {
+                        tokio::time::sleep(Duration::from_millis(500)).await;
+                    }
+                    if locked {
+                        backoff = MIN_BACKOFF;
                     }
                 }
             }
@@ -196,6 +238,14 @@ impl Connection {
     /// Checks the server, opens the socket, signs in and reads what the user may do.
     async fn open(&self) -> Result<Arc<Socket>, TnError> {
         let server = &self.0.server;
+        // Refused before: not sent again by itself.
+        let stored = {
+            let (id, method) = (server.id.clone(), server.auth);
+            tokio::task::spawn_blocking(move || servers::stored(&id, method)).await.unwrap_or_default()
+        };
+        if let Some(e) = refused(&server.id, &stored, server.auth) {
+            return Err(e);
+        }
         // TrueNAS revokes an API key that arrives over plain HTTP: refuse before anything is sent.
         if server.is_plain_http() && server.auth == AuthMethod::ApiKey {
             return Err(TnError::ApiKeyOverHttp);
@@ -221,17 +271,18 @@ impl Connection {
             }
         };
         let result = async {
-            let sec: Secrets = {
-                let id = server.id.clone();
-                tokio::task::spawn_blocking(move || servers::try_secrets(&id)).await.unwrap_or(Err(())).map_err(|()| TnError::KeyringSilent)?
-            };
+            let (id, method) = (server.id.clone(), server.auth);
+            let secret = tokio::task::spawn_blocking(move || servers::sign_in(&id, method)).await.unwrap_or(Err(servers::Unread::Silent))?;
+            if secret.is_empty() {
+                return Err(TnError::NeedsSignIn);
+            }
             let r = match server.auth {
-                AuthMethod::ApiKey => auth::login_api_key(&s, &server.username, &sec.api_key).await?,
+                AuthMethod::ApiKey => auth::login_api_key(&s, &server.username, &secret).await?,
                 AuthMethod::Password => {
-                    if server.uses_otp || sec.password.is_empty() {
+                    if server.uses_otp {
                         return Err(TnError::NeedsSignIn);
                     }
-                    auth::login_password(&s, &server.username, &sec.password).await?
+                    auth::login_password(&s, &server.username, &secret).await?
                 }
             };
             if r == LoginResult::OtpRequired {
@@ -244,6 +295,7 @@ impl Connection {
         .await;
         match result {
             Ok((caps, info)) => {
+                forget_refused(&server.id);
                 *self.0.probed.lock().unwrap_or_else(|e| e.into_inner()) = Some(newest);
                 *self.0.socket.lock().unwrap_or_else(|e| e.into_inner()) = Some(s.clone());
                 self.set_access(|a| {
@@ -253,6 +305,9 @@ impl Connection {
             }
             Err(e) => {
                 s.close();
+                if matches!(e, TnError::BadApiKey | TnError::BadPassword | TnError::KeyExpired | TnError::Denied(_) | TnError::NeedsSignIn) {
+                    remember_refused(&server.id, stored, e.clone());
+                }
                 Err(e)
             }
         }
@@ -432,5 +487,29 @@ impl Drop for Subscription {
                 });
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_refused_sign_in_waits_for_a_new_one() {
+        let refused = |id: &str, stored: &str| super::refused(id, stored, AuthMethod::ApiKey);
+        assert!(refused("t-1", "old").is_none());
+        remember_refused("t-1", "old".into(), TnError::KeyExpired);
+        assert!(matches!(refused("t-1", "old"), Some(TnError::KeyExpired)));
+        assert!(refused("t-1", "new").is_none() && refused("t-2", "old").is_none());
+        // Known from an earlier process only.
+        REFUSED.lock().unwrap().clear();
+        assert!(matches!(refused("t-1", "old"), Some(TnError::BadApiKey)));
+        forget_refused("t-1");
+        assert!(refused("t-1", "old").is_none());
+        // A code is wanted: only this process keeps quiet.
+        remember_refused("t-3", "old".into(), TnError::NeedsSignIn);
+        assert!(matches!(refused("t-3", "old"), Some(TnError::NeedsSignIn)));
+        REFUSED.lock().unwrap().clear();
+        assert!(refused("t-3", "old").is_none());
     }
 }

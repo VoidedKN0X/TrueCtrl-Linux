@@ -286,7 +286,7 @@ pub fn group(win: &Window) -> gtk::Box {
         d.save(Some(w.widget()), gtk::gio::Cancellable::NONE, move |r| {
             let Ok(file) = r else { return };
             let text = export(&prefs::load(), &servers::all());
-            let ok = file.path().is_some_and(|p| std::fs::write(p, text).is_ok());
+            let ok = file.path().is_some_and(|p| crate::data::save_as::write(&p, text.as_bytes()).is_ok());
             w2.toast(if ok { t("Settings exported") } else { t("The settings file couldn't be saved") });
         });
     }));

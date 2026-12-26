@@ -51,6 +51,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
         if i > 0 {
             b.set_group(Some(&buttons[0]));
         }
+        widgets::wrap_name(b);
         seg.append(b);
     }
     buttons[0].set_active(true);

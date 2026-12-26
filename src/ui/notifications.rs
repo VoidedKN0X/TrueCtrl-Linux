@@ -345,7 +345,17 @@ fn disk_health(win: &Window, body: &gtk::Box, s: &prefs::Prefs, rebuild: &Rc<dyn
         None => {
             let (token, tok) = (token.clone(), tok.clone());
             rt::spawn_local(async move {
-                let saved = rt::run(async { tokio::task::spawn_blocking(servers::ntfy_token).await.unwrap_or_default() }).await;
+                let saved = loop {
+                    match rt::run(async { tokio::task::spawn_blocking(servers::ntfy_token).await.unwrap_or(Err(servers::Unread::Silent)) }).await {
+                        Ok(s) => break s,
+                        Err(servers::Unread::Damaged) => break String::new(),
+                        // Not known yet: asked again while the page is there, and saving waits as well.
+                        Err(_) => gtk::glib::timeout_future_seconds(2).await,
+                    }
+                    if tok.root().is_none() {
+                        return;
+                    }
+                };
                 if tok.text().is_empty() {
                     tok.set_text(&saved);
                 }

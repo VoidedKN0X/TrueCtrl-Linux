@@ -154,7 +154,7 @@ fn read_file() -> File {
     }
     if state == State::Damaged {
         // (A copy of the file as it was is kept, intact.rs.)
-        let _ = write_file(&f);
+        crate::saved::tell(write_file(&f));
     }
     f
 }
@@ -251,10 +251,56 @@ pub fn by_id(id: &str) -> Option<Server> {
     all().into_iter().find(|s| s.id == id)
 }
 
-/// Like [secrets]. Err: the keyring doesn't answer, so it isn't known what is saved.
-pub fn try_secrets(id: &str) -> Result<Secrets, ()> {
-    keys::find(keys::CREDENTIALS, false)?;
-    Ok(secrets(id))
+/// Something is saved, but it can't be read. (That is never the same as nothing: an empty key or password isn't sent
+/// in its place, as it counts as a wrong one on the server.)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unread {
+    /// The keyring doesn't answer.
+    Silent,
+    /// Sealed, and TrueCtrl is locked or was in between.
+    Locked,
+    Damaged,
+}
+
+fn read(stored: &str) -> Result<String, Unread> {
+    if stored.is_empty() {
+        return Ok(String::new());
+    }
+    keys::find(keys::CREDENTIALS, false).map_err(|()| Unread::Silent)?;
+    let inner = keys::decrypt_secret(stored);
+    if inner.is_empty() {
+        return Err(Unread::Damaged);
+    }
+    if !lock::is_sealed(&inner) {
+        return Ok(inner);
+    }
+    unsealed(&inner)
+}
+
+fn unsealed(inner: &str) -> Result<String, Unread> {
+    let (at, open) = (lock::locks(), lock::is_open());
+    match lock::open(inner) {
+        Some(p) => Ok(p),
+        None if !open || !lock::is_open() || lock::locks() != at => Err(Unread::Locked),
+        None => Err(Unread::Damaged),
+    }
+}
+
+/// The saved sign-in of `id` as it is in the file: another text after every new sign-in.
+pub fn stored(id: &str, auth: AuthMethod) -> String {
+    let f = read_file();
+    let s = f.secrets.get(id);
+    s.map(|s| if auth == AuthMethod::ApiKey { s.api_key.clone() } else { s.password.clone() }).unwrap_or_default()
+}
+
+/// What to sign in to `id` with. Empty only when none is saved.
+pub fn sign_in(id: &str, auth: AuthMethod) -> Result<String, Unread> {
+    let f = read_file();
+    let Some(s) = f.secrets.get(id) else { return Ok(String::new()) };
+    read(match auth {
+        AuthMethod::ApiKey => &s.api_key,
+        AuthMethod::Password => &s.password,
+    })
 }
 
 /// The decrypted secrets of `id` (any thread). Empty fields while sealed and locked.
@@ -269,9 +315,9 @@ pub fn has_api_key(id: &str) -> bool {
     !secrets(id).api_key.trim().is_empty()
 }
 
-/// The ntfy access token for disk-health posts; "" when none, or while sealed and locked.
-pub fn ntfy_token() -> String {
-    dec(&read_file().ntfy_token)
+/// The ntfy access token for disk-health posts; "" when none is saved.
+pub fn ntfy_token() -> Result<String, Unread> {
+    read(&read_file().ntfy_token)
 }
 
 pub fn save_ntfy_token(token: &str) -> anyhow::Result<()> {
@@ -372,6 +418,7 @@ pub fn remove(id: &str) -> anyhow::Result<()> {
         write_file(&f)?;
     }
     crate::data::cache::forget_server(id);
+    crate::api::conn::forget_refused(id);
     prefs::update(|p| {
         if p.active_server == id {
             p.active_server.clear();
@@ -409,6 +456,8 @@ fn reseal(seal: bool) -> anyhow::Result<()> {
         }
         let plain = dec(e);
         if plain.is_empty() {
+            // (Locked in between: not a damaged one, so the lock's key is still needed.)
+            anyhow::ensure!(!lock::is_sealed(&keys::decrypt_secret(e)) || lock::is_open(), Locked);
             return Ok(());
         }
         *e = enc(&plain, seal)?;
@@ -441,5 +490,18 @@ mod tests {
         assert_eq!(normalize("[fd00::1]").as_deref(), Some("https://[fd00::1]"));
         assert_eq!(normalize("ftp://x"), None);
         assert_eq!(normalize(""), None);
+    }
+
+    #[test]
+    fn what_cannot_be_read_is_not_nothing() {
+        use super::{Unread, unsealed};
+        use crate::data::{keys, lock};
+        // (No key: as while it's locked. A key of its own would stand in the way of other tests.)
+        let whole = format!("{}{}", lock::SEALED_PREFIX, keys::b64(&keys::seal(&[7; 32], b"1-mockkey")));
+        assert_eq!(unsealed(&whole), Err(Unread::Locked));
+        assert_eq!(unsealed(&whole[..whole.len() - 6]), Err(Unread::Locked));
+        assert!(matches!(crate::api::TnError::from(Unread::Locked), crate::api::TnError::Locked));
+        assert!(crate::api::TnError::from(Unread::Damaged).needs_user());
+        assert!(!crate::api::TnError::from(Unread::Silent).needs_user());
     }
 }

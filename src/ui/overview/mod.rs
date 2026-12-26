@@ -373,7 +373,7 @@ fn system_inner(win: &Window, info: Option<&SystemInfo>, pools: &[PoolInfo], liv
     if rt.cpu.len() >= 2 {
         hero.append(&cpu_bars(rt.cpu.clone()));
     } else if live {
-        hero.append(&gtk::Label::builder().label(t("Waiting for live graphs…")).xalign(0.0).css_classes(["mono"]).build());
+        hero.append(&gtk::Label::builder().label(t("Waiting for live graphs…")).xalign(0.0).wrap(true).css_classes(["mono"]).build());
     }
     if let Some(i) = info.filter(|i| !i.model.is_empty()) {
         hero.append(&gtk::Label::builder().label(&i.model).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "hero-model"]).build());
@@ -386,7 +386,9 @@ fn system_inner(win: &Window, info: Option<&SystemInfo>, pools: &[PoolInfo], liv
     let pool_used: i64 = pools.iter().map(|p| p.allocated).sum();
     let pool_fraction = if pool_size > 0 { Some(pool_used as f64 / pool_size as f64) } else { None };
     if mem_total > 0 || pool_size > 0 {
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        // Large text: under each other; side by side they made every tab wider than the screen.
+        let large = gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()) > 98304 * 27 / 20;
+        let row = gtk::Box::new(if large { gtk::Orientation::Vertical } else { gtk::Orientation::Horizontal }, 10);
         row.set_homogeneous(true);
         let mem = metric_card(
             t("Memory"),

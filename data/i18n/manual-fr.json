@@ -48,5 +48,9 @@
 "What couldn't be read was not deleted.": "Ce qui n'a pas pu être lu n'a pas été supprimé.",
 "Try again": "Réessayer",
 "Settings: some are back to what they were at the start, so notifications may be off. Check them.": "Réglages : certains sont revenus à leur état initial, les notifications sont donc peut-être désactivées. Vérifiez-les.",
-"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Serveurs : l'un peut manquer (ajoutez-le à nouveau), et les autres sont maintenant en lecture seule, jusqu'à ce que vous le désactiviez."
+"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Serveurs : l'un peut manquer (ajoutez-le à nouveau), et les autres sont maintenant en lecture seule, jusqu'à ce que vous le désactiviez.",
+"This couldn't be saved. Is this phone's storage full?": "Impossible d'enregistrer. Le stockage de ce téléphone est-il plein ?",
+"This sign-in can't be read any more. Sign in again.": "Cette connexion ne peut plus être lue. Reconnectez-vous.",
+"{a0} refused the sign-in": "{a0} a refusé la connexion",
+"Sign in to {a0} again": "Reconnectez-vous à {a0}"
 }

@@ -237,17 +237,29 @@ fn evaluate(server: &Server, snapshot: &OverviewSnapshot, cfg: &Config, prev: &C
     }
 }
 
-/// Notified after two failed checks in a row, so a single blip doesn't wake anyone.
+/// Notified after two failed checks in a row, so a single blip doesn't wake anyone. A refused sign-in is told at once,
+/// and once until one is taken again, also when the server couldn't be reached just before.
 fn unreachable(server: &Server, cfg: &Config, prev: CheckState, error: &TnError, now: i64) -> CheckResult {
     let count = prev.unreachable_count + 1;
     let k = format!("{}:unreachable", server.id);
+    let signin = format!("{}:signin", server.id);
+    let title = match error {
+        TnError::BadApiKey | TnError::KeyExpired | TnError::BadPassword | TnError::Denied(_) => "{a0} refused the sign-in",
+        TnError::NeedsSignIn | TnError::SignInDamaged => "Sign in to {a0} again",
+        _ => "Can't reach {a0}",
+    };
+    let about_signin = title != "Can't reach {a0}";
+    let told = prev.active.contains(&signin) || (!about_signin && prev.active.contains(&k));
     let mut post = vec![];
-    if (count >= 2 || error.needs_user()) && !prev.active.contains(&k) && cfg.p.event_on(EV_UNREACHABLE) {
-        post.push(Alert { key: k.clone(), severity: Severity::Warning, title: f("Can't reach {a0}", &[("a0", &server.name)]), text: crate::ui::util::error_message(error, &server.host()), open: "overview" });
+    if (count >= 2 || error.needs_user()) && !told && cfg.p.event_on(EV_UNREACHABLE) {
+        post.push(Alert { key: k.clone(), severity: Severity::Warning, title: f(title, &[("a0", &server.name)]), text: crate::ui::util::error_message(error, &server.host()), open: "overview" });
     }
     let mut active = prev.active.clone();
     if !post.is_empty() {
         active.insert(k);
+        if about_signin {
+            active.insert(signin);
+        }
     }
     CheckResult { post, cancel: BTreeSet::new(), state: CheckState { active, unreachable_count: count, last_check_at: now, last_result: "failed".into(), ..prev } }
 }
@@ -289,7 +301,7 @@ async fn check_server(server: &Server, cfg: &Config, prev: CheckState) -> CheckR
             Err(e) => unreachable(server, cfg, prev, &e, now),
         },
         // It wasn't asked anything: nothing is known, and nothing is told.
-        Err(TnError::KeyringSilent) => CheckResult { post: vec![], cancel: BTreeSet::new(), state: prev },
+        Err(TnError::KeyringSilent | TnError::Locked) => CheckResult { post: vec![], cancel: BTreeSet::new(), state: prev },
         Err(e) => unreachable(server, cfg, prev, &e, now),
     };
     c.stop();
@@ -530,15 +542,16 @@ async fn run_disk_checks() -> Vec<(Vec<Alert>, BTreeSet<String>)> {
     let p = prefs::read();
     let list = servers::current();
     let many = list.len() > 1;
-    let token = if p.ntfy_post { tokio::task::spawn_blocking(servers::ntfy_token).await.unwrap_or_default() } else { String::new() };
-    let target = if p.ntfy_post { ntfy_target(&p.ntfy_server, &p.ntfy_topic, &token, &p.ntfy_cert_pin).ok() } else { None };
+    // (A token that can't be read: nothing is posted, not a post without it.)
+    let token = if p.ntfy_post { tokio::task::spawn_blocking(servers::ntfy_token).await.ok().and_then(|r| r.ok()) } else { None };
+    let target = token.and_then(|token| ntfy_target(&p.ntfy_server, &p.ntfy_topic, &token, &p.ntfy_cert_pin).ok());
     let mut out = vec![];
     for s in list {
         let id = s.id.clone();
         let Ok(Ok(prev)) = tokio::task::spawn_blocking(move || cache::note::<DiskHealthState>("disk-health", &id)).await else { continue };
         let now = crate::fmt::now_ms();
         let (c, caps) = connect(&s).await;
-        let silent = matches!(caps, Err(TnError::KeyringSilent));
+        let silent = matches!(caps, Err(TnError::KeyringSilent | TnError::Locked));
         let input = match caps {
             Ok(caps) => {
                 let (pools, alerts, smart) = tokio::join!(
@@ -1182,6 +1195,27 @@ pub fn start(app: &adw::Application) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refused_sign_in_is_told_once() {
+        let server = Server { id: "one".into(), name: "Tank".into(), ..Default::default() };
+        let cfg = Config { p: Default::default(), many_servers: false };
+        let mut state = CheckState::default();
+        let mut check = |e: TnError| {
+            let r = unreachable(&server, &cfg, state.clone(), &e, 1);
+            state = r.state;
+            r.post.iter().map(|a| a.title.clone()).collect::<Vec<_>>()
+        };
+        // First away, then back with another password: both are told, each once.
+        let away = || TnError::Unreachable("x".into());
+        assert_eq!((check(away()), check(away()), check(away())), (vec![], vec!["Can't reach Tank".into()], vec![]));
+        assert_eq!(check(TnError::BadPassword), ["Tank refused the sign-in"]);
+        for e in [TnError::BadPassword, away(), TnError::BadPassword] {
+            assert!(check(e).is_empty());
+        }
+        let r = evaluate(&server, &OverviewSnapshot::default(), &cfg, &state, 2);
+        assert!(r.state.active.is_empty() && r.cancel.contains("one:unreachable"));
+    }
 
     /// The keyring stays silent for a while: one notification, not one per check, and the note is sealed afterwards.
     #[test]

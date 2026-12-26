@@ -129,20 +129,21 @@ fn content(win: &Window) -> gtk::Box {
                 lock::disable_biometric();
                 return;
             }
-            let w = w.clone();
-            rt::spawn_local(async move {
-                if !lock_ui::fingerprint_available().await {
-                    w.toast(t("Set up a fingerprint on this phone first"));
-                } else if !(lock_ui::verify_fingerprint().await && lock::enable_biometric(&lock_ui::fingers().await.unwrap_or_default())) {
-                    w.toast(t("Couldn't set up fingerprint unlock"));
+            let w2 = w.clone();
+            lock_ui::turn_on_finger(&w, move |_| {
+                // (Settings was built again when the PIN page closed: this once more, with the switch as it is.)
+                if let Some(p) = w2.nav().visible_page() {
+                    p.emit_by_name::<()>("showing", &[]);
                 }
             });
         });
+        // Left without the PIN: the switch shows the real state again.
+        bio.connect_map(|r| r.set_active(lock::biometric_enabled()));
         g.add(&bio);
         // Without a reader or an enrolled finger, say so.
         let b2 = bio.clone();
         rt::spawn_local(async move {
-            if !lock_ui::fingerprint_available().await && !lock::biometric_enabled() {
+            if !crate::data::fprint::available().await && !lock::biometric_enabled() {
                 b2.set_subtitle(t("Set up a fingerprint on this phone first"));
             }
         });

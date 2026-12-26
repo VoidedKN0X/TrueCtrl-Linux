@@ -158,7 +158,7 @@ pub fn connection_banner(win: &Window) -> gtk::Box {
             let needs_setup = cert
                 || matches!(
                     error,
-                    TnError::NeedsSignIn | TnError::BadApiKey | TnError::KeyExpired | TnError::BadPassword | TnError::Denied(_) | TnError::InsecureAddress | TnError::ApiKeyOverHttp | TnError::RedirectsToHttps
+                    TnError::NeedsSignIn | TnError::SignInDamaged | TnError::BadApiKey | TnError::KeyExpired | TnError::BadPassword | TnError::Denied(_) | TnError::InsecureAddress | TnError::ApiKeyOverHttp | TnError::RedirectsToHttps
                 );
             let label = if needs_setup { if cert { t("Check again") } else { t("Sign in again") } } else { t("Retry") };
             let btn = gtk::Button::builder().label(label).css_classes(["flat"]).halign(gtk::Align::End).build();

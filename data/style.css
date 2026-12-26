@@ -194,3 +194,5 @@ list.flat-list.ov-pools > row:not(:first-child) { border-top: none; }
 .ctrl-blur-source { background-color: var(--window-bg-color); }
 /* Messages above the floating tab bar. */
 toastoverlay.above-bar > toast { margin-bottom: 76px; }
+/* A message of many lines keeps its words inside: as round as on one line, not a circle at its ends. */
+toastoverlay > toast { border-radius: 26px; }

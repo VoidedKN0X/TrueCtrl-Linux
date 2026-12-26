@@ -185,17 +185,13 @@ pub fn read() -> Prefs {
     }
     if state == State::Damaged {
         // (A copy of the file as it was is kept, intact.rs.)
-        if let Ok(j) = serde_json::to_vec_pretty(&p) {
-            let _ = intact::write(&path(), &j);
-        }
+        crate::saved::json(&p, |b| intact::write(&path(), b));
     }
     p
 }
 
 pub fn save(p: &Prefs) {
-    if let Ok(j) = serde_json::to_vec_pretty(p) {
-        let _ = intact::write(&path(), &j);
-    }
+    crate::saved::json(p, |b| intact::write(&path(), b));
     let _ = CACHE.try_with(|c| c.replace(Some(p.clone())));
     let list: Vec<_> = WATCHERS
         .try_with(|w| {

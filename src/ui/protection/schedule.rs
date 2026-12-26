@@ -11,7 +11,7 @@ use crate::i18n::{f, t};
 fn weekday(dow: i64) -> String {
     let d = if dow == 7 { 0 } else { dow.clamp(0, 6) };
     // 7 January 2024 was a Sunday.
-    glib::DateTime::from_local(2024, 1, 7 + d as i32, 12, 0, 0.0).ok().and_then(|x| x.format("%A").ok()).map(|s| s.to_string()).unwrap_or_default()
+    glib::DateTime::from_local(2024, 1, 7 + d as i32, 12, 0, 0.0).ok().map(|x| crate::i18n::format_date(&x, "%A")).unwrap_or_default()
 }
 
 /// A schedule in words when it's a common one ("Every day at 00:00"), otherwise as cron fields.

@@ -1268,5 +1268,10 @@
 "What couldn't be read was not deleted.": "Was nicht gelesen werden konnte, wurde nicht gelöscht.",
 "Try again": "Erneut versuchen",
 "Settings: some are back to what they were at the start, so notifications may be off. Check them.": "Einstellungen: Einige sind wieder wie am Anfang, daher sind Benachrichtigungen vielleicht aus. Prüfe sie.",
-"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Server: Einer kann fehlen (füge ihn wieder hinzu), und die anderen sind jetzt schreibgeschützt, bis du das ausschaltest."
+"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Server: Einer kann fehlen (füge ihn wieder hinzu), und die anderen sind jetzt schreibgeschützt, bis du das ausschaltest.",
+"Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
+"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"This sign-in can't be read any more. Sign in again.": "Diese Anmeldung kann nicht mehr gelesen werden. Melde dich erneut an.",
+"{a0} refused the sign-in": "{a0} hat die Anmeldung abgelehnt",
+"Sign in to {a0} again": "Melde dich erneut bei {a0} an"
 }

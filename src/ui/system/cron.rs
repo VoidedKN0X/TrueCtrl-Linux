@@ -17,7 +17,7 @@ const ICON: &str = "alarm-symbolic";
 fn weekday(dow: u32) -> String {
     // 2024-01-07 was a Sunday.
     let day = if dow == 7 { 0 } else { dow.min(6) } as i32;
-    gtk::glib::DateTime::from_local(2024, 1, 7 + day, 12, 0, 0.0).ok().and_then(|d| d.format("%A").ok()).map(|s| s.to_string()).unwrap_or_default()
+    gtk::glib::DateTime::from_local(2024, 1, 7 + day, 12, 0, 0.0).ok().map(|d| crate::i18n::format_date(&d, "%A")).unwrap_or_default()
 }
 
 /// A schedule in words when it's a common one ("Every day at 00:00"), otherwise as cron fields (ScheduleText.kt).

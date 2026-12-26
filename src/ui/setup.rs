@@ -509,7 +509,7 @@ fn connect_now(ctx: &Rc<Ctx>, base: String) {
             let result = match method {
                 AuthMethod::ApiKey => {
                     let key = match kept_id {
-                        Some(id) => tokio::task::spawn_blocking(move || servers::secrets(&id).api_key).await.unwrap_or_default(),
+                        Some(id) => tokio::task::spawn_blocking(move || servers::sign_in(&id, AuthMethod::ApiKey)).await.unwrap_or(Err(servers::Unread::Silent))?,
                         None => typed_key.clone(),
                     };
                     auth::login_api_key(&s, &u4, &key).await.map(|r| (r, key))

@@ -1268,5 +1268,10 @@
 "What couldn't be read was not deleted.": "Wat niet gelezen kon worden, is niet verwijderd.",
 "Try again": "Opnieuw proberen",
 "Settings: some are back to what they were at the start, so notifications may be off. Check them.": "Instellingen: sommige staan weer zoals in het begin, dus meldingen staan misschien uit. Kijk ze na.",
-"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Servers: er kan er een ontbreken (voeg hem opnieuw toe), en de andere zijn nu alleen-lezen, tot je dat uitzet."
+"Servers: one may be missing (add it again), and the others are read-only now, until you turn that off.": "Servers: er kan er een ontbreken (voeg hem opnieuw toe), en de andere zijn nu alleen-lezen, tot je dat uitzet.",
+"Touch the fingerprint sensor": "Raak de vingerafdruksensor aan",
+"This couldn't be saved. Is this phone's storage full?": "Dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?",
+"This sign-in can't be read any more. Sign in again.": "Deze aanmelding kan niet meer worden gelezen. Meld je opnieuw aan.",
+"{a0} refused the sign-in": "{a0} heeft de aanmelding geweigerd",
+"Sign in to {a0} again": "Meld je opnieuw aan bij {a0}"
 }

@@ -66,6 +66,8 @@ pub enum TnError {
     NeedsSignIn,
     /// The phone's keyring doesn't answer, so the saved sign-in can't be read now. (That isn't a session that ended.)
     KeyringSilent,
+    /// The saved sign-in is damaged: nothing was sent.
+    SignInDamaged,
     /// The connection isn't signed in (any more).
     NotAuthenticated,
     /// Signed in, but this user lacks the role for this call.
@@ -86,6 +88,17 @@ pub enum TnError {
     Locked,
 }
 
+impl From<crate::data::servers::Unread> for TnError {
+    fn from(u: crate::data::servers::Unread) -> Self {
+        use crate::data::servers::Unread;
+        match u {
+            Unread::Silent => TnError::KeyringSilent,
+            Unread::Locked => TnError::Locked,
+            Unread::Damaged => TnError::SignInDamaged,
+        }
+    }
+}
+
 impl std::fmt::Display for TnError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         // Plain words for logs and debugging; screens show crate::ui::util::error_message instead.
@@ -102,6 +115,7 @@ impl std::fmt::Display for TnError {
             TnError::BadOtp => f.write_str("wrong one-time password"),
             TnError::Denied(d) => write!(f, "denied {}", d.clone().unwrap_or_default()),
             TnError::NeedsSignIn => f.write_str("needs sign-in"),
+            TnError::SignInDamaged => f.write_str("the saved sign-in is damaged"),
             TnError::KeyringSilent => f.write_str("the keyring doesn't answer"),
             TnError::NotAuthenticated => f.write_str("not authenticated"),
             TnError::Forbidden(d) => write!(f, "forbidden {}", d.clone().unwrap_or_default()),
@@ -133,6 +147,7 @@ impl TnError {
                 | TnError::BadOtp
                 | TnError::Denied(_)
                 | TnError::NeedsSignIn
+                | TnError::SignInDamaged
                 | TnError::InsecureAddress
                 | TnError::ApiKeyOverHttp
                 | TnError::RedirectsToHttps
