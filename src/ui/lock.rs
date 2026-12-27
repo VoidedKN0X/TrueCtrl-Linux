@@ -555,10 +555,17 @@ impl Drop for Stay {
     }
 }
 
+/// True while the page that shows now stays in front: a question to the reader belongs to that page, and ends with it.
+pub fn page_stays(win: &Window) -> impl Fn() -> bool + Clone + 'static {
+    let nav = win.nav().clone();
+    let page = nav.visible_page();
+    move || nav.visible_page() == page
+}
+
 /// Settings' switch "Unlock with fingerprint" goes on: the PIN first, then the finger once. `then` runs at the end, whichever
 /// way it went (not when the PIN page was left: the switch is right again when Settings shows).
 pub fn turn_on_finger(win: &Window, then: impl Fn(bool) + 'static) {
-    let (win, then) = (win.clone(), Rc::new(then));
+    let (win, then, stays) = (win.clone(), Rc::new(then), page_stays(win));
     rt::spawn_local(async move {
         if !fprint::available().await {
             win.toast(t("Set up a fingerprint on this phone first"));
@@ -566,11 +573,11 @@ pub fn turn_on_finger(win: &Window, then: impl Fn(bool) + 'static) {
         }
         let w = win.clone();
         pin_request(&win, Request::Fingerprint, move || {
-            let (w, at, then) = (w.clone(), lock::locks(), then.clone());
+            let (w, at, then, stays) = (w.clone(), lock::locks(), then.clone(), stays.clone());
             let front = w.widget().clone();
             w.toast(t("Touch the fingerprint sensor"));
             rt::spawn_local(async move {
-                let matched = fprint::ask(None, || lock::locks() == at && front.is_active()).await == fprint::Answer::Match;
+                let matched = fprint::ask(None, || lock::locks() == at && front.is_active() && stays()).await == fprint::Answer::Match;
                 // (No answer about the fingers: nothing to compare with at the next lock.)
                 let fingers = if matched { fprint::fingers().await.filter(|f| !f.is_empty()) } else { None };
                 let ok = lock::locks() == at && fingers.is_some_and(|f| lock::enable_biometric(&f));

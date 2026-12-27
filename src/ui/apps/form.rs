@@ -436,6 +436,7 @@ impl Form {
         b.append(&items);
         let add = gtk::Button::builder().css_classes(["form-add"]).halign(gtk::Align::Start).build();
         add.set_child(Some(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label(f("Add {a0}", &[("a0", &item.label)])).build()));
+        crate::ui::fit::button(&add);
         b.append(&add);
         let fill: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
         let enabled = q.editable();
@@ -454,7 +455,7 @@ impl Form {
                     let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
                     card.add_css_class("form-list-item");
                     let head = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                    let title = gtk::Label::builder().label(f("{a0} {a1}", &[("a0", &item.label), ("a1", &(i + 1))])).xalign(0.0).hexpand(true).css_classes(["heading"]).build();
+                    let title = gtk::Label::builder().label(f("{a0} {a1}", &[("a0", &item.label), ("a1", &(i + 1))])).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build();
                     head.append(&title);
                     if enabled {
                         let del = gtk::Button::builder().icon_name("edit-delete-symbolic").tooltip_text(t("Remove")).css_classes(["flat", "error-text"]).build();

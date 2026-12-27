@@ -13,12 +13,17 @@ pub fn avatar(win: &Window) -> gtk::Widget {
     let b = gtk::Button::builder().tooltip_text(t("You")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
     let fill = {
         let b = b.clone();
-        move || match session::active() {
-            Some(s) => {
-                b.set_icon_name("");
-                b.set_label(&s.initial());
+        move || {
+            match session::active() {
+                Some(s) => {
+                    b.set_icon_name("");
+                    b.set_label(&s.initial());
+                }
+                None => b.set_icon_name("avatar-default-symbolic"),
             }
-            None => b.set_icon_name("avatar-default-symbolic"),
+            // (Its text, the initial, is its name otherwise.)
+            b.reset_relation(gtk::AccessibleRelation::LabelledBy);
+            b.update_property(&[gtk::accessible::Property::Label(t("You"))]);
         }
     };
     fill();
