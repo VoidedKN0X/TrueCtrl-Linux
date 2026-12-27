@@ -427,6 +427,7 @@ pub fn lock_screen(win: &Window) {
     }
     let finger = gtk::Button::builder().css_classes(["pill"]).build();
     finger.set_child(Some(&adw::ButtonContent::builder().icon_name("auth-fingerprint-symbolic").label(t("Use fingerprint")).build()));
+    crate::ui::fit::button(&finger);
     let bio = lock::biometric_enabled() && !lock::pin_required();
     finger.set_visible(bio);
     p.bottom.append(&finger);
