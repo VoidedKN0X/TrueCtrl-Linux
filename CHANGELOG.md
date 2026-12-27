@@ -4,6 +4,13 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.20 (2026-12-27)
+
+Leaving Settings while TrueCtrl asked for your finger could still turn fingerprint unlock on. The question now ends when you leave the page. (Seen on a Fairphone 6 with a stand-in fingerprint reader; not tried with a real finger.)
+
+- A screen reader says what the account button is, not only its letter.
+- With very large text the form with an app's settings fits the screen; its headings and button wrap.
+
 ## v1.0.19 (2026-12-27)
 
 - With very large text and fingerprint unlock on, the lock page was wider than the screen in German and Dutch. It fits now, and the words of the fingerprint button take two lines.
