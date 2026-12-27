@@ -4,6 +4,12 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.19 (2026-12-27)
+
+- With very large text and fingerprint unlock on, the lock page was wider than the screen in German and Dutch. It fits now, and the words of the fingerprint button take two lines.
+
+Tried on a Fairphone 6 and on a PC with the phone's system, with a stand-in server and a stand-in fingerprint reader, with the update from 1.0.18; the PIN, the sign-in and the settings stay. Not tried with a real finger.
+
 ## v1.0.18 (2026-12-26)
 
 Better:
