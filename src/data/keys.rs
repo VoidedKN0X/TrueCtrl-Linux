@@ -56,7 +56,7 @@ enum Found {
 }
 
 async fn fetch(kind: &'static str) -> Found {
-    match keyring(kind, Secret::Get).await {
+    match keyring(kind, Secret::GetKey).await {
         Ok(Some(s)) => match base64::engine::general_purpose::STANDARD.decode(&s) {
             Ok(b) if b.len() == 32 => {
                 let mut k = [0u8; 32];
@@ -70,9 +70,10 @@ async fn fetch(kind: &'static str) -> Found {
     }
 }
 
+/// Never in the place of a key that is there (the caller reads it back).
 async fn store(kind: &'static str, key: [u8; 32]) -> bool {
     let v = base64::engine::general_purpose::STANDARD.encode(key);
-    keyring(kind, Secret::Put { label: label(kind), value: v.into_bytes() }).await.is_ok()
+    keyring(kind, Secret::PutNew { label: label(kind), value: v.into_bytes() }).await.is_ok()
 }
 
 fn cached(kind: &str) -> Option<[u8; 32]> {
