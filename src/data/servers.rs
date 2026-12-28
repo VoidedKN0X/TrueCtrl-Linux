@@ -444,7 +444,7 @@ fn reseal(seal: bool) -> anyhow::Result<()> {
     let mut f = read_file();
     // What the keyring can't open now reads as empty: never written back like that, nor taken for unsealed.
     if keys::find(keys::CREDENTIALS, false).is_err() {
-        anyhow::bail!("{}", t("Couldn't open the keyring to keep your sign-ins safe."));
+        return Err(crate::ui::util::Message(t("Couldn't open the keyring to keep your sign-ins safe.").into()).into());
     }
     if lock::enabled() && !lock::is_open() && has_sealed(&f) {
         return Err(Locked.into());

@@ -179,7 +179,7 @@ pub fn encrypt_secret(plain: &str) -> anyhow::Result<String> {
     if plain.is_empty() {
         return Ok(String::new());
     }
-    let key = get(CREDENTIALS, true).ok_or_else(|| anyhow::anyhow!("{}", crate::i18n::t("Couldn't open the keyring to keep your sign-ins safe.")))?;
+    let key = get(CREDENTIALS, true).ok_or_else(|| anyhow::Error::new(crate::ui::util::Message(crate::i18n::t("Couldn't open the keyring to keep your sign-ins safe.").into())))?;
     Ok(b64(&seal(&key, plain.as_bytes())))
 }
 
