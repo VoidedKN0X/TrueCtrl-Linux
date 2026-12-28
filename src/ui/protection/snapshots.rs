@@ -518,6 +518,10 @@ impl Screen {
         err.set_visible(false);
         b.append(&err);
         let rec = gtk::CheckButton::builder().label(t("Also snapshot child datasets")).build();
+        if let Some(l) = rec.last_child().and_downcast::<gtk::Label>() {
+            l.set_wrap(true);
+            l.set_xalign(0.0);
+        }
         b.append(&rec);
         d.set_extra_child(Some(&b));
         d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Take snapshot"))]);
@@ -543,6 +547,7 @@ impl Screen {
             let (ds, recursive) = (dataset.clone(), rec.is_active());
             s.act(t("Snapshot taken").into(), move |c, ns| async move { api::create_snapshot(&c, ns, &ds, &name, recursive).await });
         });
+        d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
         d.present(Some(self.win.widget()));
         entry2.grab_focus();
     }

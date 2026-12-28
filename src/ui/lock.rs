@@ -581,7 +581,8 @@ pub fn turn_on_finger(win: &Window, then: impl Fn(bool) + 'static) {
                 // (No answer about the fingers: nothing to compare with at the next lock.)
                 let fingers = if matched { fprint::fingers().await.filter(|f| !f.is_empty()) } else { None };
                 let ok = lock::locks() == at && fingers.is_some_and(|f| lock::enable_biometric(&f));
-                if !ok && lock::locks() == at {
+                // (Settings was left: the question ended with it, there is nothing to say.)
+                if !ok && lock::locks() == at && stays() {
                     w.toast(t("Couldn't set up fingerprint unlock"));
                 }
                 then(ok);

@@ -26,8 +26,10 @@ pub fn typed_confirm(win: &Window, title: &str, body: &str, expected: &str, conf
     let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let checks: Vec<gtk::CheckButton> = extra.iter().map(|(l, v)| gtk::CheckButton::builder().label(l).active(*v).build()).collect();
     for c in &checks {
-        if let Some(l) = c.child().and_downcast::<gtk::Label>() {
+        // (child() is empty for a box made with label(): the text is its last part.)
+        if let Some(l) = c.last_child().and_downcast::<gtk::Label>() {
             l.set_wrap(true);
+            l.set_xalign(0.0);
         }
         b.append(c);
     }
@@ -55,6 +57,7 @@ pub fn typed_confirm(win: &Window, title: &str, body: &str, expected: &str, conf
             on(checks.iter().map(|c| c.is_active()).collect());
         }
     });
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win.widget()));
     entry.grab_focus();
 }

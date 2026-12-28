@@ -27,8 +27,8 @@ pub(super) fn toast_action(win: &Window, text: &str, label: &str, on: impl Fn() 
         win.toast(text);
         return;
     };
-    let toast = adw::Toast::builder().title(gtk::glib::markup_escape_text(text)).button_label(label).timeout(6).build();
-    toast.connect_button_clicked(move |_| on());
+    let toast = adw::Toast::builder().timeout(6).build();
+    crate::ui::toast_button::set(&toast, text, label, on);
     overlay.add_toast(toast);
 }
 

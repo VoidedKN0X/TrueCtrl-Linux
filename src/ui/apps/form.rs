@@ -572,7 +572,9 @@ fn set_help(help: &gtk::Label, base: &str, problem: Option<Problem>, q: &AppQues
         Some(r) => format!("{} ({r})", problem_text(p)),
         None => problem_text(p).to_string(),
     });
-    let text = [p, Some(base.to_string()).filter(|b| !b.trim().is_empty())].into_iter().flatten().collect::<Vec<_>>().join("  ");
+    // ("Required" says it already: not "(required)" as well.)
+    let base = base.split("  ").filter(|b| !matches!(problem, Some(Problem::Required)) || *b != t("(required)")).collect::<Vec<_>>().join("  ");
+    let text = [p, Some(base).filter(|b| !b.trim().is_empty())].into_iter().flatten().collect::<Vec<_>>().join("  ");
     help.set_label(&text);
     help.set_visible(!text.is_empty());
     if problem.is_some() {

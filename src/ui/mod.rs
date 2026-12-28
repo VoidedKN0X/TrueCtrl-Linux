@@ -22,6 +22,7 @@ pub mod storage;
 pub mod system;
 pub mod util;
 pub mod widgets;
+pub mod toast_button;
 pub mod window;
 pub mod you;
 
