@@ -135,6 +135,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
         });
     }
     key_box.append(&key);
+    widgets::follows_width(&key);
     ssh.add(&gtk::ListBoxRow::builder().activatable(false).child(&key_box).build());
     col.append(&ssh.root);
 

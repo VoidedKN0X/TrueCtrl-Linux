@@ -140,6 +140,7 @@ fn detail(win: &Window, e: &AuditEntry) {
         let tv = gtk::TextView::builder().editable(false).cursor_visible(false).monospace(true).wrap_mode(gtk::WrapMode::WordChar).css_classes(["sys-json"]).build();
         tv.buffer().set_text(&text);
         b.append(&tv);
+        widgets::follows_width(&tv);
         b.upcast::<gtk::Widget>()
     });
     let title = e.summary.clone().unwrap_or_else(|| e.event.clone());

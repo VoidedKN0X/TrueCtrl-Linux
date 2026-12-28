@@ -312,6 +312,7 @@ impl Form {
                 me.write(&p2, to_value(&s));
                 uh(tv2.upcast_ref());
             });
+            widgets::follows_width(&tv);
             tv.upcast()
         } else if q.secret() {
             // Passwords and keys: typed masked, with an eye to show them.
@@ -542,6 +543,7 @@ impl Form {
             }
         });
         b.append(&tv);
+        widgets::follows_width(&tv);
         b.append(&help);
         b.upcast()
     }
