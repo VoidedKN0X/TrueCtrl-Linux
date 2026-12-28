@@ -269,7 +269,7 @@ fn push_server_rows(win: &Window, push: &Group, endpoint: &str, s: &prefs::Prefs
         b.set_margin_end(14);
         b.set_margin_top(10);
         b.set_margin_bottom(10);
-        b.append(&gtk::Label::builder().label(t("Set it up in TrueNAS yourself")).xalign(0.0).css_classes(["heading"]).build());
+        b.append(&gtk::Label::builder().label(t("Set it up in TrueNAS yourself")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build());
         b.append(&gtk::Label::builder()
             .label(t("TrueCtrl can do this for you when your user has the Alert Write role. Otherwise, in the TrueNAS web UI:\n1. Open System › Alert Settings and add an alert service.\n2. Name: TrueCtrl. Type: Slack. Webhook URL: the push address above (tap it to copy).\n3. Level: Warning, then Send Test Alert and Save.\nTrueNAS has no ntfy type, but its Slack type sends each alert as a small JSON message that TrueCtrl understands."))
             .wrap(true)

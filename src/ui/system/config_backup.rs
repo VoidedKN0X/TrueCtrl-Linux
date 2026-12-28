@@ -41,6 +41,7 @@ pub fn open(win: &Window) {
     let hostname = super::hostname();
     let version = super::system_info().map(|i| i.version).unwrap_or_default();
     let d = adw::AlertDialog::new(Some(t("Configuration backup")), Some(t("Saves this server's configuration (its settings, users, shares and tasks; not the data in your pools) to a file you pick. You can upload that file in the TrueNAS web UI to restore it.")));
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     let seed = Rc::new(Cell::new(false));
     let keys = Rc::new(Cell::new(false));
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();

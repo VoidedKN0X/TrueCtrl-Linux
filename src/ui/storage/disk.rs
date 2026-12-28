@@ -365,7 +365,7 @@ fn smart_section(me: &Rc<State>, d: &DiskInfo, info: Option<&SmartInfo>, attribu
     let b = padded(8);
     let tests = info.map(|i| i.tests.as_slice()).unwrap_or(&[]);
     if let Some(p) = info.and_then(|i| i.running_progress) {
-        b.append(&gtk::Label::builder().label(f("Self-test running ({a0}%)", &[("a0", &p)])).xalign(0.0).css_classes(["heading"]).build());
+        b.append(&gtk::Label::builder().label(f("Self-test running ({a0}%)", &[("a0", &p)])).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["heading"]).build());
     }
     if let Some(h) = tests.iter().filter_map(|t| t.lifetime).max() {
         b.append(&widgets::text(&f("Powered on for {a0} hours", &[("a0", &h)]), &[]));
