@@ -4,6 +4,14 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.21 (2026-12-28)
+
+The questions before installing a TrueNAS update and before taking a snapshot fit on the screen again. In Dutch, and in every language with large text, they ran off to the right, and the Install button could be out of reach.
+- **Fixed:** The message after starting an update is shown whole, with its Jobs button under it when there is no room beside it.
+- **Fixed:** A required setting of an app no longer says it is required twice.
+- **Fixed:** "Couldn't set up fingerprint unlock" no longer shows up when you leave Settings while your finger is asked for.
+- **Fixed:** With large text, long button names in questions are whole, on two lines, instead of ending in "…".
+
 ## v1.0.20 (2026-12-27)
 
 Leaving Settings while TrueCtrl asked for your finger could still turn fingerprint unlock on. The question now ends when you leave the page. (Seen on a Fairphone 6 with a stand-in fingerprint reader; not tried with a real finger.)
