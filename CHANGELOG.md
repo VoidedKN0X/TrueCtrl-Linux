@@ -4,6 +4,24 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.22 (2026-12-29)
+
+when you turn the phone while typing, or the keyboard opens, the field you type in stays in sight and you go on typing in it. In long texts, such as the settings of an app or the networks of an NFS share, the page follows the line you write.
+
+**Better:** with the phone on its side there is more room. "Connection problem" takes one line there; tap on it to read what is wrong. While the keyboard is open it makes way for the field you type in.
+
+**Fixed:** without a connection and with the phone on its side, a page that wasn't loaded yet showed only half of its picture, and its text couldn't be reached. The page scrolls now.
+
+**Fixed:** Enter does what the main button does in the questions for a passphrase, a new group and the Proxmox VM.
+
+**Fixed:** "Forgot PIN?" only says it is done when TrueCtrl's keys are gone from the keyring too. If the keyring doesn't answer, the app lock stays on and you can try again. And when a sign-in can't be saved because of the keyring, TrueCtrl says so.
+
+**Fixed:** the app PIN and the saved sign-ins survive a change of the phone's keyring service (from gnome-keyring to oo7). Before, a PIN changed after such a switch could end up in the keyring twice. Found by testing on a PC. Also closed: in rare cases a check at the start could keep the app from opening (seen in another Ctrl app, not in this one).
+
+**Better:** at a large text size long answers, lines and texts in forms are shown whole, also after the phone was turned.
+
+Checked on a Fairphone 6 with a made-up server: update from 1.0.21 with a PIN, a wrong PIN refused, the server still there. The rest was checked on a PC with the phone's system.
+
 ## v1.0.21 (2026-12-28)
 
 The questions before installing a TrueNAS update and before taking a snapshot fit on the screen again. In Dutch, and in every language with large text, they ran off to the right, and the Install button could be out of reach.
