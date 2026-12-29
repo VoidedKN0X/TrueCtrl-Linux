@@ -53,8 +53,7 @@ Everything TrueCtrl for Android does, on a Linux phone:
   (run now, on and off) and the **configuration backup** saved to a file.
 - **Notifications**: background checks every 15 to 120 minutes, and TrueNAS alerts pushed within
   seconds through **your own ntfy server** (TrueCtrl can set it up on TrueNAS for you), with the
-  background checks as a fallback. With notifications on, TrueCtrl keeps running in the background and
-  starts when you log in.
+  background checks as a fallback. With notifications on, TrueCtrl keeps running in the background and starts when you log in. With [NtfyCtrl](https://github.com/VoidedKN0X/NtfyCtrl-Linux) installed and switched on, TrueCtrl doesn't keep running for this: NtfyCtrl's small service wakes it for each push or check.
 - **Disk health warnings** (off until you turn them on): a separate background check, every 15
   minutes to once a day, of pool status, the state and read/write/checksum errors of every disk in
   your pools, SMART self-test results (TrueNAS 25.04) and TrueNAS's disk alerts. Each new problem is
@@ -79,10 +78,13 @@ Everything TrueCtrl for Android does, on a Linux phone:
   "Forgot PIN?", which asks for the phone's own password and erases everything TrueCtrl keeps here, the lock last.
 - The **Ctrl Tonal** look of the Android app: every screen built from deep tones of one colour (soft
   light ones in light mode), cards as solid rounded blocks, the CPU load as a glowing ring, a floating
-  pill tab bar that blurs what scrolls under it, and a light haptic tick from switches and tabs. **Colour from wallpaper** (on by
+  pill tab bar that blurs what scrolls under it. **Colour from wallpaper** (on by
   default) takes the tones from your phone's accent colour instead of TrueCtrl's pink; **Reduce
   transparency** makes the tab bar solid. System, Light, Dark and Pure black themes, the system fonts,
   and a tablet layout.
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one when you hold
+  a snapshot and after a wrong PIN. They follow the phone's own feedback setting (feedbackd): on silent
+  nothing vibrates. The app has no switch of its own for them.
 - The easter egg: a pool that is exactly 42 % full tells you not to panic.
 
 ## Install on your phone (postmarketOS / Alpine, aarch64)
@@ -169,7 +171,7 @@ notifications are on), the notification permission prompt and notification chann
 notification text on the lock screen (that's Phosh's own setting),
 Material You's full wallpaper palette (the tones are worked out from
 the phone's accent colour instead), the themed (monochrome) launcher icon, and the
-Android Keystore/StrongBox (secrets and keys live in the keyring instead). On Android the ntfy app
+Android Keystore (secrets and keys live in the keyring instead). On Android the ntfy app
 receives pushes; here TrueCtrl subscribes to your ntfy server itself.
 
 ## Development
