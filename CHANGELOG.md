@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.23 (2026-12-29)
+
+**Fixed: a finger can move along the graphs of a disk to read the values.** Until now a drag to the right closed the page. A swipe that starts at the left edge of the screen still goes back. The "Read me" of an app in the catalog now scrolls when your finger is on the text; before, the page stood still and the text was marked instead. With a mouse you can still mark it and copy it. Short notices such as "Saved" stay on one line. Tested on a PC with the phone's system, a finger on its screen and a made-up server, in normal and in very large text. On a Fairphone 6, with a pointer: the update from 1.0.22 with a PIN, and a disk's graphs. Not tried: a real TrueNAS server, and a real finger on the phone.
+
 ## v1.0.22 (2026-12-29)
 
 when you turn the phone while typing, or the keyboard opens, the field you type in stays in sight and you go on typing in it. In long texts, such as the settings of an app or the networks of an NFS share, the page follows the line you write.
