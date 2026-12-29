@@ -144,6 +144,11 @@ pub fn connection_banner(win: &Window) -> gtk::Box {
             if matches!(error, TnError::Locked) || session::access().connected {
                 return;
             }
+            // With the keyboard open on its side there is room for the field you type in, and no more.
+            let room = room_for(&win);
+            if room == Room::Field {
+                return;
+            }
             let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
             b.add_css_class("banner");
             b.add_css_class("error");
@@ -152,8 +157,11 @@ pub fn connection_banner(win: &Window) -> gtk::Box {
             icon.set_valign(gtk::Align::Start);
             row.append(&icon);
             let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
-            texts.append(&gtk::Label::builder().label(t("Connection problem")).xalign(0.0).css_classes(["heading"]).build());
-            texts.append(&gtk::Label::builder().label(crate::ui::util::error_message(&error, &server.host())).wrap(true).xalign(0.0).build());
+            // On its side a phone has no room for more than one line: the page below it would be gone in large text.
+            let low = room == Room::Line;
+            let why = crate::ui::util::error_message(&error, &server.host());
+            texts.append(&gtk::Label::builder().label(t("Connection problem")).xalign(0.0).wrap(true).css_classes(["heading"]).build());
+            texts.append(&gtk::Label::builder().label(&why).wrap(true).xalign(0.0).visible(!low).build());
             texts.set_hexpand(true);
             row.append(&texts);
             b.append(&row);
@@ -173,14 +181,87 @@ pub fn connection_banner(win: &Window) -> gtk::Box {
                     session::reconnect();
                 }
             });
-            b.append(&btn);
+            if low {
+                b.set_tooltip_text(Some(&why));
+                // (There is no tooltip on a phone: a tap on the words says why.)
+                let (tap, w) = (gtk::GestureClick::new(), win.clone());
+                tap.connect_released(move |_, _, _, _| w.toast(&why));
+                texts.add_controller(tap);
+                btn.set_valign(gtk::Align::Center);
+                icon.set_valign(gtk::Align::Center);
+                texts.set_valign(gtk::Align::Center);
+                // (The button goes below the words where both don't fit, also in the moment of turning back.)
+                row.remove(&texts);
+                let line = adw::WrapBox::builder().child_spacing(12).justify(adw::JustifyMode::Spread).justify_last_line(true).hexpand(true).build();
+                line.append(&texts);
+                line.append(&btn);
+                row.append(&line);
+            } else {
+                b.append(&btn);
+            }
             holder.append(&b);
         }
     };
     fill();
     let f2 = fill.clone();
     session::watch_access(&holder, move || f2());
+    follow_room(win, &holder, fill);
     holder
+}
+
+/// What the window's height leaves for a notice above the page.
+#[derive(Clone, Copy, PartialEq)]
+enum Room {
+    /// Upright: all of it.
+    All,
+    /// On its side: one line.
+    Line,
+    /// On its side with the keyboard open: nothing.
+    Field,
+}
+
+fn room_for(win: &Window) -> Room {
+    match win.widget().surface().map_or(0, |s| s.height()) {
+        1..260 => Room::Field,
+        260..480 => Room::Line,
+        _ => Room::All,
+    }
+}
+
+/// Calls `f` when there is more or less room again, for as long as `owner` is there.
+fn follow_room(win: &Window, owner: &gtk::Box, f: impl Fn() + 'static) {
+    // (Kept by the owner: `f` holds the owner, and would keep it alive here.)
+    let f = crate::ui::release::tie(owner, Rc::new(f));
+    let (w, there) = (win.clone(), owner.downgrade());
+    let start = move |win: &adw::ApplicationWindow| {
+        let Some(surface) = win.surface() else { return };
+        let id: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
+        let (w, there, f, own, before) = (w.clone(), there.clone(), f.clone(), id.clone(), Cell::new(room_for(&w)));
+        let handler = surface.connect_layout(move |s, _, _| {
+            if there.upgrade().is_none() {
+                if let Some(id) = own.take() {
+                    s.disconnect(id);
+                }
+                return;
+            }
+            let room = room_for(&w);
+            if before.replace(room) != room {
+                let f = f.clone();
+                // (Not while the window is being laid out.)
+                glib::idle_add_local_once(move || {
+                    if let Some(f) = f.upgrade() {
+                        f();
+                    }
+                });
+            }
+        });
+        id.set(Some(handler));
+    };
+    if win.widget().surface().is_some() {
+        start(win.widget());
+    } else {
+        win.widget().connect_realize(start);
+    }
 }
 
 // ---------------------------------------------------------------- polling

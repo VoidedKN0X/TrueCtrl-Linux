@@ -71,7 +71,7 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
     empty_holder.set_margin_bottom(widgets::BOTTOM_CLEARANCE);
     let stack = gtk::Stack::builder().vexpand(true).build();
     stack.add_named(&scroller, Some("list"));
-    stack.add_named(&empty_holder, Some("empty"));
+    stack.add_named(&widgets::scroll(&empty_holder), Some("empty"));
     root.append(&stack);
 
     let render: Rc<dyn Fn()> = {

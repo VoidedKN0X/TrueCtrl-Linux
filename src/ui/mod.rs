@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #[cfg(feature = "testhooks")]
 pub mod frametest;
+pub mod calm;
+pub mod inview;
+pub mod room;
 pub mod fit;
 pub mod flat;
 pub mod glow;

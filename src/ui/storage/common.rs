@@ -302,7 +302,7 @@ impl Page {
         empty.set_vexpand(true);
         let stack = gtk::Stack::builder().vexpand(true).build();
         stack.add_named(&scroller, Some("body"));
-        stack.add_named(&empty, Some("empty"));
+        stack.add_named(&widgets::scroll(&empty), Some("empty"));
         outer.append(&stack);
         let (page, header) = widgets::page(title, &outer);
         // For checking long pages on a device: TRUECTRL_SCROLL=end shows their end.

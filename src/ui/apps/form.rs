@@ -313,6 +313,7 @@ impl Form {
                 uh(tv2.upcast_ref());
             });
             widgets::follows_width(&tv);
+            widgets::follows_cursor(&tv);
             tv.upcast()
         } else if q.secret() {
             // Passwords and keys: typed masked, with an eye to show them.
@@ -544,6 +545,7 @@ impl Form {
         });
         b.append(&tv);
         widgets::follows_width(&tv);
+        widgets::follows_cursor(&tv);
         b.append(&help);
         b.upcast()
     }

@@ -136,6 +136,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
     }
     key_box.append(&key);
     widgets::follows_width(&key);
+    widgets::follows_cursor(&key);
     ssh.add(&gtk::ListBoxRow::builder().activatable(false).child(&key_box).build());
     col.append(&ssh.root);
 
@@ -240,6 +241,7 @@ pub fn add_group(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>) {
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     let name = widgets::entry_row(t("Name"), "");
     name.set_input_purpose(gtk::InputPurpose::Url);
+    name.set_activates_default(true);
     list.append(&name);
     let smb = Rc::new(Cell::new(true));
     let s2 = smb.clone();
@@ -248,6 +250,7 @@ pub fn add_group(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>) {
     d.set_extra_child(Some(&list));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Add"))]);
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
+    d.set_default_response(Some("ok"));
     d.set_close_response("cancel");
     d.set_response_enabled("ok", false);
     let (d2, all) = (d.downgrade(), all.clone());

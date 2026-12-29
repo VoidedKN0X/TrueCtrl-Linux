@@ -565,6 +565,7 @@ impl Editor {
         tv.set_size_request(-1, 52);
         b.append(&tv);
         widgets::follows_width(&tv);
+        widgets::follows_cursor(&tv);
         let ph = widgets::text(&format!("{}: {placeholder}", t("Example")), &["dim-label", "caption"]);
         b.append(&ph);
         let row = gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&b).build();

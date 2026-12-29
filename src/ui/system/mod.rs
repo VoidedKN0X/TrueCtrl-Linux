@@ -384,12 +384,13 @@ fn edit_vm(win: &Window) {
         Some(t("Proxmox VM")),
         Some(t("If this TrueNAS runs as a Proxmox VM, enter its VM ID. TrueCtrl then offers to open it in ProxCtrl, for example to start it again after a shutdown. Leave it empty if it doesn't.")),
     );
-    let entry = adw::EntryRow::builder().title(t("VM ID")).text(server.proxmox_vm_id.map(|i| i.to_string()).unwrap_or_default()).input_purpose(gtk::InputPurpose::Digits).build();
+    let entry = adw::EntryRow::builder().title(t("VM ID")).text(server.proxmox_vm_id.map(|i| i.to_string()).unwrap_or_default()).input_purpose(gtk::InputPurpose::Digits).activates_default(true).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     list.append(&entry);
     d.set_extra_child(Some(&list));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Save"))]);
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
+    d.set_default_response(Some("ok"));
     d.set_close_response("cancel");
     fn parse(text: &str) -> Option<Option<i64>> {
         let text = text.trim();

@@ -487,7 +487,7 @@ fn unlock_dialog(me: &Rc<State>, d: &DatasetInfo) {
     let (dlg, b) = form_dialog(&f("Unlock {a0}", &[("a0", &d.id)]), Some(t("The passphrase is sent to TrueNAS once and never saved by TrueCtrl.")), t("Unlock"), false);
     dlg.set_response_enabled("ok", false);
     let list = boxed();
-    let pass = adw::PasswordEntryRow::builder().title(t("Passphrase")).build();
+    let pass = adw::PasswordEntryRow::builder().title(t("Passphrase")).activates_default(true).build();
     list.append(&pass);
     b.append(&list);
     {
