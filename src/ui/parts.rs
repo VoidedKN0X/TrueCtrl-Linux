@@ -537,7 +537,11 @@ pub fn line_chart(times: Vec<i64>, series: Vec<Series>, format: impl Fn(f64) -> 
     }
     {
         let (at, sx) = (at.clone(), start_x.clone());
-        drag.connect_drag_update(move |_, dx, _| at(sx.get() + dx));
+        drag.connect_drag_update(move |g, dx, dy| {
+            // By finger the page's "back" takes a drag to the right otherwise, and the page closes.
+            crate::ui::aside::right(g, dx, dy);
+            at(sx.get() + dx)
+        });
     }
     {
         let r = release.clone();
