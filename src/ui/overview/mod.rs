@@ -389,10 +389,11 @@ fn system_inner(win: &Window, info: Option<&SystemInfo>, pools: &[PoolInfo], liv
     let pool_used: i64 = pools.iter().map(|p| p.allocated).sum();
     let pool_fraction = if pool_size > 0 { Some(pool_used as f64 / pool_size as f64) } else { None };
     if mem_total > 0 || pool_size > 0 {
-        // Large text: under each other; side by side they made every tab wider than the screen.
-        let large = gtk::Settings::default().map_or(98304, |s| s.gtk_xft_dpi()) > 98304 * 27 / 20;
-        let row = gtk::Box::new(if large { gtk::Orientation::Vertical } else { gtk::Orientation::Horizontal }, 10);
+        // Under each other when there is no room for two (large text, a narrow window): side by side they made every tab
+        // wider than the screen.
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         row.set_homogeneous(true);
+        crate::ui::fit::row(&row);
         let mem = metric_card(
             t("Memory"),
             &mem_used.map(|u| fmt::bytes(u as i64)).unwrap_or_else(|| fmt::bytes(mem_total)),

@@ -164,7 +164,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
             let s = stack.clone();
             steps.push((tab, std::rc::Rc::new(move || s.set_visible_child_name(tab))));
         }
-        for p in ["you", "settings", "notifications", "servers", "apps", "app/plex", "datasets", "disks", "snapshots", "cron", "jobs", "services", "updates"] {
+        for p in ["you", "settings", "notifications", "servers", "apps", "app/plex", "storage/datasets", "storage/disks", "snapshots", "cron", "jobs", "services", "updates"] {
             let w = win.clone();
             steps.push((p, std::rc::Rc::new(move || crate::ui::open_target(&w, p))));
         }
