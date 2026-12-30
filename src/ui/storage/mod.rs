@@ -52,6 +52,10 @@ pub fn tab(win: &Window, header: &adw::HeaderBar) -> gtk::Widget {
             b.set_group(Some(&buttons[0]));
         }
         widgets::wrap_name(b);
+        // (A word that alone is wider than its third of the width gets smaller letters: it broke in two.)
+        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+            crate::ui::fit::when_sized(&l, |l, width| widgets::word_fits(l, (width - 28) / 3 - 10));
+        }
         seg.append(b);
     }
     buttons[0].set_active(true);
@@ -271,7 +275,7 @@ fn pool_card(win: &Window, pool: &PoolDetail, warn: u32) -> gtk::Button {
     let col = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     head.append(&zfs_dot(pool_dot_kind(info), true));
-    head.append(&gtk::Label::builder().label(&info.name).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
+    head.append(&gtk::Label::builder().label(&info.name).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
     let status = if info.is_online() && info.healthy { t("Healthy").to_string() } else { info.status.clone() };
     head.append(&gtk::Label::builder().label(&status).css_classes(["dim-label", "heading"]).build());
     head.append(&gtk::Image::from_icon_name("go-next-symbolic"));
@@ -317,7 +321,7 @@ fn disk_row(win: &Window, d: &DiskInfo, temp: Option<f64>) -> adw::ActionRow {
     };
     let sub = [kind, place].into_iter().filter(|s| !s.trim().is_empty()).collect::<Vec<_>>().join(SEP);
     let r = adw::ActionRow::builder().title(glib::markup_escape_text(&title)).subtitle(glib::markup_escape_text(&sub)).activatable(true).build();
-    r.set_title_lines(1);
+    r.set_title_lines(3);
     if let Some(c) = temp {
         let l = gtk::Label::builder().label(common::format_temp(c)).css_classes(["heading", "numeric"]).build();
         let class = common::temp_class(Some(c));

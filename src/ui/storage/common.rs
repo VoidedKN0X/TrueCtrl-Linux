@@ -117,8 +117,8 @@ pub fn dataset_summary(d: &DatasetInfo) -> String {
 /// One dataset in the tree: indented by `level`, with its icon, space used and lock state.
 pub fn dataset_row(d: &DatasetInfo, level: usize, on: impl Fn() + 'static) -> adw::ActionRow {
     let r = adw::ActionRow::builder().title(glib::markup_escape_text(d.name())).subtitle(glib::markup_escape_text(&dataset_summary(d))).activatable(true).build();
-    r.set_title_lines(1);
-    r.set_subtitle_lines(1);
+    r.set_title_lines(3);
+    r.set_subtitle_lines(2);
     let (icon, class) = if d.locked {
         ("changes-prevent-symbolic", "warning-text")
     } else if d.is_root() {

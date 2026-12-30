@@ -150,7 +150,7 @@ fn headline(info: Option<&SystemInfo>, server_name: &str, live: bool) -> gtk::Bo
     b.add_css_class("ov-head");
     b.append(&widgets::label(if live { t("System · online") } else { t("System · offline") }));
     let name = info.map(|i| i.hostname.clone()).filter(|h| !h.is_empty()).unwrap_or_else(|| if server_name.is_empty() { t("System").to_string() } else { server_name.to_string() });
-    b.append(&gtk::Label::builder().label(&name).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-display"]).build());
+    b.append(&gtk::Label::builder().label(&name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-display"]).build());
     if let Some(i) = info {
         // Keeps counting from when it was read, so a cached value still makes sense.
         let up = i.uptime_seconds + if live { ((fmt::now_ms() - i.read_at_ms).max(0)) / 1000 } else { 0 };
@@ -162,7 +162,7 @@ fn headline(info: Option<&SystemInfo>, server_name: &str, live: bool) -> gtk::Bo
             meta.push(f("up {a0}", &[("a0", &fmt::uptime(up))]));
         }
         if !meta.is_empty() {
-            b.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "muted"]).build());
+            b.append(&gtk::Label::builder().label(meta.join(" · ")).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "muted"]).build());
         }
     }
     b
@@ -376,7 +376,7 @@ fn system_inner(win: &Window, info: Option<&SystemInfo>, pools: &[PoolInfo], liv
         hero.append(&gtk::Label::builder().label(t("Waiting for live graphs…")).xalign(0.0).wrap(true).css_classes(["mono"]).build());
     }
     if let Some(i) = info.filter(|i| !i.model.is_empty()) {
-        hero.append(&gtk::Label::builder().label(&i.model).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "hero-model"]).build());
+        hero.append(&gtk::Label::builder().label(&i.model).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "hero-model"]).build());
     }
     b.append(&hero);
     let mem_total = if rt.mem_total > 0 { rt.mem_total } else { info.map(|i| i.physmem).unwrap_or(0) };
@@ -670,7 +670,7 @@ fn pool_row(pool: &PoolInfo, warn: u32) -> gtk::ListBoxRow {
     top.append(&gtk::Label::builder().label(&pct).css_classes(["ov-leading", "numeric"]).xalign(0.0).valign(gtk::Align::Start).build());
     let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
     texts.set_hexpand(true);
-    texts.append(&gtk::Label::builder().label(&pool.name).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-row-title"]).build());
+    texts.append(&gtk::Label::builder().label(&pool.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-row-title"]).build());
     texts.append(&gtk::Label::builder().label(f("{a0} used of {a1}  ·  {a2} free", &[("a0", &fmt::bytes(pool.allocated)), ("a1", &fmt::bytes(pool.size)), ("a2", &fmt::bytes(pool.free))])).xalign(0.0).wrap(true).css_classes(["mono", "muted"]).build());
     // Easter egg: a pool at exactly 42 % knows the answer.
     if pool.used_fraction().map(fmt::percent) == Some(42) {

@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 
 use adw::prelude::*;
-use gtk::{gdk, glib};
+use gtk::{gdk, gio, glib};
 
 use crate::api::apps::catalog;
 use crate::rt;
@@ -43,6 +43,17 @@ fn remember(url: &str, t: &gdk::Texture) {
             c.remove(0);
         }
     });
+}
+
+/// The picture in these bytes, or None for one that could keep the phone busy without end: far too large, damaged JPEG XL, and drawings
+/// (SVG) that aren't simple. Not on the main thread: a drawing takes a moment.
+fn decoded(b: Vec<u8>) -> Option<gdk::Texture> {
+    if !crate::picsize::sent_opens(&b) && !crate::plain_svg::plain(&b) {
+        return None;
+    }
+    // (Large ones one after another.)
+    let _turn = crate::picsize::turn_for(&b);
+    gdk::Texture::from_bytes(&glib::Bytes::from_owned(b)).ok()
 }
 
 /// The image at `url` (https only) in a `width`×`height` box; `cover` crops it to fill the box.
@@ -87,7 +98,10 @@ pub fn remote_image(url: &str, width: i32, height: i32, cover: bool, fallback_ic
         let u2 = u.clone();
         let bytes = rt::run(async move { catalog::download_image(&u2).await }).await;
         let Some(stack) = weak.upgrade() else { return };
-        let tex = bytes.and_then(|b| gdk::Texture::from_bytes(&glib::Bytes::from_owned(b)).ok());
+        let tex = match bytes {
+            Some(b) => gio::spawn_blocking(move || decoded(b)).await.ok().flatten(),
+            None => None,
+        };
         match tex {
             Some(t) => {
                 remember(&u, &t);

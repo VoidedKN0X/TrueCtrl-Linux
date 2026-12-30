@@ -216,29 +216,88 @@ impl Pad {
         }
         // Typing on a keyboard works too.
         let key = gtk::EventControllerKey::new();
+        // (Before the button that has the focus: Enter typed that digit instead of giving the PIN.)
+        key.set_propagation_phase(gtk::PropagationPhase::Capture);
         let (me, changed) = (self.clone(), changed.clone());
         key.connect_key_pressed(move |_, k, _, _| {
+            // (Off while a PIN is checked and after too many tries, as the buttons are.)
+            let on = me.keys.is_sensitive();
             if let Some(c) = k.to_unicode().filter(|c| c.is_ascii_digit()) {
-                if me.pin.borrow().len() < lock::PIN_MAX {
-                    me.pin.borrow_mut().push(c);
+                if on {
+                    if me.pin.borrow().len() < lock::PIN_MAX {
+                        me.pin.borrow_mut().push(c);
+                    }
+                    // (After "Forgot PIN?" and Cancel that button has the focus: Enter is for the PIN again.)
+                    if me.bottom.focus_child().is_some() {
+                        me.root.grab_focus();
+                    }
+                    changed();
                 }
-                changed();
                 return glib::Propagation::Stop;
             }
             if k == gtk::gdk::Key::BackSpace {
-                me.pin.borrow_mut().pop();
-                changed();
+                if on {
+                    me.pin.borrow_mut().pop();
+                    changed();
+                }
                 return glib::Propagation::Stop;
             }
             if k == gtk::gdk::Key::Return || k == gtk::gdk::Key::KP_Enter {
-                me.confirm.emit_clicked();
+                // (The fingerprint and "Forgot PIN?".)
+                if me.bottom.focus_child().is_some() {
+                    return glib::Propagation::Proceed;
+                }
+                if on {
+                    me.confirm.emit_clicked();
+                }
                 return glib::Propagation::Stop;
+            }
+            use gtk::gdk::Key;
+            if matches!(k, Key::Tab | Key::ISO_Left_Tab | Key::Up | Key::Down | Key::Left | Key::Right) {
+                scrolled(&me.root, true);
             }
             glib::Propagation::Proceed
         });
         self.root.add_controller(key);
         self.root.set_focusable(true);
+        // Opened on its side the page went to its end: it had followed the focus, which is on the whole pad. The title and
+        // the dots were out of sight. (The first Tab or arrow key makes it follow again.)
+        self.root.connect_map(|r| scrolled(r, false));
+        self.root.connect_unmap(|r| scrolled(r, true));
+        keep_keys(&self.root);
     }
+}
+
+/// Whether the page follows the focus.
+fn scrolled(pad: &gtk::Box, follow: bool) {
+    if let Some(v) = pad.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() {
+        v.set_scroll_to_focus(follow);
+    }
+}
+
+/// A hardware keyboard goes on typing here when nothing has the focus any more: a button that can't be pressed for a while
+/// loses it, and a page that opens under the lock takes it away.
+fn keep_keys(root: &gtk::Box) {
+    let watched: Rc<Cell<Option<(gtk::Window, glib::SignalHandlerId)>>> = Rc::default();
+    let w2 = watched.clone();
+    root.connect_map(move |root| {
+        let Some(win) = root.root().and_downcast::<gtk::Window>() else { return };
+        let root = root.downgrade();
+        let id = win.connect_focus_widget_notify(move |_| {
+            let root = root.clone();
+            glib::idle_add_local_once(move || {
+                if let Some(root) = root.upgrade().filter(|r| r.is_mapped() && r.root().is_some_and(|w| w.focus().is_none())) {
+                    root.grab_focus();
+                }
+            });
+        });
+        w2.set(Some((win, id)));
+    });
+    root.connect_unmap(move |_| {
+        if let Some((win, id)) = watched.take() {
+            win.disconnect(id);
+        }
+    });
 }
 
 fn lockout_text(ms: i64) -> String {
@@ -397,6 +456,7 @@ pub fn lock_screen(win: &Window) {
                 p.keys.set_sensitive(true);
                 p.pin.borrow_mut().clear();
                 p.show_dots(lock::pin_length());
+                p.show_confirm(false);
                 if r == lock::PinResult::Ok {
                     unlocked(&win);
                 } else {
@@ -475,6 +535,29 @@ pub fn lock_screen(win: &Window) {
     p.root.grab_focus();
 }
 
+/// True once the phone's own password was given (the phone's prompt) while the app stayed locked.
+async fn owner_agrees(win: &Window, p: &Pad) -> bool {
+    // (Before the keys go off: a new message looks whether a wait has ended, and would turn them on.)
+    p.set_message(t("Confirm with your phone's password"), false);
+    p.keys.set_sensitive(false);
+    p.bottom.set_sensitive(false);
+    p.pin.borrow_mut().clear();
+    p.show_dots(lock::pin_length());
+    p.show_confirm(false);
+    let at = lock::locks();
+    let yes = crate::data::guard::phone_password().await;
+    p.bottom.set_sensitive(true);
+    p.keys.set_sensitive(lock::lockout_remaining() == 0);
+    // (A finger or the PIN may have opened it while the prompt was there; locked again, it asks anew.)
+    if !cover::shown(win.widget()) || lock::locks() != at || !p.root.is_mapped() {
+        return false;
+    }
+    if !yes {
+        p.set_message(t("Couldn't confirm it's you. Nothing was deleted."), true);
+    }
+    yes
+}
+
 fn forgot_pin(win: &Window, p: &Rc<Pad>) {
     let (win2, p) = (win.clone(), p.clone());
     own(|| crate::ui::widgets::confirm(
@@ -484,13 +567,12 @@ fn forgot_pin(win: &Window, p: &Rc<Pad>) {
         t("Continue"),
         true,
         move || {
-            let p = p.clone();
+            let (w2, p) = (win2.clone(), p.clone());
             own(|| crate::ui::widgets::confirm(&win2, t("Erase it for good?"), Some(t("This can't be undone. TrueCtrl starts again, as if it was just installed.")), t("Erase everything"), true, move || {
-                let p = p.clone();
+                let (w2, p) = (w2.clone(), p.clone());
                 rt::spawn_local(async move {
                     // Only the phone's owner may reset it: the phone's own password, through its polkit prompt.
-                    if !crate::data::guard::phone_password().await {
-                        p.set_message(t("Couldn't show the screen lock prompt"), true);
+                    if !owner_agrees(&w2, &p).await {
                         return;
                     }
                     for s in servers::current() {

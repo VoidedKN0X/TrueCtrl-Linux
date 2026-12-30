@@ -249,7 +249,7 @@ impl Form {
     fn boxed(label: &str) -> (gtk::Box, gtk::Label) {
         let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
         b.add_css_class("form-field");
-        b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).css_classes(["caption-heading"]).build());
+        b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption-heading"]).build());
         let help = gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["caption", "dim-label"]).build();
         (b, help)
     }

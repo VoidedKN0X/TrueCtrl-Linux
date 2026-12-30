@@ -386,7 +386,7 @@ fn disk_line(me: &Rc<State>, pool: &PoolDetail, d: &Vdev, indent: bool, menu: bo
         t("No errors").to_string()
     };
     let r = adw::ActionRow::builder().title(glib::markup_escape_text(d.label())).subtitle(glib::markup_escape_text(&[d.status.clone(), errors].join(SEP))).build();
-    r.set_title_lines(1);
+    r.set_title_lines(3);
     if d.errors() > 0 {
         r.add_css_class("failed-row");
     }

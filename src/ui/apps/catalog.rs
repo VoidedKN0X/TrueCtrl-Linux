@@ -321,7 +321,7 @@ impl AppPage {
         head.set_margin_end(22);
         head.set_margin_top(8);
         head.set_margin_bottom(8);
-        let icon_box = gtk::Box::builder().width_request(64).height_request(64).css_classes(["catalog-icon"]).valign(gtk::Align::Center).build();
+        let icon_box = gtk::Box::builder().width_request(64).height_request(64).hexpand(false).css_classes(["catalog-icon"]).valign(gtk::Align::Center).build();
         let icon: gtk::Widget = match (&app.icon_url, self.show_images.get()) {
             (Some(url), true) => super::image::remote_image(url, 52, 52, false, "view-app-grid-symbolic", None),
             _ => {

@@ -45,11 +45,13 @@ mod data;
 mod fmt;
 mod haptic;
 mod i18n;
+mod picsize;
 // (Shared: each app uses the part it needs.)
 #[allow(dead_code)]
 mod intact;
 mod notify;
 mod ntfyctrl;
+mod plain_svg;
 mod refused;
 mod rt;
 mod saved;

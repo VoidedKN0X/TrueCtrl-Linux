@@ -24,6 +24,7 @@ pub mod settings;
 pub mod setup;
 pub mod sharing;
 pub mod storage;
+pub mod title_slot;
 pub mod system;
 pub mod util;
 pub mod widgets;
