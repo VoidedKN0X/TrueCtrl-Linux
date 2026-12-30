@@ -222,7 +222,7 @@ impl Screen {
             img.add_css_class(if warn { "warning-text" } else { "accent-text" });
             img.set_margin_start(16 * d.depth().min(6) as i32);
             r.add_prefix(&img);
-            r.set_subtitle_lines(1);
+            r.set_subtitle_lines(4);
             if d.encrypted && !d.locked {
                 let i = gtk::Image::from_icon_name("changes-allow-symbolic");
                 i.set_tooltip_text(Some(t("Encrypted, unlocked")));

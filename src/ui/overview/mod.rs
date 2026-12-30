@@ -150,7 +150,10 @@ fn headline(info: Option<&SystemInfo>, server_name: &str, live: bool) -> gtk::Bo
     b.add_css_class("ov-head");
     b.append(&widgets::label(if live { t("System · online") } else { t("System · offline") }));
     let name = info.map(|i| i.hostname.clone()).filter(|h| !h.is_empty()).unwrap_or_else(|| if server_name.is_empty() { t("System").to_string() } else { server_name.to_string() });
-    b.append(&gtk::Label::builder().label(&name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-display"]).build());
+    let title = gtk::Label::builder().label(&name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-display"]).build();
+    // (A name that alone is wider than the page gets smaller letters in large text: "truenas" broke in two.)
+    crate::ui::fit::when_sized(&title, |l, width| crate::ui::widgets::word_fits(l, width - 40));
+    b.append(&title);
     if let Some(i) = info {
         // Keeps counting from when it was read, so a cached value still makes sense.
         let up = i.uptime_seconds + if live { ((fmt::now_ms() - i.read_at_ms).max(0)) / 1000 } else { 0 };

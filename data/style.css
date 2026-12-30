@@ -135,10 +135,12 @@ progressbar.ctrl-progress.idle progress { background: var(--ctrl-stopped); }
 .console-bg { background: #000000; }
 .extra-keys { background: #111215; padding: 4px; }
 .extra-keys button { min-width: 44px; min-height: 38px; padding: 0 8px; border-radius: 10px; font-family: monospace; font-weight: 600; color: #F4F5F7; background: #1A1B1F; }
-.extra-keys button:checked { background: var(--accent-bg-color); color: #000000; }
+.extra-keys button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
 textview.console-text, textview.console-text text { font-family: monospace; font-size: 0.85em; background: #000000; color: #F4F5F7; }
 /* console */
 .console-page, .console-page headerbar { background: #000000; color: #F4F5F7; }
+/* (The page is always black: in light mode the arrow was white on the light tile.) */
+.console-page headerbar .square-button { background: #1A1B1F; border-color: #2A2C31; color: #F4F5F7; }
 .console-page headerbar button, .console-page headerbar label { color: #F4F5F7; }
 .console-card { background: #1A1B1F; color: #F4F5F7; border-radius: 28px; padding: 20px; margin: 24px; }
 .console-card button.pill { background: #26272D; color: #F4F5F7; }

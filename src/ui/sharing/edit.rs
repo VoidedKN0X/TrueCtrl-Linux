@@ -661,7 +661,7 @@ impl Editor {
             let lb = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
             for ds in list {
                 let r = widgets::row(ds.name(), Some(&share_path(&ds)), None);
-                r.set_subtitle_lines(1);
+                r.set_subtitle_lines(4);
                 // Indent by depth, like the dataset tree.
                 let pad = gtk::Box::new(gtk::Orientation::Horizontal, 0);
                 pad.set_size_request(12 * ds.depth().min(6) as i32, -1);

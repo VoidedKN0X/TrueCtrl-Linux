@@ -145,6 +145,10 @@ impl Group {
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let title_l = label(title.unwrap_or(""));
         title_l.add_css_class("group-title");
+        // (It has the whole width: a long one goes on in a second line in large text.)
+        title_l.set_ellipsize(gtk::pango::EllipsizeMode::None);
+        title_l.set_wrap(true);
+        title_l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
         title_l.set_visible(title.is_some());
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
         list.add_css_class("group-body");
@@ -189,7 +193,7 @@ pub fn row(title: &str, subtitle: Option<&str>, icon: Option<&str>) -> adw::Acti
     if let Some(s) = subtitle.filter(|s| !s.is_empty()) {
         r.set_subtitle(&glib::markup_escape_text(s));
     }
-    r.set_subtitle_lines(4);
+    r.set_subtitle_lines(8);
     prefix_icon(&r, icon);
     r
 }

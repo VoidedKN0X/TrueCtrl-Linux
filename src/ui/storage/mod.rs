@@ -275,10 +275,23 @@ fn pool_card(win: &Window, pool: &PoolDetail, warn: u32) -> gtk::Button {
     let col = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     head.append(&zfs_dot(pool_dot_kind(info), true));
-    head.append(&gtk::Label::builder().label(&info.name).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
+    let name = gtk::Label::builder().label(&info.name).xalign(0.0).hexpand(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build();
+    head.append(&name);
     let status = if info.is_online() && info.healthy { t("Healthy").to_string() } else { info.status.clone() };
     head.append(&gtk::Label::builder().label(&status).css_classes(["dim-label", "heading"]).build());
     head.append(&gtk::Image::from_icon_name("go-next-symbolic"));
+    // (In large text the state beside it leaves a pool's name little room: smaller letters, "backup" broke in two.)
+    crate::ui::fit::when_sized(&name, |l, width| {
+        let mut beside = 0;
+        let mut w = l.parent().and_then(|p| p.first_child());
+        while let Some(c) = w {
+            if c != *l.upcast_ref::<gtk::Widget>() {
+                beside += c.measure(gtk::Orientation::Horizontal, -1).1 + 10;
+            }
+            w = c.next_sibling();
+        }
+        widgets::word_fits(l, width - 72 - beside);
+    });
     col.append(&head);
     col.append(&parts::usage_bar(info.used_fraction(), warn));
     let mut usage = f(
