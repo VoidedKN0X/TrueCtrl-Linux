@@ -206,15 +206,27 @@ impl Screen {
         let names: Vec<String> = list.iter().map(|a| a.name.clone()).collect();
         let selected_btn = gtk::Button::builder().hexpand(true).build();
         let all_btn = gtk::Button::builder().hexpand(true).css_classes(["suggested-action"]).build();
+        // (Two beside each other: smaller letters when a word is too long for that.)
+        let fits = |b: &gtk::Button| {
+            let Some(l) = b.child().and_downcast::<gtk::Label>() else { return };
+            let b = b.downgrade();
+            crate::ui::fit::when_sized(&l, move |l, width| {
+                let Some(b) = b.upgrade() else { return };
+                let wide = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1).0;
+                widgets::word_fits(l, (width - 56) / 2 - (wide(b.upcast_ref()) - wide(l.upcast_ref())));
+            });
+        };
         let update_buttons = {
             let (s, names, selected_btn, all_btn) = (self.clone(), names.clone(), selected_btn.clone(), all_btn.clone());
             move || {
                 let ticked = names.iter().filter(|n| !s.unticked.borrow().contains(*n)).count();
                 selected_btn.set_label(&f("Update {a0}", &[("a0", &ticked)]));
                 widgets::wrap_name(&selected_btn);
+                fits(&selected_btn);
                 selected_btn.set_sensitive(!running && ticked > 0 && ticked < names.len());
                 all_btn.set_label(&f("Update all ({a0})", &[("a0", &names.len())]));
                 widgets::wrap_name(&all_btn);
+                fits(&all_btn);
                 all_btn.set_sensitive(!running);
             }
         };
@@ -242,6 +254,7 @@ impl Screen {
         if can {
             let bar = gtk::Box::new(gtk::Orientation::Horizontal, 12);
             bar.add_css_class("apps-bottom-bar");
+            bar.set_homogeneous(true);
             bar.append(&selected_btn);
             bar.append(&all_btn);
             update_buttons();

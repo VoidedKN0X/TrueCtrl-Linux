@@ -449,6 +449,18 @@ impl Editor {
         r
     }
 
+    /// A field whose name is long: the name stands above it and may wrap (in the field it would end in "…").
+    fn long_entry(&self, g: &Group, title: &str, value: &str, enabled: bool, set: impl Fn(&mut Form, String) + 'static) -> adw::EntryRow {
+        let l = widgets::text(title, &["caption", "dim-label"]);
+        l.set_margin_start(12);
+        l.set_margin_end(12);
+        l.set_margin_top(10);
+        g.add(&gtk::ListBoxRow::builder().child(&l).activatable(false).selectable(false).focusable(false).css_classes(["field-name"]).build());
+        let r = self.text_entry(g, "", value, enabled, set);
+        widgets::named_by(&r, &l);
+        r
+    }
+
     fn smb_fields(&self, col: &gtk::Box, enabled: bool) -> (Group, adw::EntryRow) {
         let new_api = Self::new_api();
         let f0 = self.form.borrow().smb.clone();
@@ -457,7 +469,7 @@ impl Editor {
             f.smb.name = v;
             f.name_touched = true;
         });
-        self.text_entry(&g, t("Description (optional)"), &f0.comment, enabled, |f, v| f.smb.comment = v);
+        self.long_entry(&g, t("Description (optional)"), &f0.comment, enabled, |f, v| f.smb.comment = v);
         // The purpose row, redrawn when the purposes arrive.
         let slot: Rc<RefCell<Option<adw::ActionRow>>> = Rc::default();
         col.append(&g.root);
@@ -585,7 +597,7 @@ impl Editor {
     fn nfs_fields(&self, col: &gtk::Box, enabled: bool) -> ((Group, Vec<(adw::EntryRow, u8)>), Vec<(gtk::TextView, bool)>) {
         let f0 = self.form.borrow().nfs.clone();
         let g = Group::new(Some(t("Share")));
-        self.text_entry(&g, t("Description (optional)"), &f0.comment, enabled, |f, v| f.nfs.comment = v);
+        self.long_entry(&g, t("Description (optional)"), &f0.comment, enabled, |f, v| f.nfs.comment = v);
         self.switch_row(&g, t("Enabled"), t("Clients can connect to this share"), f0.enabled, enabled, |f, v| f.nfs.enabled = v);
         self.switch_row(&g, t("Read-only"), t("Exported read-only to every client"), f0.readonly, enabled, |f, v| f.nfs.readonly = v);
         col.append(&g.root);
@@ -608,7 +620,7 @@ impl Editor {
             ("Map all groups to group", f0.mapall_group.clone(), 3),
         ];
         for (label, value, which) in fields {
-            let r = self.text_entry(&mapping, t(label), &value, enabled, move |f, v| {
+            let r = self.long_entry(&mapping, t(label), &value, enabled, move |f, v| {
                 let v = v.trim().to_string();
                 match which {
                     0 => f.nfs.maproot_user = v,

@@ -639,7 +639,7 @@ fn pools_card(win: &Window, pools: &[PoolInfo], warn: u32) -> gtk::Box {
     head.add_css_class("section-header");
     let healthy = pools.iter().filter(|p| p.is_online() && p.healthy).count();
     head.append(&gtk::Label::builder().label(t("Pools")).xalign(0.0).hexpand(true).css_classes(["section-title"]).build());
-    head.append(&gtk::Label::builder().label(f("{a0} / {a1} healthy", &[("a0", &healthy), ("a1", &pools.len())]).to_uppercase()).css_classes(["section-trailing"]).build());
+    head.append(&gtk::Label::builder().label(f("{a0} / {a1} healthy", &[("a0", &healthy), ("a1", &pools.len())]).to_uppercase()).wrap(true).justify(gtk::Justification::Right).xalign(1.0).css_classes(["section-trailing"]).build());
     root.append(&head);
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["flat-list", "ov-pools"]).build();
     for pool in pools {

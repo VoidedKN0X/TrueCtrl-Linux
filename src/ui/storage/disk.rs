@@ -386,7 +386,8 @@ fn smart_section(me: &Rc<State>, d: &DiskInfo, info: Option<&SmartInfo>, attribu
         }
     }
     if can_test {
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        // (On two lines when they don't fit beside each other.)
+        let row = adw::WrapBox::builder().child_spacing(8).line_spacing(8).build();
         for (kind, label) in [("SHORT", t("Short test")), ("LONG", t("Long test"))] {
             let (me2, d2) = (me.clone(), d.clone());
             row.append(&common::outlined(label, None, move || ask_test(&me2, &d2, kind)));

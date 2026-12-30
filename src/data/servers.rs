@@ -374,6 +374,9 @@ pub fn add(mut server: Server, secrets: &Secrets) -> anyhow::Result<Server> {
     if server.id.is_empty() {
         server.id = uuid::Uuid::new_v4().to_string();
     }
+    // The key before the lock: the window may need the lock while the keyring's question is up.
+    super::guard::ask_again();
+    keys::find(keys::CREDENTIALS, true).map_err(|()| crate::ui::util::Message(t("Couldn't open the keyring to keep your sign-ins safe.").into()))?;
     {
         let _g = FILE_LOCK.lock();
         let mut f = read_file();

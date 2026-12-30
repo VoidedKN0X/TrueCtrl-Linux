@@ -14,7 +14,8 @@
 /* CtrlSectionHeader: titleLarge (18, semibold), the trailing readout in capitals, muted. */
 .section-header { margin: 8px 20px 6px 24px; }
 .section-title { font-size: 13.5pt; font-weight: 600; }
-.section-trailing { font-size: 8.25pt; font-weight: 500; color: var(--ctrl-muted); }
+/* (In capitals the last letter is a little wider than the room GTK counts for it.) */
+.section-trailing { padding-right: 3px; font-size: 8.25pt; font-weight: 500; color: var(--ctrl-muted); }
 /* CtrlListRow: 52 minimum, a divider on top, the leading readout, a 16 medium title, the status in capitals with a dot. */
 .ov-pool { padding: 12px 4px; border-top: 1px solid var(--ctrl-divider); }
 .ov-pools { margin: 0 20px; }

@@ -195,6 +195,7 @@ pub fn row(title: &str, subtitle: Option<&str>, icon: Option<&str>) -> adw::Acti
     }
     r.set_subtitle_lines(8);
     prefix_icon(&r, icon);
+    row_title_fits(&r);
     r
 }
 
@@ -255,6 +256,13 @@ pub fn choice_row<T: Clone + PartialEq + 'static>(win: &Window, title: &str, ico
         });
     });
     r
+}
+
+/// The field's name for a screen reader, when it stands above the field and not in it.
+pub fn named_by(entry: &adw::EntryRow, name: &gtk::Label) {
+    if let Some(t) = entry.delegate().and_downcast::<gtk::Text>() {
+        t.update_relation(&[gtk::accessible::Relation::LabelledBy(&[name.upcast_ref()])]);
+    }
 }
 
 /// A text entry row.
@@ -591,4 +599,54 @@ pub fn word_fits(l: &gtk::Label, room: i32) {
         l.set_attributes(Some(&small));
     }
     l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+}
+
+fn labelled(w: &gtk::Widget, class: &str) -> Option<gtk::Label> {
+    if let Some(l) = w.downcast_ref::<gtk::Label>().filter(|l| l.has_css_class(class)) {
+        return Some(l.clone());
+    }
+    let mut c = w.first_child();
+    while let Some(ch) = c {
+        if let Some(l) = labelled(&ch, class) {
+            return Some(l);
+        }
+        c = ch.next_sibling();
+    }
+    None
+}
+
+/// A row's title: a word that is too long for the room beside the icon and the buttons gets smaller letters.
+fn row_title_fits(row: &impl IsA<gtk::Widget>) {
+    let Some(l) = labelled(row.upcast_ref(), "title") else { return };
+    let row = row.upcast_ref::<gtk::Widget>().downgrade();
+    crate::ui::fit::when_sized(&l, move |l, width| {
+        let Some(row) = row.upgrade() else { return };
+        l.set_attributes(None);
+        let wide = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1).0;
+        word_fits(l, width - 40 - (wide(&row) - wide(l.upcast_ref())));
+    });
+}
+
+/// The same for the title of a question.
+pub fn dialog_title_fits(d: &adw::AlertDialog) {
+    // (Its parts are there once it shows.)
+    d.connect_map(|d| {
+        let width = d.root().map_or(0, |r| r.width());
+        if let Some(l) = labelled(d.upcast_ref(), "title-2").filter(|_| width > 0) {
+            word_fits(&l, (width - 108).min(300));
+        }
+    });
+}
+
+/// The name in the tab bar's pill: smaller letters when the bar, with the icons beside it, would be wider than the window.
+pub fn tab_fits(bar: &gtk::Box, name: &gtk::Label) {
+    let bar = bar.downgrade();
+    crate::ui::fit::when_sized(name, move |l, width| {
+        let Some(bar) = bar.upgrade() else { return };
+        l.set_attributes(None);
+        l.set_ellipsize(gtk::pango::EllipsizeMode::None);
+        let wide = |w: &gtk::Widget| w.measure(gtk::Orientation::Horizontal, -1).0;
+        word_fits(l, width - 16 - (wide(bar.upcast_ref()) - wide(l.upcast_ref())));
+        l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    });
 }
