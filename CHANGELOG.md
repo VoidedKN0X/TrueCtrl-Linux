@@ -4,6 +4,18 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.27 (2026-12-30)
+
+**Turning the app lock off:** a sign-in that was saved at that very moment could be saved in the locked form and be lost, so the app asked to sign in again. What is saved while the lock goes off now stays readable, and if the lock stays on after all, everything is locked up again. (Seen in ProxCtrl on a PC with the phone's system; TrueCtrl worked the same way, but it wasn't seen there.)
+
+**Very large text:** the hints in empty fields get smaller letters instead of being cut off. Filters and time ranges stay on one line, with the chosen one always in view. The buttons in the app's own questions show their whole text, and the names of iSCSI targets are no longer given a hyphen that isn't part of them.
+
+**Pools:** on Overview the percentage stands a little apart from the name beside it.
+
+**German:** dates are written with their dot ("29. Dez. 2026"), and long words break where they should.
+
+Tested on a PC with the phone's system and a made-up TrueNAS server: every page, light and dark, in normal and in very large text, in English, German and French, upright and on its side, and with very long names; a sign-in saved while the app lock was being turned off, and with the lock staying on; the keyring shut, refused, and opened later, with and without a PIN, and with the newer keyring service oo7, new and moved over; the PIN page with a keyboard and by touch, "Forgot PIN?" refused and agreed to; 400 starts, half of them locked. On a Fairphone 6, also with the made-up server: the update from 1.0.25 with a PIN, a wrong and the right PIN, "Forgot PIN?" refused, five starts while locked. Not tried: a real TrueNAS server, the phone's own password prompt and fingerprint reader.
+
 ## v1.0.25 (2026-12-30)
 
 With the phone on its side, the page for your PIN goes back to its top after a wrong PIN, so you see "Wrong PIN" or how long to wait. Before, that text stayed out of sight when you had scrolled down to the lower digits. When the phone asks for the keyring's password while the app is locked, you can type your PIN meanwhile: the page says that it waits and opens by itself once you've answered. With very large text, a server's and a pool's name, the tabs, the fields of a share and what you have to type before a restart stay whole, a disk's page fits the screen, and longer details and headings go on in more lines. The back button of the console can be read in light mode. After you said no to the keyring's question, "Retry" asks it again. A drawing (SVG) made so that it never finishes could keep TrueCtrl from answering; it is left out now. Checked on a Fairphone 6 with made-up data and a test build of the same code: updated from 1.0.24 with a PIN, a wrong PIN refused, PIN changed, after a restart the old one is refused and the new one opens. On a PC with the phone's system: the lock page on its side at two text sizes with wrong PINs, the wait and the right PIN, the pages in very large text, the console in light mode, a keyring that doesn't answer, a sign-in missing from the keyring, the PIN typed while the keyring's question is up. Not tried: turning the phone itself, a real finger.
