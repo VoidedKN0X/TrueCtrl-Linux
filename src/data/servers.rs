@@ -597,7 +597,8 @@ mod tests {
     fn what_cannot_be_read_is_not_nothing() {
         use super::{Unread, unsealed};
         use crate::data::{keys, lock};
-        // (No key: as while it's locked. A key of its own would stand in the way of other tests.)
+        // (No key: as while it's locked; another test turns the lock on for a moment.)
+        let _one = lock::ONE.lock().unwrap_or_else(|e| e.into_inner());
         let whole = format!("{}{}", lock::SEALED_PREFIX, keys::b64(&keys::seal(&[7; 32], b"1-mockkey")));
         assert_eq!(unsealed(&whole), Err(Unread::Locked));
         assert_eq!(unsealed(&whole[..whole.len() - 6]), Err(Unread::Locked));
