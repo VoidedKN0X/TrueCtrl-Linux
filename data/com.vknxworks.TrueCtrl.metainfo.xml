@@ -87,6 +87,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.24" date="2026-12-30">
+      <description>
+        <p>TrueCtrl looks at a picture of the app catalog before it opens it: damaged JPEG XL files, drawings (SVG) that aren't simple and pictures of far too many pixels show the usual sign instead. They could make the system's picture reader run without end or take all memory.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.24</url>
+    </release>
     <release version="1.0.23" date="2026-12-29">
       <description>
         <p>Until now a drag to the right closed the page. A swipe that starts at the left edge of the screen still goes back. The "Read me" of an app in the catalog now scrolls when your finger is on the text; before, the page stood still and the text was marked instead. With a mouse you can still mark it and copy it. Short notices such as "Saved" stay on one line. Tested on a PC with the phone's system, a finger on its screen and a made-up server, in normal and in very large text. On a Fairphone 6, with a pointer: the update from 1.0.22 with a PIN, and a disk's graphs. Not tried: a real TrueNAS server, and a real finger on the phone.</p>

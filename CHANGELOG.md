@@ -4,6 +4,16 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.24 (2026-12-30)
+
+**Fixed: app icons and screenshots can't keep the phone busy any more.** TrueCtrl looks at a picture of the app catalog before it opens it: damaged JPEG XL files, drawings (SVG) that aren't simple and pictures of far too many pixels show the usual sign instead. They could make the system's picture reader run without end or take all memory.
+
+**Very large text and long names:** the form with an app's settings stays inside the screen when its labels are long, and titles, disk, dataset and pool names use up to three lines before they are cut. "Datasets" and "Datenträger" under Storage no longer break in two.
+
+**The lock page:** with a keyboard, Enter gives the PIN and doesn't type the last digit again; with the phone on its side the page starts at its top. "Forgot PIN?" says that it waits for your phone's password and that nothing was deleted when you don't give it, and it stops when the app was opened with a finger meanwhile.
+
+Tested on a PC with the phone's system and a made-up server: a damaged JPEG XL file, one that looks like a PNG, a drawing made to never end and a PNG of 60,000 by 60,000 pixels as screenshots, beside good ones; 18 pages in German and French in very large text and with long names; the PIN page with a keyboard, upright and on its side, "Forgot PIN?" refused and agreed to; 400 starts, half of them locked. On a Fairphone 6, with the same made-up server: the update from 1.0.23 with a PIN, a wrong and the right PIN, "Forgot PIN?" refused, five starts while locked. Not tried: a real TrueNAS, the phone's own password prompt and fingerprint reader.
+
 ## v1.0.23 (2026-12-29)
 
 **Fixed: a finger can move along the graphs of a disk to read the values.** Until now a drag to the right closed the page. A swipe that starts at the left edge of the screen still goes back. The "Read me" of an app in the catalog now scrolls when your finger is on the text; before, the page stood still and the text was marked instead. With a mouse you can still mark it and copy it. Short notices such as "Saved" stay on one line. Tested on a PC with the phone's system, a finger on its screen and a made-up server, in normal and in very large text. On a Fairphone 6, with a pointer: the update from 1.0.22 with a PIN, and a disk's graphs. Not tried: a real TrueNAS server, and a real finger on the phone.
