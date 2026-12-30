@@ -36,7 +36,7 @@ Tested on a PC with the phone's system and a made-up server: a damaged JPEG XL f
 
 ## v1.0.22 (2026-12-29)
 
-when you turn the phone while typing, or the keyboard opens, the field you type in stays in sight and you go on typing in it. In long texts, such as the settings of an app or the networks of an NFS share, the page follows the line you write.
+**Better:** when you turn the phone while typing, or the keyboard opens, the field you type in stays in sight and you go on typing in it. In long texts, such as the settings of an app or the networks of an NFS share, the page follows the line you write.
 
 **Better:** with the phone on its side there is more room. "Connection problem" takes one line there; tap on it to read what is wrong. While the keyboard is open it makes way for the field you type in.
 
@@ -69,7 +69,7 @@ Leaving Settings while TrueCtrl asked for your finger could still turn fingerpri
 
 ## v1.0.19 (2026-12-27)
 
-- With very large text and fingerprint unlock on, the lock page was wider than the screen in German and Dutch. It fits now, and the words of the fingerprint button take two lines.
+**Fixed:** - With very large text and fingerprint unlock on, the lock page was wider than the screen in German and Dutch. It fits now, and the words of the fingerprint button take two lines.
 
 Tried on a Fairphone 6 and on a PC with the phone's system, with a stand-in server and a stand-in fingerprint reader, with the update from 1.0.18; the PIN, the sign-in and the settings stay. Not tried with a real finger.
 
@@ -115,11 +115,11 @@ The overview uses about a sixth of the processor time it did while you look at i
 
 ## v1.0.11 (2026-12-22)
 
-the user mapping of an NFS share is now in Dutch, French and German too.
+**Fixed:** the user mapping of an NFS share is now in Dutch, French and German too.
 
 ## v1.0.10 (2026-12-22)
 
-change an installed app's settings, with a warning when another app already uses the port, and go back to the version before an upgrade, with its data if you choose. Add users and groups and change a user's password, network folder access, SSH keys and groups. Certificates that expire within 30 days show on Overview.
+**New:** change an installed app's settings, with a warning when another app already uses the port, and go back to the version before an upgrade, with its data if you choose. Add users and groups and change a user's password, network folder access, SSH keys and groups. Certificates that expire within 30 days show on Overview.
 
 ## v1.0.9 (2026-12-22)
 

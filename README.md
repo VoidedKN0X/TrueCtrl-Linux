@@ -153,8 +153,8 @@ whole path.
 
 TrueCtrl only talks to the TrueNAS servers you add (and, if you turn on push or posting to ntfy, your
 own ntfy server). A catalog app's icon and screenshots come from the catalog's own servers, only when
-you tap **Show icon and screenshots**. No analytics, no crash reports, no third parties. Tokens and
-passwords stay in the phone's keyring; the app lock can seal them with your PIN. **Run in the
+you tap **Show icon and screenshots**. No analytics, no crash reports, no third parties. API keys and
+passwords are kept encrypted, with a key in the phone's keyring; the app lock can seal them with your PIN. **Run in the
 background** (Settings › Notifications) decides whether TrueCtrl keeps running after you close it: off,
 nothing of TrueCtrl runs or starts at login.
 
