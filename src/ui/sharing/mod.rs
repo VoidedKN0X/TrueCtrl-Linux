@@ -208,6 +208,7 @@ pub(crate) fn ask(win: &Window, title: &str, body: &str, confirm_label: &str, de
     d.set_default_response(Some("cancel"));
     d.set_close_response("cancel");
     d.connect_response(None, move |_, r| on(r == "ok"));
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win.widget()));
 }
 

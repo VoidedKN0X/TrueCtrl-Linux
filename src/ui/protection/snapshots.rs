@@ -510,6 +510,7 @@ impl Screen {
         let d = adw::AlertDialog::new(Some(t("Take a snapshot")), Some(&f("A snapshot of {a0} as it is now.", &[("a0", &dataset)])));
         let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
         let entry = adw::EntryRow::builder().title(t("Name")).text(&default).activates_default(true).build();
+        crate::ui::hint::fits(&entry);
         let entry2 = entry.clone();
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
         list.append(&entry);
@@ -556,6 +557,7 @@ impl Screen {
         let d = adw::AlertDialog::new(Some(&f("Clone {a0}", &[("a0", &snap.name)])), Some(t("Creates a new dataset from this snapshot. The snapshot can't be deleted while the clone exists.")));
         let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
         let entry = adw::EntryRow::builder().title(t("New dataset")).text(format!("{}-clone", snap.dataset)).input_purpose(gtk::InputPurpose::Url).activates_default(true).build();
+        crate::ui::hint::fits(&entry);
         let entry2 = entry.clone();
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
         list.append(&entry);
@@ -590,6 +592,7 @@ impl Screen {
             let done = f("Cloned to {a0}", &[("a0", &target)]);
             s.act(done, move |c, ns| async move { api::clone(&c, ns, &id, &target).await });
         });
+        d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
         d.present(Some(self.win.widget()));
         entry2.grab_focus();
     }

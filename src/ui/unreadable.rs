@@ -24,5 +24,6 @@ pub fn tell(win: &impl IsA<gtk::Widget>, what: &[(PathBuf, &str)]) {
     lines.push(t("What couldn't be read was not deleted."));
     let d = adw::AlertDialog::new(Some(t("Something saved couldn't be read")), Some(&lines.join("\n\n")));
     d.add_response("ok", t("OK"));
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win));
 }

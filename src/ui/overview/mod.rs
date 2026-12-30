@@ -670,7 +670,7 @@ fn pool_row(pool: &PoolInfo, warn: u32) -> gtk::ListBoxRow {
     b.add_css_class("ov-pool");
     let top = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     let pct = pool.used_fraction().map(|fr| f("{a0}%", &[("a0", &fmt::percent(fr))])).unwrap_or_else(|| "—".into());
-    top.append(&gtk::Label::builder().label(&pct).css_classes(["ov-leading", "numeric"]).xalign(0.0).valign(gtk::Align::Start).build());
+    top.append(&gtk::Label::builder().label(&pct).css_classes(["ov-leading", "numeric"]).xalign(0.0).valign(gtk::Align::Start).margin_end(8).build());
     let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
     texts.set_hexpand(true);
     texts.append(&gtk::Label::builder().label(&pool.name).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(3).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["ov-row-title"]).build());
@@ -836,5 +836,6 @@ fn alert_dialog(win: &Window, a: &AlertInfo) {
     } else {
         d.add_response("close", t("Close"));
     }
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win.widget()));
 }

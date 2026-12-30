@@ -297,6 +297,7 @@ fn form_dialog(title: &str, body: Option<&str>, ok: &str, destructive: bool) -> 
     d.set_response_appearance("ok", if destructive { adw::ResponseAppearance::Destructive } else { adw::ResponseAppearance::Suggested });
     d.set_default_response(Some("ok"));
     d.set_close_response("cancel");
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     (d, b)
 }
 
@@ -328,12 +329,14 @@ fn edit_dialog(me: &Rc<State>, d: &DatasetInfo) {
     let start_quota = if d.quota > 0 { trim_number(d.quota as f64 / GIB) } else { String::new() };
     let list = boxed();
     let quota = adw::EntryRow::builder().title(t("Quota in GiB")).text(&start_quota).input_purpose(gtk::InputPurpose::Number).build();
+    crate::ui::hint::fits(&quota);
     let hint = caption(t("Empty or 0 for no quota"));
     hint.set_margin_start(12);
     if !d.is_zvol() {
         list.append(&quota);
     }
     let comments = adw::EntryRow::builder().title(t("Comments")).text(&d.comments).build();
+    crate::ui::hint::fits(&comments);
     if !d.is_zvol() {
         b.append(&list);
         b.append(&hint);
@@ -410,6 +413,7 @@ fn create_dialog(me: &Rc<State>, parent: &DatasetInfo) {
     dlg.set_response_enabled("ok", false);
     let list = boxed();
     let name = adw::EntryRow::builder().title(t("Name")).input_hints(gtk::InputHints::NO_SPELLCHECK).build();
+    crate::ui::hint::fits(&name);
     list.append(&name);
     b.append(&list);
     let err = caption("");
@@ -436,6 +440,7 @@ fn create_dialog(me: &Rc<State>, parent: &DatasetInfo) {
     b.append(&hint);
     let l2 = boxed();
     let comments = adw::EntryRow::builder().title(t("Comments")).build();
+    crate::ui::hint::fits(&comments);
     l2.append(&comments);
     b.append(&l2);
     {
@@ -488,6 +493,7 @@ fn unlock_dialog(me: &Rc<State>, d: &DatasetInfo) {
     dlg.set_response_enabled("ok", false);
     let list = boxed();
     let pass = adw::PasswordEntryRow::builder().title(t("Passphrase")).activates_default(true).build();
+    crate::ui::hint::fits(&pass);
     list.append(&pass);
     b.append(&list);
     {

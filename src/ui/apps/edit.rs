@@ -260,5 +260,6 @@ fn confirm_roll_back(win: &Window, name: &str, version: String, go: Rc<impl Fn(S
     d.set_default_response(Some("cancel"));
     d.set_close_response("cancel");
     d.connect_response(Some("ok"), move |_, _| go(version.clone(), data.is_active()));
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win.widget()));
 }

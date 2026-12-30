@@ -335,6 +335,7 @@ fn disk_health(win: &Window, body: &gtk::Box, s: &prefs::Prefs, rebuild: &Rc<dyn
     server.set_input_purpose(gtk::InputPurpose::Url);
     let topic = widgets::entry_row(t("Topic"), &s.ntfy_topic);
     let tok = adw::PasswordEntryRow::builder().title(t("Access token (optional)")).build();
+    crate::ui::hint::fits(&tok);
     g.add(&server);
     g.add(&topic);
     g.add(&tok);

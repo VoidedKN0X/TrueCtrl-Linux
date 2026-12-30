@@ -143,7 +143,12 @@ impl Prefs {
 }
 
 pub fn dir() -> PathBuf {
-    gtk::glib::user_config_dir().join("truectrl")
+    // The unit tests have a folder of their own, on any machine.
+    #[cfg(test)]
+    let base = std::env::temp_dir().join(format!("truectrl-tests-{}", std::process::id()));
+    #[cfg(not(test))]
+    let base = gtk::glib::user_config_dir();
+    base.join("truectrl")
 }
 
 /// Offline copies and the background checks' notes (Android's noBackupFilesDir).

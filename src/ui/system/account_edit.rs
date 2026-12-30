@@ -92,6 +92,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
 
     let access = Group::new(Some(t("Access")));
     let pass = adw::PasswordEntryRow::builder().title(if start.has_password { t("New password") } else { t("Password") }).build();
+    crate::ui::hint::fits(&pass);
     bind(pass.upcast_ref(), |f, v| f.password = v);
     access.add(&pass);
     {
@@ -276,6 +277,7 @@ pub fn add_group(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>) {
             Ok(())
         });
     });
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(l.win.widget()));
     name.grab_focus();
 }

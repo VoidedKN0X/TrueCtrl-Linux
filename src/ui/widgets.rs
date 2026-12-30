@@ -199,6 +199,13 @@ pub fn row(title: &str, subtitle: Option<&str>, icon: Option<&str>) -> adw::Acti
     r
 }
 
+/// For a row whose second line holds names and addresses: no hyphen where they break that isn't in them.
+pub fn plain_breaks(r: &adw::ActionRow) {
+    if let Some(s) = r.subtitle().filter(|s| !s.is_empty()) {
+        r.set_subtitle(&format!("<span insert_hyphens=\"false\">{s}</span>"));
+    }
+}
+
 /// A tappable row with a chevron.
 pub fn nav_row(title: &str, subtitle: Option<&str>, icon: Option<&str>, on: impl Fn() + 'static) -> adw::ActionRow {
     let r = row(title, subtitle, icon);
@@ -267,7 +274,9 @@ pub fn named_by(entry: &adw::EntryRow, name: &gtk::Label) {
 
 /// A text entry row.
 pub fn entry_row(title: &str, text: &str) -> adw::EntryRow {
-    adw::EntryRow::builder().title(title).text(text).build()
+    let e = adw::EntryRow::builder().title(title).text(text).build();
+    crate::ui::hint::fits(&e);
+    e
 }
 
 // ---------------------------------------------------------------- dialogs
@@ -314,6 +323,10 @@ pub fn choose<T: Clone + PartialEq + 'static>(win: &Window, title: &str, body: O
 
 /// The buttons of a question show their whole text, on two lines when it's long in large text.
 pub fn whole_buttons(w: &gtk::Widget) {
+    // (A row of chips scrolls sideways: a chip keeps its one line.)
+    if w.has_css_class("filter-chips") {
+        return;
+    }
     if let Some(l) = w.downcast_ref::<gtk::Button>().and_then(|b| b.child()).and_downcast::<gtk::Label>() {
         l.set_ellipsize(gtk::pango::EllipsizeMode::None);
         l.set_wrap(true);
@@ -473,7 +486,25 @@ pub fn chips<T: Clone + PartialEq + 'static>(items: Vec<(T, String)>, selected: 
         });
         b.append(&tb);
     }
-    gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).hscrollbar_policy(gtk::PolicyType::External).child(&b).build()
+    let sw = gtk::ScrolledWindow::builder().vscrollbar_policy(gtk::PolicyType::Never).hscrollbar_policy(gtk::PolicyType::External).child(&b).build();
+    // A row made anew starts at its first chip: the chosen one comes into view, also in large text.
+    sw.add_tick_callback(move |sw, _| {
+        if sw.width() == 0 {
+            return glib::ControlFlow::Continue;
+        }
+        let mut c = b.first_child();
+        while let Some(chip) = c {
+            if chip.downcast_ref::<gtk::ToggleButton>().is_some_and(|t| t.is_active()) {
+                if let Some(r) = chip.compute_bounds(&b) {
+                    sw.hadjustment().clamp_page(r.x() as f64, (r.x() + r.width()) as f64 + 28.0);
+                }
+                break;
+            }
+            c = chip.next_sibling();
+        }
+        glib::ControlFlow::Break
+    });
+    sw
 }
 
 /// Runs `fut` on Tokio; its result goes to `ok` on the main loop, an error becomes a toast.

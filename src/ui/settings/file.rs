@@ -359,6 +359,7 @@ fn confirm(win: &Window, p: Plan) {
             }
         });
     }
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win.widget()));
 }
 

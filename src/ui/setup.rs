@@ -199,11 +199,13 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
     let fields = Group::new(None);
     let addr_text = existing.as_ref().map(|s| s.url.trim_start_matches("https://").to_string()).unwrap_or_default();
     let addr = adw::EntryRow::builder().title(t("Address")).text(&addr_text).build();
+    crate::ui::hint::fits(&addr);
     addr.set_input_purpose(gtk::InputPurpose::Url);
     fields.add(&addr);
     form_box.append(&fields.root);
     let name_group = Group::new(None).with_footer(t("Defaults to your TrueNAS hostname"));
     let name = adw::EntryRow::builder().title(t("Name (optional)")).text(existing.as_ref().map(|s| s.name.as_str()).unwrap_or("")).build();
+    crate::ui::hint::fits(&name);
     name_group.add(&name);
     form_box.append(&name_group.root);
 
@@ -227,9 +229,12 @@ fn form(win: &Window, existing: Option<Server>, first: bool) -> gtk::ScrolledWin
 
     let cred = Group::new(None);
     let username = adw::EntryRow::builder().title(t("Username")).text(existing.as_ref().map(|s| s.username.as_str()).unwrap_or("")).build();
+    crate::ui::hint::fits(&username);
     username.set_input_hints(gtk::InputHints::NO_SPELLCHECK | gtk::InputHints::LOWERCASE);
     let api_key = adw::PasswordEntryRow::builder().title(t("API key")).build();
+    crate::ui::hint::fits(&api_key);
     let password = adw::PasswordEntryRow::builder().title(t("Password")).build();
+    crate::ui::hint::fits(&password);
     cred.add(&username);
     cred.add(&api_key);
     cred.add(&password);
@@ -442,6 +447,7 @@ fn connect_now(ctx: &Rc<Ctx>, base: String) {
                 c2.reconnect();
             }
         });
+        d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
         d.present(Some(ctx.win.widget()));
         if crate::hook!("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {
             gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
@@ -576,6 +582,7 @@ fn ask_otp(ctx: &Rc<Ctx>, socket: Arc<Socket>, base: String, pin: String, newest
     b.append(&widgets::text(t("Enter the 6-digit code from your authenticator app."), &[]));
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     let entry = adw::PasswordEntryRow::builder().title(t("Code")).build();
+    crate::ui::hint::fits(&entry);
     entry.set_input_purpose(gtk::InputPurpose::Pin);
     list.append(&entry);
     b.append(&list);
@@ -756,6 +763,7 @@ pub fn trust_dialog(win: &Window, cert: &tls::CertInfo, changed: bool, on_trust:
             on_trust();
         }
     });
+    d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
     d.present(Some(win.widget()));
     // Testing hook (with TRUECTRL_TEST_SETUP): TRUECTRL_TEST_TRUST=1 answers Trust after a moment.
     if crate::hook!("TRUECTRL_TEST_TRUST").as_deref() == Ok("1") {

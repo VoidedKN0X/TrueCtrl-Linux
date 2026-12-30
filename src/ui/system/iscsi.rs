@@ -91,6 +91,7 @@ fn show(_l: &Rc<Load<IscsiOverview>>, body: &gtk::Box, i: IscsiOverview) {
         let title = if i.basename.trim().is_empty() { tg.name.clone() } else { format!("{}:{}", i.basename, tg.name) };
         let r = widgets::row(&title, Some(&lines.join("\n")), None);
         r.set_subtitle_lines(0);
+        widgets::plain_breaks(&r);
         g.add(&r);
     }
     body.append(&g.root);
@@ -117,7 +118,9 @@ fn show(_l: &Rc<Load<IscsiOverview>>, body: &gtk::Box, i: IscsiOverview) {
         if !e.comment.trim().is_empty() {
             parts.push(e.comment.clone());
         }
-        g.add(&widgets::row(&e.name, Some(&parts.join(sep)), None));
+        let r = widgets::row(&e.name, Some(&parts.join(sep)), None);
+        widgets::plain_breaks(&r);
+        g.add(&r);
     }
     body.append(&g.root);
 
@@ -137,7 +140,9 @@ fn show(_l: &Rc<Load<IscsiOverview>>, body: &gtk::Box, i: IscsiOverview) {
             if !s.target.trim().is_empty() {
                 lines.push(s.target.clone());
             }
-            g.add(&widgets::row(s.alias.as_deref().unwrap_or(&s.initiator), Some(&lines.join("\n")), None));
+            let r = widgets::row(s.alias.as_deref().unwrap_or(&s.initiator), Some(&lines.join("\n")), None);
+            widgets::plain_breaks(&r);
+            g.add(&r);
         }
         body.append(&g.root);
     }

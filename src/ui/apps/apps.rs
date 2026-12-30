@@ -423,6 +423,7 @@ impl Screen {
                 s.do_uninstall(&name, sw2.is_active());
             }
         });
+        d.connect_map(|d| crate::ui::widgets::whole_buttons(d.upcast_ref()));
         d.present(Some(self.win.widget()));
     }
 

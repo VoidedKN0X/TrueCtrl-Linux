@@ -224,6 +224,12 @@ pub fn decrypt_secret(enc: &str) -> String {
     unb64(enc).and_then(|d| open(&key, &d)).and_then(|p| String::from_utf8(p).ok()).unwrap_or_default()
 }
 
+/// For tests: the key `kind` without a keyring.
+#[cfg(test)]
+pub fn remember(kind: &'static str, key: [u8; 32]) {
+    CACHE.lock().unwrap().get_or_insert_with(HashMap::new).insert(kind, key);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
