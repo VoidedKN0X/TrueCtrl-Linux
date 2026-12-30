@@ -178,6 +178,8 @@ pub fn connection_banner(win: &Window) -> gtk::Box {
                 if needs_setup {
                     crate::ui::setup::open_edit(&w, &id);
                 } else {
+                    // (Perhaps only the keyring is silent: it may show its password question again.)
+                    crate::data::guard::ask_again();
                     session::reconnect();
                 }
             });
