@@ -462,6 +462,7 @@ impl Screen {
         tv.add_top_bar(&adw::HeaderBar::builder().show_title(false).build());
         tv.set_content(Some(&b));
         d.set_child(Some(&tv));
+        crate::ui::panel::scrolls(&d, self.win.widget());
         d.present(Some(self.win.widget()));
     }
 

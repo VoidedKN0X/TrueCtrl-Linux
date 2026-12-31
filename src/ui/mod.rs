@@ -2,6 +2,7 @@
 #[cfg(feature = "testhooks")]
 pub mod frametest;
 pub mod aside;
+pub mod panel;
 pub mod touchtext;
 pub mod calm;
 pub mod inview;

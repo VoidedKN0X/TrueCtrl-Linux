@@ -664,6 +664,7 @@ fn ask_otp(ctx: &Rc<Ctx>, socket: Arc<Socket>, base: String, pin: String, newest
     let s2 = submit.clone();
     verify.connect_clicked(move |_| s2());
     entry.connect_entry_activated(move |_| submit());
+    crate::ui::panel::scrolls(&d, ctx.win.widget());
     d.present(Some(ctx.win.widget()));
     entry.grab_focus();
 }
@@ -749,7 +750,7 @@ pub fn trust_dialog(win: &Window, cert: &tls::CertInfo, changed: bool, on_trust:
         t("Check that this SHA-256 fingerprint matches your TrueNAS certificate (open TrueNAS in a browser and view the certificate, or run in the TrueNAS shell: openssl x509 -noout -fingerprint -sha256 -in /etc/certificates/truenas_default.crt):"),
         &[],
     ));
-    b.append(&gtk::Label::builder().label(tls::pretty(&cert.sha256)).wrap(true).wrap_mode(gtk::pango::WrapMode::Char).selectable(true).xalign(0.0).css_classes(["code", "ctrl-card", "caption"]).build());
+    b.append(&gtk::Label::builder().label(tls::pretty(&cert.sha256)).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).selectable(true).xalign(0.0).css_classes(["code", "ctrl-card", "caption"]).build());
     if !cert.subject.is_empty() {
         b.append(&widgets::text(&f("Issued to: {a0}", &[("a0", &cert.subject)]), &["dim-label", "caption"]));
     }
