@@ -175,6 +175,8 @@ pub fn forget_server(server_id: &str) {
 mod tests {
     use super::*;
 
+    /// (The check is only in a build with debug assertions.)
+    #[cfg(debug_assertions)]
     #[test]
     #[should_panic(expected = "keep_note")]
     fn a_note_is_not_a_copy() {

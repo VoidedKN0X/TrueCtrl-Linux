@@ -551,7 +551,7 @@ pub fn snap_name_valid(s: &str) -> bool {
 /// A new dataset path for a clone: at least two parts, each a valid name, in the same pool.
 pub fn clone_target_valid(target: &str, source_dataset: &str) -> bool {
     let parts: Vec<&str> = target.split('/').collect();
-    parts.len() >= 2 && parts.iter().all(|p| snap_name_valid(p)) && parts[0] == source_dataset.split('/').next().unwrap_or("")
+    parts.len() >= 2 && parts.iter().all(|p| snap_name_valid(p)) && parts[0] == source_dataset.split('/').next().unwrap_or("") && target != source_dataset
 }
 
 #[cfg(test)]
@@ -607,5 +607,6 @@ mod tests {
         assert!(!clone_target_valid("other/restore", "tank/media"));
         assert!(!clone_target_valid("tank", "tank/media"));
         assert!(!clone_target_valid("tank//x", "tank/media"));
+        assert!(!clone_target_valid("tank/media", "tank/media"));
     }
 }

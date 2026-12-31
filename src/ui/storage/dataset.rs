@@ -313,7 +313,9 @@ fn trim_number(v: f64) -> String {
 /// The quota in GiB as typed: None for blank, Some(None) when it isn't a number.
 fn parse_gib(s: &str) -> Option<Option<f64>> {
     let s = s.trim();
-    if s.is_empty() { None } else { Some(s.replace(',', ".").parse::<f64>().ok()) }
+    // (Rust also reads "inf", "nan" and "1e5" as numbers.)
+    let plain = s.chars().all(|c| c.is_ascii_digit() || c == '.' || c == ',');
+    if s.is_empty() { None } else { Some(s.replace(',', ".").parse::<f64>().ok().filter(|g| plain && *g <= 1e9)) }
 }
 
 fn quota_ok(s: &str) -> bool {
@@ -565,6 +567,9 @@ mod tests {
         assert!(quota_ok("1,5"));
         assert!(!quota_ok("0.5"));
         assert!(!quota_ok("abc"));
+        for wrong in ["inf", "nan", "1e5", "-2", "1.5.2", "9999999999"] {
+            assert!(!quota_ok(wrong), "{wrong}");
+        }
         assert_eq!(trim_number(500.0), "500");
         assert_eq!(trim_number(1.5), "1.50");
         assert!(valid_name("media.2024:x-y_z"));
