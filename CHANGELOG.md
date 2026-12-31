@@ -4,6 +4,14 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.29 (2026-12-31)
+
+**Fixed: two panels with large text and the phone on its side.** The menu of a snapshot and the question for the two-factor code were then higher than the screen: "Delete" was half cut off, and the close button was out of sight. They now scroll, and the close button stays in sight.
+
+**Easier to compare:** when you add a server with its own certificate, the fingerprint is shown in groups of four.
+
+Checked on a PC with the phone's system and made-up data: both panels upright and on their side, also after a wrong code, in English and German, at normal and twice the text size, and on a screen of 360 points. On a Fairphone 6: updated from the last version with an app PIN, a wrong and the right PIN, five starts, and the snapshot menu in a window as large as the turned screen. Not tried: turning the phone itself, a real finger on the screen.
+
 ## v1.0.28 (2026-12-31)
 
 **"Forgot PIN?"** now asks this phone's keyring first. When the keyring had been locked while the PIN page was up and its question was closed or not answered, the servers with their sign-ins and TrueCtrl's settings were deleted, and only then it turned out that the lock couldn't go. Now nothing is deleted until the keyring is open. (Found in tests on a PC with the phone's system.)

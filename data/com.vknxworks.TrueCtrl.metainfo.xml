@@ -87,6 +87,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.29" date="2026-12-31">
+      <description>
+        <p>The menu of a snapshot and the question for the two-factor code were then higher than the screen: "Delete" was half cut off, and the close button was out of sight. They now scroll, and the close button stays in sight.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.29</url>
+    </release>
     <release version="1.0.28" date="2026-12-30">
       <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.28</url>
     </release>
