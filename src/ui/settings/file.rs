@@ -356,6 +356,8 @@ fn confirm(win: &Window, p: Plan) {
                     Ok(()) => w.toast(t("Settings imported")),
                     Err(_) => w.toast(t("The settings couldn't be imported")),
                 }
+                // The page behind still shows the choices from before.
+                w.nav().visible_page().map(|p| p.emit_by_name::<()>("showing", &[]));
             }
         });
     }
