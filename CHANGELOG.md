@@ -4,6 +4,14 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.31 (2026-12-31)
+
+**Fixed:** **A quota that is no plain number is refused.** The field for a dataset's quota also took texts like "inf" or "1e5" as a number: "inf" would have asked TrueNAS for the largest quota there is. Now only digits with a decimal point or comma count; anything else is marked in red and Save waits.
+
+- Cloning a snapshot no longer offers to clone onto the dataset it was taken from; TrueNAS would have refused that.
+
+Tested on a PC with the phone's system against a stand-in for TrueNAS that keeps what it is sent: datasets and SMB and NFS shares made, changed, saved and read again, a user and a group added; snapshots taken, cloned, rolled back and deleted; cron jobs run and turned off, a virtual machine started, a restart asked for, and the configuration backup saved to a file. On a Fairphone 6: the update from 1.0.30 with a PIN, a wrong and the right PIN, and locking again.
+
 ## v1.0.30 (2026-12-31)
 
 **Fixed:** **The settings page shows what was read from a file.** After "Import settings" it went on showing the choices from before until you left it; now it shows the new ones at once and stays where you were. In large text, a page that was open while the phone was on its side fits the screen again afterwards. After a window to save a file, the app could now and then close by itself; that is fixed. Tested on a PC with the phone's system and made-up data: settings saved to a file, every choice changed and the file read back, with the page compared before and after and after a restart; 400 starts with and without a PIN. On a Fairphone 6: the update from 1.0.29 with a PIN, a wrong and the right PIN. Not tried: a real server.
