@@ -4,6 +4,10 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.30 (2026-12-31)
+
+**Fixed:** **The settings page shows what was read from a file.** After "Import settings" it went on showing the choices from before until you left it; now it shows the new ones at once and stays where you were. In large text, a page that was open while the phone was on its side fits the screen again afterwards. After a window to save a file, the app could now and then close by itself; that is fixed. Tested on a PC with the phone's system and made-up data: settings saved to a file, every choice changed and the file read back, with the page compared before and after and after a restart; 400 starts with and without a PIN. On a Fairphone 6: the update from 1.0.29 with a PIN, a wrong and the right PIN. Not tried: a real server.
+
 ## v1.0.29 (2026-12-31)
 
 **Fixed: two panels with large text and the phone on its side.** The menu of a snapshot and the question for the two-factor code were then higher than the screen: "Delete" was half cut off, and the close button was out of sight. They now scroll, and the close button stays in sight.
