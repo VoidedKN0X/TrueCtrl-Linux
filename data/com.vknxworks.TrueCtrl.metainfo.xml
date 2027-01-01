@@ -87,6 +87,9 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.32" date="2027-01-01">
+      <url type="details">https://github.com/VoidedKN0X/TrueCtrl-Linux/releases/tag/v1.0.32</url>
+    </release>
     <release version="1.0.31" date="2026-12-31">
       <description>
         <p>A quota that is no plain number is refused. The field for a dataset's quota also took texts like "inf" or "1e5" as a number: "inf" would have asked TrueNAS for the largest quota there is. Now only digits with a decimal point or comma count; anything else is marked in red and Save waits.</p>
