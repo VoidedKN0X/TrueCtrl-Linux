@@ -74,8 +74,11 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
     };
 
     let who = Group::new(None);
+    // The fields, and the problems each one is marked for.
+    let mut marks: Vec<(gtk::Widget, &'static [Problem])> = vec![];
     if old.is_none() {
         let name = widgets::entry_row(t("Username"), "");
+        marks.push((name.clone().upcast(), &[Problem::Name, Problem::NameTaken]));
         name.set_input_purpose(gtk::InputPurpose::Url);
         bind(&name, |f, v| f.username = v.trim().to_string());
         who.add(&name);
@@ -87,6 +90,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
     let mail = widgets::entry_row(t("E-mail"), &start.email);
     mail.set_input_purpose(gtk::InputPurpose::Email);
     bind(&mail, |f, v| f.email = v);
+    marks.push((mail.clone().upcast(), &[Problem::Email]));
     who.add(&mail);
     col.append(&who.root);
 
@@ -94,6 +98,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
     let pass = adw::PasswordEntryRow::builder().title(if start.has_password { t("New password") } else { t("Password") }).build();
     crate::ui::hint::fits(&pass);
     bind(pass.upcast_ref(), |f, v| f.password = v);
+    marks.push((pass.clone().upcast(), &[Problem::SmbPassword]));
     access.add(&pass);
     {
         let (form, changed) = (form.clone(), changed.clone());
@@ -115,6 +120,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
     let home = widgets::entry_row(t("Home folder"), &start.home);
     home.set_input_purpose(gtk::InputPurpose::Url);
     bind(&home, |f, v| f.home = v);
+    marks.push((home.clone().upcast(), &[Problem::Home, Problem::KeyHome]));
     ssh.add(&home);
     let key_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
     for m in [gtk::Box::set_margin_start, gtk::Box::set_margin_end] {
@@ -135,6 +141,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
             changed();
         });
     }
+    marks.push((key.clone().upcast(), &[Problem::Key]));
     key_box.append(&key);
     widgets::follows_width(&key);
     widgets::follows_cursor(&key);
@@ -176,6 +183,7 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
         let (form, old, taken, save, hint, busy) = (form.clone(), old.clone(), taken.clone(), save.clone(), hint.clone(), busy.clone());
         let (who, access, ssh) = (who.root.downgrade(), access, ssh);
         let who_g = who;
+        let marks: Vec<_> = marks.into_iter().map(|(w, of)| (w.downgrade(), of)).collect();
         Rc::new(move || {
             if who_g.upgrade().is_none() {
                 return;
@@ -187,6 +195,15 @@ pub fn open(l: &Rc<Load<Accounts>>, all: &Rc<Accounts>, user: Option<&UserInfo>)
             ssh.set_footer(first(&[Problem::Home, Problem::Key, Problem::KeyHome]).or(Some(t("The home folder gets the user's name: if the path doesn't end in it, a folder with that name is made there."))));
             // An empty form isn't wrong yet: it says nothing until there is a name.
             let general = if fo.username.is_empty() { None } else { first(&[Problem::Name, Problem::NameTaken, Problem::Email]) };
+            for (w, of) in &marks {
+                let Some(w) = w.upgrade() else { continue };
+                let wrong = of.iter().any(|p| ps.contains(p)) && !(of.contains(&Problem::Name) && fo.username.is_empty());
+                if wrong == w.has_css_class("error") {
+                    continue;
+                }
+                if wrong { w.add_css_class("error") } else { w.remove_css_class("error") }
+                w.update_state(&[gtk::accessible::State::Invalid(if wrong { gtk::AccessibleInvalidState::True } else { gtk::AccessibleInvalidState::False })]);
+            }
             hint.set_label(general.unwrap_or(""));
             hint.set_visible(general.is_some());
             let something = old.as_deref().is_none_or(|o| !fo.changes(o).is_empty());
