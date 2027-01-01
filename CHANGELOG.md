@@ -4,6 +4,13 @@ What changed in each release of TrueCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.TrueCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.33 (2027-01-01)
+
+**Adding and changing a user**
+- A field that stops the user from being saved is now marked: the name, the e-mail address, the password needed for SMB shares, the home folder and the public keys. Before, only "Add user" or "Save" was grey, with a hint further away
+
+Seen on a PC with the phone's system, with a made-up server: a wrong key marked and the mark gone once it was deleted, a name in use and a wrong e-mail address, in English and in German with twice the text size; 18 pages in German and French on a screen of 360 points; 400 starts. On a Fairphone 6: the update from the version before with a PIN, a wrong and the right PIN, and five locked starts. Not seen on the phone itself: this page
+
 ## v1.0.32 (2027-01-01)
 
 **Only one connection for push notifications.** When you turn push off or enter another ntfy address, the connection to the old address is closed at once. Before, it could stay open until TrueCtrl was ended.
