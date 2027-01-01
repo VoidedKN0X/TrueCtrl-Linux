@@ -823,6 +823,7 @@ fn start_push(server: String, topic: String) {
 /// Reads the ntfy topic and passes its events on, connecting again with a growing pause.
 async fn listen(url: &str, tx: &async_channel::Sender<PushEvent>) {
     let client = reqwest::Client::builder()
+        .referer(false)
         .use_preconfigured_tls(crate::api::tls::client_config(None))
         .user_agent(crate::api::USER_AGENT)
         .connect_timeout(Duration::from_secs(15))
